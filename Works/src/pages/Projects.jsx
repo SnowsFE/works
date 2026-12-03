@@ -5,11 +5,11 @@ import { useNavigate } from "react-router-dom";
 import { projects } from "../data/projects";
 
 /* ===============================================================
-   🗂️  Projects Section — Accordion Flex Card Gallery (v4)
+   프로젝트 섹션 — 아코디언 카드 갤러리
 ================================================================ */
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   ✨  ANIMATIONS
+   애니메이션
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 const lineGrow = keyframes`
@@ -72,7 +72,7 @@ const titleGlitchBottom = keyframes`
 `;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   📐  LAYOUT
+   레이아웃
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 const Container = styled.section`
@@ -151,7 +151,7 @@ const FlexContainer = styled.div`
 `;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   🃏  CARD
+   카드
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 const Card = styled.div`
@@ -191,11 +191,12 @@ const Card = styled.div`
     transition: opacity 0.4s ease;
   }
 
+  /* 밝은 화면 캡처($light)는 같은 비율로 어둡게 하면 글자가 묻히므로 더 낮춘다 */
   img {
-    filter: ${({ $isActive }) =>
+    filter: ${({ $isActive, $light }) =>
       $isActive
-        ? "grayscale(0%) brightness(0.35)"
-        : "grayscale(100%) brightness(0.45)"};
+        ? `grayscale(0%) brightness(${$light ? 0.16 : 0.35})`
+        : `grayscale(100%) brightness(${$light ? 0.2 : 0.45})`};
     transform: ${({ $isActive }) => ($isActive ? "scale(1.06)" : "scale(1)")};
     transition:
       filter 0.9s ease,
@@ -211,7 +212,7 @@ const Card = styled.div`
       opacity: 1;
     }
     img {
-      filter: grayscale(0%) brightness(0.35);
+      filter: grayscale(0%) brightness(${({ $light }) => ($light ? 0.16 : 0.35)});
     }
   }
 
@@ -227,7 +228,7 @@ const Card = styled.div`
 `;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   🖼️  CARD INTERNALS
+   카드 내부 요소
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 const ProjectImage = styled.img`
@@ -347,7 +348,7 @@ const HoverDesc = styled.p`
 `;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   🏷️  TAGS & LINKS
+   태그 및 링크
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 const TagContainer = styled.div`
@@ -410,7 +411,7 @@ const IconLinks = styled.div`
 `;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   🧩  Projects — 메인 컴포넌트
+   Projects — 메인 컴포넌트
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 const Projects = () => {
@@ -448,6 +449,7 @@ const Projects = () => {
             <Card
               key={p.id}
               $isActive={isActive}
+              $light={p.imgLight}
               onMouseEnter={() => handleEnter(p.id)}
               onMouseLeave={handleLeave}
               onClick={() => navigate(`/projects/${p.id}`)}
