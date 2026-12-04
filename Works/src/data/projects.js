@@ -15,7 +15,7 @@ export const projects = [
     imgLight: true, /* 밝은 화면 캡처 — 카드에서 더 어둡게 */
     github: null,
     live: null,
-    desc: "레거시 ASP로 운영되는 4개 교육원 실서비스에서 포인트 시스템 설계 · 쿼리 최적화 · 채용 API 배치를 풀스택으로 맡았습니다.",
+    desc: "레거시 ASP로 운영되는 4개 교육원 실서비스에서 포인트 시스템 설계 · 쿼리 최적화 · 채용 API 배치 풀스택 담당",
     stack: ["Classic ASP", "MSSQL", "사람인 REST API", "Windows Scheduler", "JavaScript"],
 
     /* 상세 뷰 필드 */
@@ -1411,7 +1411,7 @@ ORDER BY rn`,
     img: "/media/card-microradar.webp", /* 카드용 축소본 (원본 microradar-main-pc.png) */
     github: null,
     live: "https://microradar.kr",
-    desc: "나스닥 마이크로캡 실시간 뉴스 · SEC 공시 서비스. 수집부터 AI 분석 · 실시간 전송 · 배포까지 혼자 만들고 운영비 $0로 운영 중입니다.",
+    desc: "나스닥 마이크로캡 실시간 뉴스 · SEC 공시 서비스. 수집부터 AI 분석 · 실시간 전송 · 배포까지 1인 개발, 운영비 $0로 상시 운영 중",
     stack: ["Node.js", "React", "MySQL", "Redis", "SSE", "Gemini API"],
 
     /* 상세 뷰 필드 */
