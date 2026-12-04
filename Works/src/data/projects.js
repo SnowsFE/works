@@ -29,7 +29,7 @@ export const projects = [
     highlight: "열정 포인트 4개 교육원 자정 자동 동시 오픈 · 오픈일 약 1만 명 일괄 지급",
     role: "풀스택 개발 · DB 설계 · 성능 최적화",
     environment: "Classic ASP · MSSQL · 실서버 운영",
-    scale: "4개 교육원 · 160개 과정 · 실사용자 대상",
+    scale: "4개 교육원 · 180개 과정 · 실사용자 대상",
 
     /* Overview 탭 — 대표 화면 · 배경 · 내가 한 일 TOP 3 · 배운 점 */
     overview: {
@@ -43,7 +43,7 @@ export const projects = [
         ],
       },
       background: [
-        ["상황", "ILI · KPCP · LEI · KPEI 4개 교육원, 160개 과정을 운영하는 자격증 교육 서비스. 교육원마다 사이트 · DB가 따로다."],
+        ["상황", "ILI · KPCP · LEI · KPEI 4개 교육원, 180개 과정을 운영하는 자격증 교육 서비스. 교육원마다 사이트 · DB가 따로다."],
         ["제약", "외래키 없는 Classic ASP · MSSQL 레거시. 운영 중인 서비스라 기존 데이터를 건드리지 않고 기능을 붙여야 했다."],
         ["역할", "DB 설계 · 서버 로직 · 회원/관리자 화면 · 4개 교육원 이식 · 오픈 후 운영."],
       ],
