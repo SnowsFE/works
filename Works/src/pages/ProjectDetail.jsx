@@ -2603,9 +2603,9 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
     <Section id="metrics">
       <MetaStrip>
         {[
-          ["Role", role],
-          ["Environment", environment],
-          ["Scale", scale],
+          ["역할", role],
+          ["환경", environment],
+          ["규모", scale],
         ].map(([label, value]) => (
           <MetaStripItem key={label}>
             <MetaStripLabel>{label}</MetaStripLabel>
@@ -2619,7 +2619,7 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
           <ShotGallery group={overview.cover} onImgClick={onImgClick} />
 
           <OverviewBlock>
-            <SubLabel $withLine mb="1rem">Background</SubLabel>
+            <SubLabel $withLine mb="1rem">배경</SubLabel>
             {overview.background.map(([label, text]) => (
               <BgRow key={label}>
                 <BgLabel>{label}</BgLabel>
@@ -2629,7 +2629,7 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
           </OverviewBlock>
 
           <OverviewBlock>
-            <SubLabel $withLine mb="1.2rem">What I Did — Top 3</SubLabel>
+            <SubLabel $withLine mb="1.2rem">핵심 작업 TOP 3</SubLabel>
             <TopWorkGrid>
               {overview.topWorks.map((w, i) => (
                 <TopWorkCard key={w.tab} type="button" onClick={() => onSelect(w.tab)}>
@@ -2645,7 +2645,7 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
       )}
 
       <OverviewBlock>
-        <SubLabel $withLine mb="1.5rem">Results</SubLabel>
+        <SubLabel $withLine mb="1.5rem">성과</SubLabel>
         <MetricsGrid $count={metrics.length}>
           {metrics.map((m, i) => (
             <MetricCard key={i}>
