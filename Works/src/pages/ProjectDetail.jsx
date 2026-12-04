@@ -1,6 +1,6 @@
 import { Fragment, useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
-import styled, { keyframes, css } from "styled-components";
+import styled, { keyframes, css, StyleSheetManager } from "styled-components";
 import { projects } from "../data/projects";
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -126,7 +126,7 @@ const AnimatedContent = styled.div`
 `;
 
 const Section = styled.section`
-  margin-bottom: 4.5rem;
+  margin-bottom: 2.5rem;
 `;
 
 const TwoColGrid = styled.div`
@@ -138,30 +138,17 @@ const TwoColGrid = styled.div`
   }
 `;
 
-/* 소제목 — 왼쪽 초록 막대 + 굵은 한글 제목 */
+/* 소제목 — 굵은 한글 제목. $withLine이면 오른쪽에 가는 선 */
 const SubLabel = styled.div`
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 0.95rem;
+  font-weight: 600;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(255, 255, 255, 0.85);
   margin-bottom: ${({ mb }) => mb || "1rem"};
   text-wrap: balance;
-  &::before {
-    content: "";
-    flex-shrink: 0;
-    width: 3px;
-    height: 1em;
-    border-radius: 2px;
-    background: ${({ variant }) =>
-      variant === "orange"
-        ? "rgba(255,160,60,0.8)"
-        : variant === "red"
-          ? "rgba(255,120,120,0.8)"
-          : C.green};
-  }
   ${({ $withLine }) =>
     $withLine &&
     css`
@@ -172,148 +159,89 @@ const SubLabel = styled.div`
         background: ${C.border};
       }
     `}
-  @media (max-width: 600px) {
-    font-size: 0.95rem;
-  }
 `;
 
 const ProseText = styled.p`
   font-size: ${({ size }) => size || "0.9rem"};
-  color: ${C.textDim};
+  color: rgba(255, 255, 255, 0.62);
   line-height: 1.9;
   margin: ${({ m }) => m || "0"};
   white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 `;
 
+/* 문제 · 해결 두 칸 — 트러블슈팅처럼 작은 꼬리표 + 문장 */
 const IssueRow = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
   margin-bottom: 1.8rem;
-  align-items: stretch;
   @media (max-width: 900px) {
     grid-template-columns: 1fr;
   }
 `;
 
-const SecurityInlineWrap = styled.div`
-  margin-top: 2rem;
-  border-top: 1px solid rgba(255, 80, 80, 0.1);
-  padding-top: 2rem;
-`;
-
-const SecurityInlineHeader = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  margin-bottom: 1.2rem;
-`;
-
-const SecurityInlineLabel = styled.div`
-  font-size: 0.68rem;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-  font-family: ${C.mono};
-  color: rgba(255, 100, 100, 0.55);
-`;
-
-const SecurityInlineGrid = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-`;
-
-const SecurityInlineCard = styled.div`
+const IssueCol = styled.div`
+  padding: 1.2rem 1.4rem;
   background: ${C.bgCard};
   border: 1px solid ${C.border};
-  border-left: 2px solid ${({ accent }) => accent || "rgba(255,80,80,0.4)"};
-  padding: 0.9rem 1.2rem;
-  border-radius: 0 8px 8px 0;
-  transition: background 0.2s;
-  &:hover {
-    background: rgba(255, 255, 255, 0.02);
-  }
+  border-radius: 12px;
 `;
 
-const SecurityInlineCardHeader = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
+const IssueTag = styled.div`
+  margin-bottom: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: ${({ $fix }) => ($fix ? C.green : "rgba(255,255,255,0.55)")};
+`;
+
+const IssueTitle = styled.div`
   margin-bottom: 0.35rem;
-`;
-
-const SecurityInlineCardTitle = styled.div`
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 0.95rem;
+  font-weight: 600;
   color: #fff;
+  word-break: keep-all;
 `;
 
-const ServerBadge = styled.span`
-  font-size: 0.52rem;
-  padding: 0.12rem 0.45rem;
-  background: rgba(255, 80, 80, 0.08);
-  border: 1px solid rgba(255, 80, 80, 0.2);
-  color: rgba(255, 120, 120, 0.7);
-  border-radius: 2px;
-  letter-spacing: 1px;
-  font-family: ${C.mono};
-`;
-
-const SecurityInlineCardDesc = styled.div`
-  font-size: 0.74rem;
-  color: rgba(255, 255, 255, 0.38);
-  line-height: 1.7;
+const IssueText = styled.p`
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.62);
   white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 `;
 
-const SecurityInlineBlock = ({ items, title = "Security" }) => (
-  <SecurityInlineWrap>
-    <SecurityInlineHeader>
-      <SecurityInlineLabel>{title}</SecurityInlineLabel>
-    </SecurityInlineHeader>
-    <SecurityInlineGrid>
-      {items.map((item, i) => (
-        <SecurityInlineCard key={i} accent={item.accent}>
-          <SecurityInlineCardHeader>
-            <SecurityInlineCardTitle>{item.label}</SecurityInlineCardTitle>
-            <ServerBadge>SERVER ENFORCED</ServerBadge>
-          </SecurityInlineCardHeader>
-          <SecurityInlineCardDesc>{item.desc}</SecurityInlineCardDesc>
-        </SecurityInlineCard>
-      ))}
-    </SecurityInlineGrid>
-  </SecurityInlineWrap>
+/* 보안 항목 — 소제목 + 기능 카드와 같은 모양 */
+const SecurityInlineBlock = ({ items, title }) => (
+  <div style={{ marginTop: "2rem" }}>
+    <SubLabel>{title}</SubLabel>
+    <FeatureCards items={items} mb="0" />
+  </div>
 );
 
-const SideBanner = styled.div`
-  background: ${({ variant }) => (variant === "red" ? C.redBg : C.greenBg)};
-  border: 1px solid
-    ${({ variant }) => (variant === "red" ? C.redBorder : C.greenBorder)};
-  border-left: 3px solid
-    ${({ variant }) =>
-      variant === "red"
-        ? C.red
-        : variant === "orange"
-          ? "rgba(255,160,60,0.5)"
-          : "rgba(0,242,96,0.5)"};
-  border-radius: 0 8px 8px 0;
-  padding: 1.2rem 1.6rem;
-`;
-
+/* 기본 카드 — 색 막대 없이 얇은 테두리만 */
 const BorderCard = styled.div`
   background: ${C.bgCard};
   border: 1px solid ${C.border};
-  border-left: 2px solid ${({ accent }) => accent || C.greenFaint};
+  border-radius: 12px;
   padding: ${({ p }) => p || "1rem 1.2rem"};
-  border-radius: 0 8px 8px 0;
   margin-bottom: ${({ mb }) => mb || "0"};
-  transition: background 0.2s;
-  &:hover {
-    background: rgba(255, 255, 255, 0.02);
-  }
 `;
 
-const ImgClickWrap = styled.div`
+/* 누르면 확대되는 캡처 — 키보드(Enter · Space)로도 열린다 */
+const ImgClickWrap = styled.div.attrs(({ onClick }) => ({
+  role: "button",
+  tabIndex: 0,
+  onKeyDown: (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onClick?.(e);
+    }
+  },
+}))`
   position: relative;
   cursor: zoom-in;
   &::after {
@@ -321,21 +249,26 @@ const ImgClickWrap = styled.div`
     position: absolute;
     bottom: 0.6rem;
     right: 0.6rem;
-    width: 26px;
-    height: 26px;
-    line-height: 26px;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
     text-align: center;
     font-size: 0.85rem;
     background: rgba(0, 0, 0, 0.65);
     border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 3px;
-    color: rgba(255, 255, 255, 0.6);
+    border-radius: 8px;
+    color: rgba(255, 255, 255, 0.7);
     opacity: 0;
     transition: opacity 0.2s;
     pointer-events: none;
   }
-  &:hover::after {
+  &:hover::after,
+  &:focus-visible::after {
     opacity: 1;
+  }
+  &:focus-visible {
+    outline: 2px solid ${C.green};
+    outline-offset: -2px;
   }
 `;
 
@@ -388,8 +321,7 @@ const ScreenshotCaption = styled.div`
 `;
 
 const DBTableBox = styled.div`
-  border: 1px solid
-    ${({ $highlight }) => ($highlight ? "rgba(0,242,96,0.2)" : C.border)};
+  border: 1px solid ${({ $highlight }) => ($highlight ? "rgba(0,242,96,0.2)" : C.border)};
   border-radius: 12px;
   overflow: hidden;
   background: #0a0a0a;
@@ -399,24 +331,23 @@ const DBTableHeader = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.7rem 1rem;
-  background: ${({ $highlight }) =>
-    $highlight ? "rgba(0,242,96,0.05)" : "rgba(255,255,255,0.02)"};
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: rgba(255, 255, 255, 0.02);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 `;
 
 const DBTableName = styled.div`
-  font-size: 0.75rem;
-  font-weight: 700;
-  font-family: ${C.mono};
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: ${({ $sans }) => ($sans ? "inherit" : C.mono)};
   color: ${({ $highlight }) => ($highlight ? "rgba(0,242,96,0.9)" : C.text)};
 `;
 
 const DBTableRole = styled.div`
-  font-size: 0.58rem;
-  color: rgba(255, 255, 255, 0.25);
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.4);
+  text-align: right;
 `;
 
 const DBTableRow = styled.div`
@@ -424,13 +355,10 @@ const DBTableRow = styled.div`
   grid-template-columns: ${({ $cols }) => $cols || "1.6fr 0.85fr 1fr"};
   /* 열 비율을 직접 준 표는 설명이 길어 열 사이 여백을 둔다 */
   ${({ $cols }) => $cols && "column-gap: 0.75rem;"}
-  padding: 0.45rem 1rem;
+  padding: 0.5rem 1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.03);
   &:last-child {
     border-bottom: none;
-  }
-  &:hover {
-    background: rgba(255, 255, 255, 0.02);
   }
   & > * {
     min-width: 0;
@@ -446,66 +374,59 @@ const DBTableRow = styled.div`
   }
 `;
 
+/* 이름 열은 코드 글꼴, 설명 열($dim)과 한글 이름($sans)은 본문 글꼴 */
 const DBColText = styled.div`
-  font-size: 0.67rem;
-  font-family: ${C.mono};
-  color: ${({ $dim }) => ($dim ? C.textFaint : C.text)};
+  font-size: ${({ $dim }) => ($dim ? "0.8rem" : "0.72rem")};
+  font-family: ${({ $dim, $sans }) => ($dim || $sans ? "inherit" : C.mono)};
+  line-height: 1.6;
+  color: ${({ $dim }) => ($dim ? "rgba(255,255,255,0.55)" : C.text)};
+  overflow-wrap: anywhere;
 `;
 
 const DBTypeText = styled.div`
-  font-size: 0.62rem;
-  font-family: ${C.mono};
-  color: rgba(130, 170, 255, 0.65);
+  font-size: 0.68rem;
+  font-family: ${({ $sans }) => ($sans ? "inherit" : C.mono)};
+  line-height: 1.6;
+  color: rgba(130, 170, 255, 0.7);
+  overflow-wrap: anywhere;
 `;
 
 const FieldTag = styled.span`
-  font-size: 0.6rem;
+  font-size: 0.66rem;
   padding: 0.15rem 0.5rem;
   background: rgba(0, 0, 0, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.4);
-  border-radius: 2px;
+  color: rgba(255, 255, 255, 0.5);
+  border-radius: 6px;
   font-family: ${C.mono};
 `;
 
 const SectionTag = styled.span`
-  font-size: 0.58rem;
+  font-size: 0.66rem;
   padding: 0.15rem 0.5rem;
   background: rgba(0, 242, 96, 0.08);
   border: 1px solid rgba(0, 242, 96, 0.15);
-  color: rgba(0, 242, 96, 0.6);
-  border-radius: 2px;
+  color: rgba(0, 242, 96, 0.7);
+  border-radius: 6px;
   margin-left: auto;
   flex-shrink: 0;
   align-self: center;
 `;
 
 const JoinBadge = styled.span`
-  font-size: 0.55rem;
-  padding: 0.1rem 0.4rem;
+  font-size: 0.62rem;
+  padding: 0.1rem 0.45rem;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.25);
-  border-radius: 2px;
-  font-family: ${C.mono};
-  letter-spacing: 0.5px;
-`;
-
-const CompatBadge = styled.span`
-  font-size: 0.55rem;
-  padding: 0.12rem 0.5rem;
-  background: rgba(100, 160, 255, 0.1);
-  border: 1px solid rgba(100, 160, 255, 0.25);
-  color: rgba(130, 170, 255, 0.7);
-  border-radius: 2px;
-  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.4);
+  border-radius: 6px;
   font-family: ${C.mono};
 `;
 
-
+/* 단계 줄 — 단계 이름 위 작은 꼬리표, 단계 사이 화살표 */
 const FlowArrow = styled.div`
   font-size: 0.85rem;
-  color: ${C.greenFaint};
+  color: rgba(255, 255, 255, 0.25);
   flex-shrink: 0;
 `;
 
@@ -516,16 +437,13 @@ const FlowStep = styled.div`
 `;
 
 const FlowStepLabel = styled.div`
-  font-size: 0.55rem;
-  color: rgba(0, 242, 96, 0.5);
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  font-family: ${C.mono};
+  font-size: 0.74rem;
+  color: ${C.greenDim};
 `;
 
 const FlowStepText = styled.div`
-  font-size: 0.76rem;
-  font-weight: 700;
+  font-size: 0.86rem;
+  font-weight: 600;
   color: ${C.text};
   white-space: nowrap;
 `;
@@ -571,11 +489,12 @@ const LightboxImg = styled.img`
 
 const LightboxCaption = styled.div`
   margin-top: 1rem;
-  font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.35);
-  letter-spacing: 1.5px;
-  font-family: ${C.mono};
+  max-width: 52rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.6);
   text-align: center;
+  text-wrap: balance;
 `;
 
 const LightboxClose = styled.button`
@@ -583,22 +502,31 @@ const LightboxClose = styled.button`
   top: 1.5rem;
   right: 2rem;
   z-index: 10000;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 2px;
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 1.1rem;
+  border-radius: 50%;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 1rem;
   cursor: pointer;
-  transition: all 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s;
   &:hover {
     background: rgba(255, 255, 255, 0.12);
     color: #fff;
-    border-color: rgba(255, 255, 255, 0.3);
+  }
+  &:focus-visible {
+    outline: 2px solid ${C.green};
+    outline-offset: 2px;
+  }
+  @media (max-width: 600px) {
+    top: 1rem;
+    right: 1rem;
   }
 `;
 
@@ -607,30 +535,41 @@ const LightboxHint = styled.div`
   bottom: 1.5rem;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 0.6rem;
-  color: rgba(255, 255, 255, 0.18);
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.3);
   pointer-events: none;
   white-space: nowrap;
 `;
 
+/* 열리면 닫기 버튼에 초점, 닫히면 누른 캡처로 초점을 돌려준다 */
 const Lightbox = ({ src, caption, onClose }) => {
+  const closeRef = useRef(null);
+
   useEffect(() => {
+    const opener = document.activeElement;
     const h = (e) => {
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", h);
     document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
     return () => {
       document.removeEventListener("keydown", h);
       document.body.style.overflow = "";
+      opener?.focus?.({ preventScroll: true });
     };
   }, [onClose]);
 
   return (
-    <LightboxOverlay onClick={onClose}>
-      <LightboxClose onClick={onClose}>✕</LightboxClose>
+    <LightboxOverlay
+      role="dialog"
+      aria-modal="true"
+      aria-label={caption || "확대 이미지"}
+      onClick={onClose}
+    >
+      <LightboxClose ref={closeRef} type="button" aria-label="닫기" onClick={onClose}>
+        ✕
+      </LightboxClose>
       <LightboxInner onClick={(e) => e.stopPropagation()}>
         <LightboxImg src={src} alt={caption} />
         {caption && <LightboxCaption>{caption}</LightboxCaption>}
@@ -644,12 +583,13 @@ const Lightbox = ({ src, caption, onClose }) => {
    코드 펼치기/접기
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
+/* 접기 — 상자 대신 위아래 가는 선만 (연달아 오면 선 하나를 같이 쓴다) */
 const ToggleWrap = styled.div`
-  border: 1px solid ${C.border};
-  border-radius: 12px;
-  overflow: hidden;
-  margin-bottom: 0.75rem;
-  background: ${C.bgCard};
+  border-top: 1px solid ${C.border};
+  border-bottom: 1px solid ${C.border};
+  & + & {
+    border-top: none;
+  }
 `;
 
 const ToggleBtn = styled.button`
@@ -658,7 +598,7 @@ const ToggleBtn = styled.button`
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1rem 1.4rem;
+  padding: 1.1rem 0.25rem;
   font: inherit;
   text-align: left;
   color: inherit;
@@ -667,23 +607,20 @@ const ToggleBtn = styled.button`
   border-bottom: ${({ $open }) => ($open ? `1px solid ${C.border}` : "none")};
   cursor: pointer;
   transition: background 0.2s;
-  &:hover {
-    background: rgba(0, 242, 96, 0.04);
+  &:hover span {
+    color: #fff;
   }
   &:focus-visible {
     outline: 1px solid ${C.green};
     outline-offset: -1px;
   }
-  @media (max-width: 600px) {
-    padding: 0.9rem 1.1rem;
-  }
 `;
 
+/* 문구가 길면 머리표(자세히 보기 · SQL) 옆에서 줄바꿈 — 머리표만 윗줄에 남지 않게 */
 const ToggleLeft = styled.div`
   display: flex;
   align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.2rem 0.75rem;
+  gap: 0.75rem;
   min-width: 0;
 `;
 
@@ -695,9 +632,12 @@ const ToggleLang = styled.span`
 `;
 
 const ToggleLabel = styled.span`
+  min-width: 0;
   font-size: 0.9rem;
   color: rgba(255, 255, 255, 0.72);
   line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 `;
 
 const ToggleChevron = styled.span`
@@ -705,12 +645,10 @@ const ToggleChevron = styled.span`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid ${C.border};
+  width: 20px;
+  height: 20px;
   font-size: 0.6rem;
-  color: ${C.greenDim};
+  color: rgba(255, 255, 255, 0.45);
   transition: transform 0.25s ease;
   transform: ${({ $open }) => ($open ? "rotate(180deg)" : "rotate(0deg)")};
 `;
@@ -775,11 +713,7 @@ const CodeToggle = ({ lang, label, children, defaultOpen = false }) => {
 
 /* 표 · 스키마 · 추가 화면처럼 처음 읽을 때 필요 없는 내용을 접어 두는 토글 */
 const MoreBody = styled.div`
-  padding: 1.6rem 1.4rem 0.4rem;
-  background: ${C.bgDeep};
-  @media (max-width: 600px) {
-    padding: 1.2rem 1rem 0.2rem;
-  }
+  padding: 0.6rem 0 1rem;
 `;
 
 const MoreToggle = ({ label, children }) => (
@@ -798,7 +732,7 @@ const SideNavBtn = styled.button`
   padding: 1.05rem 0.9rem 0.95rem;
   font: inherit;
   font-size: 0.9rem;
-  font-weight: ${({ $active }) => ($active ? 700 : 500)};
+  font-weight: ${({ $active }) => ($active ? 600 : 400)};
   white-space: nowrap;
   color: ${({ $active }) => ($active ? "#fff" : "rgba(255,255,255,0.45)")};
   background: none;
@@ -836,17 +770,21 @@ const SideNavBtn = styled.button`
 
 const PageSideNav = ({ activeSection, onSelect, items }) => {
   const trackRef = useRef(null);
+  const firstScroll = useRef(true);
 
   // 탭이 한 줄에 다 안 들어가는 폭에서만 선택된 탭을 가운데로 (클릭 처리 뒤 다음 프레임에 읽는다)
+  // ?tab= 으로 바로 들어온 첫 화면은 미끄러지지 않고 제자리에서 시작한다
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
+      const instant = firstScroll.current;
+      firstScroll.current = false;
       const track = trackRef.current;
       if (!track || track.scrollWidth <= track.clientWidth) return;
       const btn = track.querySelector('[aria-current="true"]');
       if (!btn) return;
       track.scrollTo({
         left: btn.offsetLeft - (track.clientWidth - btn.offsetWidth) / 2,
-        behavior: "smooth",
+        behavior: instant ? "auto" : "smooth",
       });
     });
     return () => cancelAnimationFrame(frame);
@@ -871,51 +809,31 @@ const PageSideNav = ({ activeSection, onSelect, items }) => {
   );
 };
 
-/* 탭 맨 위 큰 제목 — 가운데 정렬 + 짧은 초록 밑줄 */
+/* 탭 맨 위 큰 제목 — 가운데 정렬, 아래 한 줄 설명 */
 const HeadWrap = styled.header`
   text-align: center;
   margin-bottom: 2.6rem;
 `;
 
-const HeadNum = styled.div`
-  font-family: ${C.mono};
-  font-size: 0.7rem;
-  letter-spacing: 3px;
-  color: ${C.greenDim};
-  margin-bottom: 0.8rem;
-`;
-
 const HeadTitle = styled.h2`
   margin: 0;
-  font-size: clamp(1.9rem, 4vw, 2.6rem);
-  font-weight: 800;
+  font-size: clamp(1.7rem, 3.2vw, 2.2rem);
+  font-weight: 600;
   letter-spacing: -0.5px;
-  line-height: 1.2;
+  line-height: 1.25;
   color: #fff;
-  &::after {
-    content: "";
-    display: block;
-    width: 48px;
-    height: 3px;
-    margin: 1rem auto 0;
-    border-radius: 2px;
-    background: ${C.green};
-  }
 `;
 
 const HeadDesc = styled.p`
-  margin: 1rem 0 0;
-  font-size: 0.98rem;
-  color: rgba(255, 255, 255, 0.6);
+  margin: 0.7rem 0 0;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.55);
   line-height: 1.6;
   text-wrap: balance;
 `;
 
-const SectionHead = ({ num, total, title, desc }) => (
+const SectionHead = ({ title, desc }) => (
   <HeadWrap>
-    <HeadNum>
-      {String(num).padStart(2, "0")} / {String(total).padStart(2, "0")}
-    </HeadNum>
     <HeadTitle>{title}</HeadTitle>
     {desc && <HeadDesc>{desc}</HeadDesc>}
   </HeadWrap>
@@ -949,171 +867,199 @@ const BackBtn = styled.button`
   }
 `;
 
-/* 히어로 — 본문과 같은 폭 안에서 왼쪽 정렬, 높이는 내용만큼 */
+/* 상단 프로젝트 카드 — 참고: 왼쪽 소개(가운데 정렬) + 오른쪽 브라우저 틀 안 대표 화면 */
 const Hero = styled.section`
-  position: relative;
-  padding: 6.5rem max(1.25rem, calc((100% - 1120px) / 2 + 2.5rem)) 3.5rem;
-  overflow: hidden;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 5rem 2.5rem 2.5rem;
   @media (max-width: 768px) {
-    padding-top: 5rem;
-    padding-bottom: 2.5rem;
+    padding: 4.5rem 1.25rem 2rem;
   }
 `;
 
-const HeroBg = styled.div`
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse 55% 60% at 85% 20%,
-    rgba(0, 242, 96, 0.07) 0%,
-    transparent 70%
-  );
+const HeroCard = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: 3rem;
+  padding: 3rem;
+  background: ${C.bgCard};
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  animation: ${fadeUp} 0.5s ease both;
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 2rem 1.25rem;
+  }
+`;
+
+const HeroIntro = styled.div`
+  text-align: center;
 `;
 
 const HeroMeta = styled.div`
-  position: relative;
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.5rem;
-  margin-bottom: 2rem;
-  font-size: 0.8rem;
+  gap: 0.4rem 0.9rem;
+  margin-bottom: 1.2rem;
+  font-size: 0.82rem;
   color: rgba(255, 255, 255, 0.5);
-  letter-spacing: 0.5px;
-  animation: ${fadeUp} 0.6s ease both;
-  & > * {
-    white-space: nowrap;
-  }
-  @media (max-width: 768px) {
-    gap: 0.6rem 1rem;
-    margin-bottom: 1.5rem;
-    font-size: 0.75rem;
-  }
 `;
 
-/* 메타 구분점 — 줄이 바뀌는 모바일에서는 줄 머리에 남지 않게 숨김 */
-const HeroSep = styled.span`
-  @media (max-width: 768px) {
-    display: none;
-  }
+const HeroTitle = styled.h1`
+  margin: 0;
+  font-size: clamp(2rem, 3.6vw, 2.7rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.5px;
+  color: #fff;
+  word-break: keep-all;
 `;
 
-const HeroTag = styled.span`
-  padding: 0.3rem 0.85rem;
-  border: 1px solid ${C.greenFaint};
-  background: rgba(0, 242, 96, 0.06);
-  color: ${C.green};
-  border-radius: 999px;
-  font-family: ${C.mono};
-  font-size: 0.68rem;
-  letter-spacing: 2px;
+const HeroSubtitle = styled.p`
+  margin: 1rem auto 0;
+  max-width: 30rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.6);
+  text-wrap: balance;
+`;
+
+const HeroChips = styled.div`
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1.5rem;
+`;
+
+const HeroChip = styled.span`
+  padding: 0.3rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.75);
 `;
 
 const HeroLiveLink = styled.a`
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  color: ${C.green};
-  letter-spacing: 2px;
+  margin-top: 1.5rem;
+  padding: 0.55rem 1.2rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
   text-decoration: none;
-  border-bottom: 1px solid rgba(0, 242, 96, 0.3);
-  transition:
-    color 0.25s,
-    border-color 0.25s;
+  transition: border-color 0.2s, color 0.2s;
   &::after {
     content: "↗";
     font-size: 0.85em;
-    opacity: 0.7;
   }
   &:hover {
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.5);
-  }
-`;
-
-const HeroTitle = styled.h1`
-  position: relative;
-  font-size: clamp(2.6rem, 6vw, 5rem);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -2px;
-  color: #fff;
-  animation: ${fadeUp} 0.8s 0.1s ease both;
-  span {
+    border-color: ${C.green};
     color: ${C.green};
   }
-  /* 7글자 제목이 한 줄에 들어가도록 화면 폭에 맞춰 축소 */
-  @media (max-width: 768px) {
-    font-size: clamp(2.25rem, 11.5vw, 5rem);
-    letter-spacing: -1px;
-  }
 `;
 
-const HeroSubtitle = styled.p`
-  margin-top: 1.6rem;
-  max-width: 48rem;
-  font-size: 1rem;
-  color: rgba(255, 255, 255, 0.6);
-  line-height: 1.8;
-  text-wrap: balance;
-  animation: ${fadeUp} 0.8s 0.2s ease both;
-  @media (max-width: 768px) {
-    margin-top: 1.5rem;
-    font-size: 0.8rem;
-  }
+const BrowserFrame = styled.div`
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #151515;
 `;
 
-const HeroTagline = styled.div`
-  margin-top: 1.2rem;
-  display: inline-flex;
+const BrowserBar = styled.div`
+  display: flex;
   align-items: center;
-  gap: 0.8rem;
-  padding: 0.65rem 1.2rem;
-  border: 1px solid rgba(0, 242, 96, 0.3);
-  background: rgba(0, 242, 96, 0.05);
-  border-radius: 999px;
-  font-size: 0.82rem;
-  color: ${C.green};
-  letter-spacing: 0.5px;
-  animation: ${fadeUp} 0.8s 0.3s ease both;
-  width: fit-content;
-  &::before {
-    content: "→";
-    opacity: 0.6;
+  gap: 0.7rem;
+  padding: 0.6rem 0.9rem;
+  background: #1b1b1b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  i {
+    display: flex;
+    gap: 5px;
   }
+  i b {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+  }
+  span {
+    flex: 1;
+    max-width: 16rem;
+    padding: 0.2rem 0.8rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.5);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+`;
+
+const BrowserShot = styled.img.attrs({ decoding: "async" })`
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+`;
+
+const HeroHighlight = styled.p`
+  margin: 0.8rem auto 0;
+  max-width: 30rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: ${C.greenDim};
+  text-wrap: balance;
 `;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    프로젝트 메타 정보 줄
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
+/* Overview 맨 위 — 역할 · 환경 · 규모 3칸, 칸 사이 가는 선 */
 const MetaStrip = styled.div`
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 2rem;
-  margin-bottom: 3rem;
-  padding-bottom: 2rem;
-  border-bottom: 1px solid ${C.border};
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 2.4rem;
+  text-align: center;
+  & > div + div {
+    border-left: 1px solid ${C.border};
+  }
+  @media (max-width: 768px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+    & > div + div {
+      border-left: none;
+      border-top: 1px solid ${C.border};
+      padding-top: 1.2rem;
+    }
+  }
 `;
 
 const MetaStripItem = styled.div`
-  border-left: 2px solid ${C.green};
-  padding-left: 1.2rem;
+  padding: 0 1.2rem;
 `;
 
 const MetaStripLabel = styled.div`
-  font-size: 0.65rem;
-  color: ${C.green};
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  margin-bottom: 0.3rem;
-  font-family: ${C.mono};
+  margin-bottom: 0.45rem;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.45);
 `;
 
 const MetaStripValue = styled.div`
-  font-size: 0.9rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
   color: ${C.text};
+  word-break: keep-all;
 `;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1292,85 +1238,44 @@ const CodeBlock = ({ lang, label, code, highlightAs }) => (
 
 const MetricsGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(${({ $count }) => ($count === 4 ? 2 : 3)}, 1fr);
-  gap: 1px;
-  background: ${C.border};
-  border: 1px solid ${C.border};
+  grid-template-columns: repeat(${({ $count }) => ($count === 4 ? 2 : 3)}, minmax(0, 1fr));
+  gap: 1rem;
   @media (max-width: 768px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 `;
 
 const MetricCard = styled.div`
+  padding: 1.6rem 1.6rem 1.5rem;
   background: ${C.bgCard};
-  padding: 1.8rem 1.6rem;
-  position: relative;
-  overflow: hidden;
-  transition: background 0.3s;
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: ${C.green};
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.4s ease;
-  }
-  &:hover::before {
-    transform: scaleX(1);
-  }
-  &:hover {
-    background: rgba(0, 242, 96, 0.03);
-  }
+  border: 1px solid ${C.border};
+  border-radius: 16px;
 `;
 
 const MetricBefore = styled.div`
-  font-size: 0.75rem;
-  color: ${C.textDim};
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.5);
+  word-break: keep-all;
 `;
 const MetricArrow = styled.div`
-  font-size: 0.7rem;
-  color: rgba(0, 242, 96, 0.5);
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.8rem;
+  color: ${C.greenDim};
 `;
 const MetricValue = styled.div`
-  font-size: ${({ $long }) => ($long ? "2rem" : "3.5rem")};
-  font-weight: 900;
-  color: ${C.green};
+  margin-bottom: 0.8rem;
+  font-size: ${({ $long }) => ($long ? "1.8rem" : "2.6rem")};
+  font-weight: 700;
   line-height: 1;
-  margin-bottom: 0.5rem;
-  text-shadow: 0 0 30px rgba(0, 242, 96, 0.3);
+  letter-spacing: -0.5px;
+  color: ${C.green};
 `;
 const MetricDesc = styled.div`
-  font-size: 0.82rem;
-  color: ${C.textDim};
-  line-height: 1.5;
-`;
-
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   섹션 — 쿼리 엔지니어링
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-
-const IssueBanner = styled(SideBanner)`
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-`;
-const IssueLabel = styled.div`
-  font-size: 0.8rem;
-  color: rgba(255, 140, 140, 0.9);
-  font-weight: 700;
-  margin-bottom: 0.3rem;
-`;
-const IssueDesc = styled.div`
-  font-size: 0.78rem;
-  color: ${C.textDim};
-  line-height: 1.65;
-  white-space: pre-line;
+  font-size: 0.86rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.6);
+  word-break: keep-all;
 `;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1431,9 +1336,8 @@ const ConnectDot = styled.div`
 `;
 const DiagramChildCard = styled(BorderCard)`
   flex: 1;
-  border-left: 2px solid rgba(0, 242, 96, 0.25);
-  border-radius: 0 8px 8px 0;
 `;
+
 const DiagramChildHeader = styled.div`
   display: flex;
   align-items: center;
@@ -1509,25 +1413,19 @@ const ArchitectureBlock = ({ arch, onImgClick }) => (
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    섹션 — Query · Board
-   요약 → 게시판 화면 → 핵심 쿼리 1개 → 접힌 상세
+   핵심 블록 → 게시판 화면 → 핵심 쿼리 1개 → 접힌 상세
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 const BoardWithQuerySection = ({ board, qe, arch, onImgClick }) => (
   <Section id="board">
-    <SummaryCard summary={qe.summary} />
+    <CoreBlock core={board.core} />
 
     <MainShot>
+      <BlockTitle>대표 화면</BlockTitle>
       <SubLabel>에디터 · 게시판 화면</SubLabel>
       <TwoColGrid>
-        {board.screenshots.map((s, i) => (
-          <ScreenshotBox key={i}>
-            <ScrollBox h="320px">
-              <ImgClickWrap onClick={() => onImgClick(s.src, s.caption)}>
-                <ScreenshotImg src={s.src} alt={s.caption} />
-              </ImgClickWrap>
-            </ScrollBox>
-            <ScreenshotCaption>{s.caption}</ScreenshotCaption>
-          </ScreenshotBox>
+        {board.screenshots.map((s) => (
+          <AdminShot key={s.src} shot={s} h="320px" onImgClick={onImgClick} />
         ))}
       </TwoColGrid>
     </MainShot>
@@ -1539,9 +1437,7 @@ const BoardWithQuerySection = ({ board, qe, arch, onImgClick }) => (
     </CodeToggle>
 
     <MoreToggle label="쿼리를 어떻게 바꿨나 · 적용한 기법">
-      <ProseText m="0 0 1.5rem" size="0.88rem">
-        {qe.solution}
-      </ProseText>
+      <IssueSolution issue={qe.issue} solution={qe.solution} />
       <FeatureCards items={qe.techniques} mb="1.2rem" />
     </MoreToggle>
 
@@ -1556,119 +1452,71 @@ const BoardWithQuerySection = ({ board, qe, arch, onImgClick }) => (
         {board.background}
       </ProseText>
       <SubLabel>에디터 · 이미지 업로드</SubLabel>
-      {board.editor.map((item, i) => (
-        <BorderCard key={i} accent="rgba(0,242,96,0.3)" p="1rem 1.2rem" mb="0.8rem">
-          <EditorCardTitle>{item.label}</EditorCardTitle>
-          <EditorCardDesc>{item.desc}</EditorCardDesc>
-        </BorderCard>
-      ))}
+      <FeatureCards items={board.editor} mb="1.6rem" />
       {board.legacyIntegration && (
         <>
-          <LegacyHeader style={{ marginTop: "1.6rem" }}>
-            <SubLabel mb="1rem">구 게시글 호환</SubLabel>
-            <CompatBadge style={{ marginBottom: "1rem" }}>BACKWARD COMPAT</CompatBadge>
-          </LegacyHeader>
-          <LegacyBanner accent="rgba(100,160,255,0.4)" p="1.2rem 1.6rem" mb="1.5rem">
-            {board.legacyIntegration}
-          </LegacyBanner>
+          <SubLabel>구 게시글 호환</SubLabel>
+          <BorderCard p="1.1rem 1.3rem">
+            <FeatureCardDesc>{board.legacyIntegration}</FeatureCardDesc>
+          </BorderCard>
         </>
       )}
       {board.security?.length > 0 && (
         <SecurityInlineBlock items={board.security} title="보안 — 게시판" />
       )}
+      <div style={{ height: "1.2rem" }} />
     </MoreToggle>
   </Section>
 );
 
-const EditorCardTitle = styled.div`
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #fff;
-  margin-bottom: 0.35rem;
-`;
-const EditorCardDesc = styled.div`
-  font-size: 0.77rem;
-  color: ${C.textDim};
-  line-height: 1.7;
-  white-space: pre-line;
-`;
-const LegacyBanner = styled(BorderCard)`
-  border-left-width: 3px;
-  font-size: 0.85rem;
-  color: ${C.textDim};
-  line-height: 1.85;
-  white-space: pre-line;
-`;
-const LegacyHeader = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-`;
-
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   섹션 — Admin Tools (팝업 · 답변 템플릿) 와 공용 카드 스타일
+   공용 카드 — 배지 카드 · 단계 줄 · 기능 카드 · 관리 화면 캡처
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 const PopupArchGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  background: ${C.border};
-  border: 1px solid ${C.border};
-  border-radius: 12px;
-  overflow: hidden;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
   margin-bottom: 1.8rem;
   @media (max-width: 900px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 `;
 const PopupArchCard = styled.div`
+  padding: 1.3rem 1.4rem;
   background: ${C.bgCard};
-  padding: 1.6rem 1.8rem;
-  position: relative;
-  overflow: hidden;
-  transition: background 0.25s;
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: ${({ accent }) => accent || C.green};
-    opacity: 0.7;
-  }
-  &:hover {
-    background: rgba(255, 255, 255, 0.025);
-  }
+  border: 1px solid ${C.border};
+  border-radius: 12px;
 `;
 const PopupArchBadge = styled.div`
-  font-size: 0.58rem;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  font-family: ${C.mono};
   margin-bottom: 0.5rem;
-  color: ${({ accent }) => accent};
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: ${C.greenDim};
 `;
 const PopupArchTitle = styled.div`
-  font-size: 0.88rem;
-  font-weight: 700;
+  margin-bottom: 0.45rem;
+  font-size: 0.95rem;
+  font-weight: 600;
   color: #fff;
-  margin-bottom: 0.5rem;
+  word-break: keep-all;
 `;
 const PopupArchDesc = styled.div`
-  font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.38);
-  line-height: 1.7;
+  font-size: 0.84rem;
+  line-height: 1.75;
+  color: rgba(255, 255, 255, 0.6);
   white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 `;
 const FlowRow = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  padding: 1.2rem 1.6rem;
-  background: #0a0a0a;
+  padding: 1.1rem 1.4rem;
+  background: ${C.bgCard};
   border: 1px solid ${C.border};
   border-radius: 12px;
   margin-bottom: 1.8rem;
@@ -1693,11 +1541,12 @@ const FlowRow = styled.div`
     }
     ${FlowStepText} {
       white-space: normal;
+      overflow-wrap: anywhere;
     }
   }
 `;
 
-/* 좌→우 플로우 스트립 — 단계 사이에 화살표를 끼워 넣는다.
+/* 좌→우 단계 줄 — 단계 사이에 화살표를 끼워 넣는다.
    프래그먼트에 key 가 필요해서 <> 대신 Fragment 를 쓴다. */
 const FlowStrip = ({ steps }) => (
   <FlowRow>
@@ -1714,20 +1563,23 @@ const FlowStrip = ({ steps }) => (
 );
 
 const FeatureCardTitle = styled.div`
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: ${C.text};
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #fff;
+  word-break: keep-all;
 `;
 const FeatureCardDesc = styled.div`
-  font-size: 0.74rem;
-  color: ${C.textDim};
-  line-height: 1.65;
+  font-size: 0.84rem;
+  line-height: 1.75;
+  color: rgba(255, 255, 255, 0.6);
   white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 `;
-const FeatureCardInner = styled.div``;
 
-/* 팝업 · 답변 템플릿 — 운영자가 코드 없이 쓰는 관리 화면 두 개를 한 탭에 */
+/* 관리 화면 캡처 — 고정 높이 안에서 스크롤, 누르면 확대 */
 const AdminShot = ({ shot, h, onImgClick }) => (
   <ScreenshotBox>
     <ScrollBox h={h}>
@@ -1739,172 +1591,175 @@ const AdminShot = ({ shot, h, onImgClick }) => (
   </ScreenshotBox>
 );
 
-
-
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   섹션 — 채용센터
+   섹션 — Automation · Admin
+   채용 공고 자동 수집 + 운영 관리 화면(팝업 · 답변 템플릿)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
+/* 교육원 4곳 — 교육원 색은 도메인 앞 작은 점으로만 */
 const OrgThemeGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1px;
-  background: ${C.border};
-  border: 1px solid ${C.border};
-  border-radius: 12px;
-  overflow: hidden;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
   margin-bottom: 1.8rem;
   @media (max-width: 768px) {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 `;
 
 const OrgThemeCard = styled.div`
+  padding: 1.1rem 1.2rem;
   background: ${C.bgCard};
-  padding: 1.2rem 1.4rem;
-  position: relative;
-  overflow: hidden;
-  transition: background 0.2s;
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: ${({ $color }) => $color};
-  }
-  &:hover {
-    background: rgba(255, 255, 255, 0.025);
-  }
+  border: 1px solid ${C.border};
+  border-radius: 12px;
 `;
 
 const OrgKey = styled.div`
-  font-size: 0.6rem;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  font-family: ${C.mono};
-  color: ${({ $color }) => $color};
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   margin-bottom: 0.4rem;
-  opacity: 0.85;
+  font-size: 0.74rem;
+  font-family: ${C.mono};
+  color: rgba(255, 255, 255, 0.5);
+  overflow-wrap: anywhere;
+  &::before {
+    content: "";
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: ${({ $color }) => $color};
+  }
 `;
 
 const OrgName = styled.div`
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 0.9rem;
+  font-weight: 600;
   color: ${C.text};
+  word-break: keep-all;
 `;
 
 const ApiQuotaGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1px;
-  background: ${C.border};
-  border: 1px solid ${C.border};
-  border-radius: 12px;
-  overflow: hidden;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
   margin-bottom: 1.8rem;
   @media (max-width: 768px) {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 `;
 
 const ApiQuotaItem = styled.div`
-  background: ${C.bgCard};
-  padding: 1.4rem 1.2rem;
-  text-align: center;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  transition: background 0.2s;
-  &:hover {
-    background: rgba(255, 255, 255, 0.02);
-  }
+  padding: 1.3rem 1rem;
+  text-align: center;
+  background: ${C.bgCard};
+  border: 1px solid ${C.border};
+  border-radius: 12px;
 `;
 
 const ApiQuotaValue = styled.div`
-  font-size: ${({ $large }) => ($large ? "1.8rem" : "2.6rem")};
-  font-weight: 900;
-  color: ${({ $highlight }) => ($highlight ? C.green : C.text)};
+  margin-bottom: 0.5rem;
+  font-size: ${({ $large }) => ($large ? "1.5rem" : "2rem")};
+  font-weight: 700;
   line-height: 1;
-  margin-bottom: 0.4rem;
-  ${({ $highlight }) =>
-    $highlight && `text-shadow: 0 0 20px rgba(0,242,96,0.3);`}
+  color: ${({ $highlight }) => ($highlight ? C.green : "#fff")};
 `;
 
 const ApiQuotaLabel = styled.div`
-  font-size: 0.6rem;
-  color: ${C.textFaint};
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.5);
+  word-break: keep-all;
 `;
 
-/* Automation · Admin — 채용 공고 자동 수집 + 운영 관리 화면(팝업 · 답변 템플릿)
-   덩어리마다 요약 → 대표 화면 → 접힌 상세 */
+/* 한 탭에 주제가 둘일 때 — 가운데 번호 + 제목, 양옆 가는 선 */
+const PartHead = styled.h3`
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 0 2.4rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #fff;
+  text-align: center;
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    min-width: 1.5rem;
+    height: 1px;
+    background: ${C.border};
+  }
+  span {
+    text-wrap: balance;
+    word-break: keep-all;
+  }
+  b {
+    margin-right: 0.55rem;
+    font-weight: 600;
+    color: ${C.green};
+  }
+`;
+
 const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
   <Section id="automation">
-    <SubLabel $withLine mb="1.2rem">
-      01 · 채용 공고 자동 수집
-    </SubLabel>
-    <SummaryCard summary={recruit.summary} />
+    <PartHead>
+      <span>
+        <b>01</b>채용 공고 자동 수집
+      </span>
+    </PartHead>
+    <CoreBlock core={recruit.core} />
 
-    <MainShot>
+    <MoreToggle label="적용 교육원 · API 사용량 · 주요 기능 · DB 구조 · 보안">
+      <ProseText m="0 0 1.5rem" size="0.88rem">
+        {recruit.solution}
+      </ProseText>
       <SubLabel>4개 교육원 — 접속 도메인으로 테마 분기</SubLabel>
-      <OrgThemeGrid style={{ marginBottom: 0 }}>
+      <OrgThemeGrid>
         {recruit.orgThemes.map((org) => (
-          <OrgThemeCard key={org.key} $color={org.color}>
+          <OrgThemeCard key={org.key}>
             <OrgKey $color={org.color}>{org.domain}</OrgKey>
             <OrgName>{org.name}</OrgName>
           </OrgThemeCard>
         ))}
       </OrgThemeGrid>
-    </MainShot>
-
-    <MoreToggle label="API 사용량 · 주요 기능 · DB 구조 · 보안">
-      <ProseText m="0 0 1.5rem" size="0.88rem">
-        {recruit.solution}
-      </ProseText>
-      <SubLabel>API 호출 현황 — 일 500회 한도</SubLabel>
-      <ApiQuotaGrid>
-        <ApiQuotaItem>
-          <ApiQuotaValue>500</ApiQuotaValue>
-          <ApiQuotaLabel>일 제한</ApiQuotaLabel>
-        </ApiQuotaItem>
-        <ApiQuotaItem>
-          <ApiQuotaValue>12</ApiQuotaValue>
-          <ApiQuotaLabel>카테고리 수</ApiQuotaLabel>
-        </ApiQuotaItem>
-        <ApiQuotaItem>
-          <ApiQuotaValue>288</ApiQuotaValue>
-          <ApiQuotaLabel>최대 사용량 / 일</ApiQuotaLabel>
-        </ApiQuotaItem>
-        <ApiQuotaItem>
-          <ApiQuotaValue $highlight $large>
-            {recruit.apiQuota.efficiency}
-          </ApiQuotaValue>
-          <ApiQuotaLabel>한도 사용률</ApiQuotaLabel>
-        </ApiQuotaItem>
-      </ApiQuotaGrid>
+      <SubLabel>API 호출 현황 — 일 {recruit.apiQuota.dailyLimit}회 한도</SubLabel>
+      <StatRow
+        items={[
+          { value: String(recruit.apiQuota.dailyLimit), label: "일 제한" },
+          { value: String(recruit.apiQuota.categories), label: "카테고리 수" },
+          { value: String(recruit.apiQuota.maxDailyUsage), label: "최대 사용량 / 일" },
+          { value: recruit.apiQuota.efficiency, label: "한도 사용률", highlight: true },
+        ]}
+      />
       <SubLabel>주요 기능</SubLabel>
       <FeatureCards items={recruit.features} />
       <SubLabel>DB 구조 — 3개 테이블</SubLabel>
       <TwoColGrid cols="1fr 1.6fr 1.2fr" gap="1rem" bp="768px" style={{ marginBottom: "1.5rem" }}>
         {[recruit.tables.group, recruit.tables.result, recruit.tables.visit].map((table, ti) => (
-          <InfoTable key={ti} {...table} highlight={ti === 1} />
+          <InfoTable key={table.name} {...table} highlight={ti === 1} />
         ))}
       </TwoColGrid>
       {recruit.security?.length > 0 && (
         <SecurityInlineBlock items={recruit.security} title="보안 — 취업정보센터" />
       )}
+      <div style={{ height: "1.2rem" }} />
     </MoreToggle>
 
-    <SubLabel $withLine mb="1.2rem" style={{ marginTop: "3.5rem" }}>
-      02 · 운영 관리 화면 — 기간 예약 팝업 · 답변 템플릿
-    </SubLabel>
-    <SummaryCard summary={popup.summary} />
+    <PartHead style={{ marginTop: "4.5rem" }}>
+      <span>
+        <b>02</b>운영 관리 화면 — 기간 예약 팝업 · 답변 템플릿
+      </span>
+    </PartHead>
+    <CoreBlock core={popup.core} />
 
     <MainShot>
+      <BlockTitle>대표 화면</BlockTitle>
       <TwoColGrid>
         {[popup.screenshots.register, popup.screenshots.edit].map((shot) => (
           <AdminShot key={shot.src} shot={shot} h="420px" onImgClick={onImgClick} />
@@ -1913,7 +1768,9 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
     </MainShot>
 
     <MoreToggle label="팝업 관리 방식 · 답변 템플릿 화면">
-      <IssueSolution issue={popup.issue} solution={popup.solution} />
+      <ProseText m="0 0 1.5rem" size="0.88rem">
+        {popup.solution}
+      </ProseText>
       <FeatureCards items={popup.features} />
       <SubLabel>답변 템플릿</SubLabel>
       <IssueSolution issue={tpl.issue} solution={tpl.solution} />
@@ -1928,11 +1785,184 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
 );
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   기술 스택
+   섹션 — Stack · Timeline
+   할 줄 아는 것 카드 → 진행 기록 → 접힌 전체 기술 목록
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 /* 할 줄 아는 것 카드 — 아이콘 · 한 줄 제목 · 한 줄 기술 */
-const CAP_ICONS = {
+const CapGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  @media (max-width: 768px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
+const CapCard = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.4rem 1.5rem;
+  background: ${C.bgCard};
+  border: 1px solid ${C.border};
+  border-radius: 16px;
+  text-align: left;
+  @media (max-width: 600px) {
+    gap: 0.9rem;
+    padding: 1.2rem 1.1rem;
+  }
+`;
+
+const CapIcon = styled.span`
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(0, 242, 96, 0.08);
+  color: ${C.green};
+  @media (max-width: 600px) {
+    width: 42px;
+    height: 42px;
+  }
+`;
+
+const CapTitle = styled.div`
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #fff;
+  text-wrap: balance;
+  word-break: keep-all;
+`;
+
+const CapTech = styled.div`
+  margin-top: 0.35rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.5);
+`;
+
+const StackGroupLabel = styled.div`
+  margin-bottom: 0.7rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+`;
+const StackTagList = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.4rem;
+`;
+const StackTag = styled.span`
+  padding: 0.35rem 0.8rem;
+  background: ${C.bgCard};
+  border: 1px solid ${C.border};
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.6);
+`;
+
+/* 진행 기록 — 2열 작은 카드 */
+const TimelineList = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  text-align: left;
+  @media (max-width: 768px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+const TimelineItem = styled.div`
+  padding: 1.1rem 1.3rem;
+  background: ${C.bgCard};
+  border: 1px solid ${C.border};
+  border-radius: 12px;
+`;
+const TimelineDate = styled.div`
+  margin-bottom: 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: ${C.greenDim};
+`;
+const TimelineTitle = styled.strong`
+  display: block;
+  margin-bottom: 0.2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+`;
+const TimelineContent = styled.div`
+  font-size: 0.84rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.55);
+  word-break: keep-all;
+`;
+
+const StackTimelineSection = ({ capabilities, stackGroups, timeline }) => (
+  <Section id="stack">
+    {capabilities?.length > 0 && (
+      <MainShot>
+        <BlockTitle>할 줄 아는 것</BlockTitle>
+        <CapGrid>
+          {capabilities.map((cap) => (
+            <CapCard key={cap.title}>
+              <CapIcon>
+                <Icon name={cap.icon} />
+              </CapIcon>
+              <div>
+                <CapTitle>{keepDot(cap.title)}</CapTitle>
+                <CapTech>{keepDot(cap.tech)}</CapTech>
+              </div>
+            </CapCard>
+          ))}
+        </CapGrid>
+      </MainShot>
+    )}
+
+    {timeline?.length > 0 && (
+      <MainShot>
+        <BlockTitle>진행 기록</BlockTitle>
+        <TimelineList>
+          {timeline.map((t) => (
+            <TimelineItem key={`${t.date} ${t.content}`}>
+              <TimelineDate>{t.date}</TimelineDate>
+              <TimelineContent>
+                <TimelineTitle>{t.content}</TimelineTitle>
+                {keepDot(t.detail)}
+              </TimelineContent>
+            </TimelineItem>
+          ))}
+        </TimelineList>
+      </MainShot>
+    )}
+
+    <MoreToggle label="전체 기술 목록">
+      {stackGroups.map((group) => (
+        <div key={group.category}>
+          <StackGroupLabel>{group.category}</StackGroupLabel>
+          <StackTagList>
+            {group.items.map((item) => (
+              <StackTag key={item}>{item}</StackTag>
+            ))}
+          </StackTagList>
+        </div>
+      ))}
+    </MoreToggle>
+  </Section>
+);
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   핵심 블록 — 핵심 흐름 → 핵심 설계 → 주요 결과 · 트러블슈팅
+   참고 사이트 프로젝트 상세처럼 아이콘 + 짧은 문구로 한눈에
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+/* 선 아이콘 24px — 핵심 블록 · 할 줄 아는 것 카드 공용 */
+const ICONS = {
   lock: (
     <>
       <rect x="5" y="11" width="14" height="10" rx="2" />
@@ -1959,312 +1989,540 @@ const CAP_ICONS = {
     </>
   ),
   pipeline: <path d="M4 6h16l-6 7v5l-4 2v-7z" />,
-  shield: (
+  shieldCheck: (
     <>
       <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
       <path d="M9 12l2 2 4-4" />
     </>
   ),
+  shieldMinus: (
+    <>
+      <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
+      <path d="M9 12h6" />
+    </>
+  ),
+  play: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M10 9.5v5l4.5-2.5z" />
+    </>
+  ),
+  database: (
+    <>
+      <ellipse cx="12" cy="6" rx="7" ry="3" />
+      <path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" />
+      <path d="M10 20.5a2 2 0 0 0 4 0" />
+    </>
+  ),
+  check: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8 12.5l2.7 2.7L16 9.8" />
+    </>
+  ),
+  layers: (
+    <>
+      <path d="M12 3l9 5-9 5-9-5z" />
+      <path d="M3 13l9 5 9-5" />
+    </>
+  ),
+  undo: (
+    <>
+      <path d="M9 14L4 9l5-5" />
+      <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18M8 3v4M16 3v4" />
+    </>
+  ),
+  server: (
+    <>
+      <rect x="4" y="4" width="16" height="7" rx="1.5" />
+      <rect x="4" y="13" width="16" height="7" rx="1.5" />
+      <path d="M8 7.5h.01M8 16.5h.01" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </>
+  ),
+  ai: (
+    <>
+      <rect x="5" y="5" width="14" height="14" rx="3" />
+      <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" />
+    </>
+  ),
+  coin: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M10 16.5v-9h3a2.6 2.6 0 0 1 0 5.2h-3" />
+    </>
+  ),
+  window: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M3 9h18M6.5 6.5h.01M9 6.5h.01" />
+    </>
+  ),
+  users: (
+    <>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+      <path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6" />
+    </>
+  ),
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+    </>
+  ),
+  code: <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />,
+  tag: (
+    <>
+      <path d="M3 12V4h8l10 10-8 8z" />
+      <circle cx="7.5" cy="8.5" r="1.5" />
+    </>
+  ),
+  split: (
+    <>
+      <path d="M6 3v12" />
+      <circle cx="18" cy="6" r="3" />
+      <circle cx="6" cy="18" r="3" />
+      <path d="M18 9a9 9 0 0 1-9 9" />
+    </>
+  ),
+  refresh: (
+    <>
+      <path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.9 1 6.7 2.7L21 8" />
+      <path d="M21 3v5h-5" />
+    </>
+  ),
+  chart: <path d="M4 20V11M10 20V5M16 20v-7M21 20H3" />,
+  link: (
+    <>
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+      <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+    </>
+  ),
+  download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
+  send: (
+    <>
+      <path d="M21 3L10 14" />
+      <path d="M21 3l-7 18-4-7-7-4z" />
+    </>
+  ),
+  eyeOff: (
+    <>
+      <path d="M10.7 5.1A10 10 0 0 1 12 5c7 0 10 7 10 7a13 13 0 0 1-1.7 2.7" />
+      <path d="M14.1 14.2a3 3 0 0 1-4.3-4.3" />
+      <path d="M17.5 17.5A10 10 0 0 1 12 19c-7 0-10-7-10-7a13 13 0 0 1 4.6-5.4" />
+      <path d="M2 2l20 20" />
+    </>
+  ),
 };
 
-const CapGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  margin-bottom: 3rem;
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
+const Icon = ({ name, size = 24 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    {ICONS[name] ?? ICONS.check}
+  </svg>
+);
+
+const CoreWrap = styled.div`
+  text-align: center;
+`;
+
+const CorePart = styled.div`
+  padding: 2.4rem 0;
+  & + & {
+    border-top: 1px solid ${C.border};
+  }
+  &:first-child {
+    padding-top: 0.5rem;
   }
 `;
 
-const CapCard = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 1.2rem;
-  padding: 1.4rem 1.5rem;
-  background: ${C.bgCard};
-  border: 1px solid ${C.border};
-  border-radius: 16px;
-  transition: border-color 0.2s;
-  &:hover {
-    border-color: ${C.greenBorder};
-  }
-`;
-
-const CapIcon = styled.span`
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: rgba(0, 242, 96, 0.08);
-  color: ${C.green};
-  svg {
-    width: 24px;
-    height: 24px;
-  }
-`;
-
-const CapTitle = styled.div`
-  font-size: 1rem;
-  font-weight: 700;
+const CoreTitle = styled.h3`
+  margin: 0 0 1.6rem;
+  font-size: 1.25rem;
+  font-weight: 600;
   color: #fff;
+`;
+
+/* 핵심 흐름 — 아이콘 사이를 가는 선으로 잇는다. 휴대폰은 세로로 */
+const FlowLine = styled.ol`
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(${({ $n }) => $n}, minmax(0, 1fr));
+  @media (max-width: 600px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    max-width: 18rem;
+    margin: 0 auto;
+    text-align: left;
+  }
+`;
+
+const FlowItem = styled.li`
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0 0.4rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: ${({ $last }) => ($last ? "#fff" : "rgba(255,255,255,0.75)")};
+  font-weight: ${({ $last }) => ($last ? 600 : 400)};
+  word-break: keep-all;
+  & > svg {
+    flex-shrink: 0;
+    color: ${C.green};
+  }
+  /* 다음 단계로 잇는 선 — 아이콘 가운데 높이 */
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 12px;
+    left: calc(50% + 22px);
+    right: calc(-50% + 22px);
+    height: 1px;
+    background: ${C.greenBorder};
+  }
+  @media (max-width: 600px) {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 0;
+    /* 세로 선 — 아이콘 아래에서 다음 아이콘 위까지 */
+    &:not(:last-child)::after {
+      top: 30px;
+      bottom: calc(6px - 1rem);
+      left: 11.5px;
+      right: auto;
+      width: 1px;
+      height: auto;
+    }
+  }
+`;
+
+const FlowSub = styled.small`
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.45);
+`;
+
+const DesignGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(${({ $n }) => $n}, minmax(0, 1fr));
+  gap: 1.8rem 2.2rem;
+  @media (max-width: 768px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
+const DesignItem = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  & > svg {
+    margin-bottom: 0.8rem;
+    color: ${C.green};
+  }
+`;
+
+const DesignTitle = styled.div`
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
   line-height: 1.45;
+  color: #fff;
+  word-break: keep-all;
   text-wrap: balance;
 `;
 
-const CapTech = styled.div`
-  margin-top: 0.35rem;
-  font-size: 0.82rem;
-  color: ${C.textDim};
-  line-height: 1.5;
+const DesignDesc = styled.div`
+  font-size: 0.88rem;
+  line-height: 1.75;
+  color: rgba(255, 255, 255, 0.62);
+  white-space: pre-line;
+  word-break: keep-all;
 `;
 
-const StackGroupLabel = styled.div`
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.8);
-  margin-bottom: 0.7rem;
-`;
-const StackTagList = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-bottom: 1.4rem;
-`;
-const StackTag = styled.span`
-  font-size: 0.78rem;
-  padding: 0.35rem 0.8rem;
-  background: ${C.bgCard};
-  border: 1px solid ${C.border};
-  border-radius: 999px;
-  color: ${C.textDim};
-`;
-
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   타임라인
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-
-/* 진행 기록 — 참고: 활동 카드처럼 2열 작은 카드 */
-const TimelineList = styled.div`
+/* 주요 결과 | 트러블슈팅 — 2열, 가운데 세로 구분선. 한쪽만 있으면 1열 */
+const ResultTrouble = styled.div`
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: ${({ $single }) => ($single ? "minmax(0, 1fr)" : "1fr 1fr")};
+  & > div {
+    padding: 0 1.5rem;
+  }
+  & > div + div {
+    border-left: 1px solid ${C.border};
+  }
   @media (max-width: 768px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    & > div {
+      padding: 0;
+    }
+    & > div + div {
+      border-left: none;
+      border-top: 1px solid ${C.border};
+      margin-top: 2.2rem;
+      padding-top: 2.2rem;
+    }
   }
 `;
-const TimelineItem = styled.div`
-  padding: 1rem 1.2rem;
-  background: ${C.bgCard};
-  border: 1px solid ${C.border};
-  border-left: 2px solid ${C.greenFaint};
-  border-radius: 0 10px 10px 0;
-`;
-const TimelineDate = styled.div`
-  font-family: ${C.mono};
-  font-size: 0.75rem;
-  color: ${C.greenDim};
-  margin-bottom: 0.25rem;
-`;
-const TimelineContent = styled.div`
-  font-size: 0.84rem;
-  color: ${C.textDim};
-  line-height: 1.65;
-`;
-const TimelineTitle = styled.strong`
-  display: block;
-  color: #fff;
-  font-size: 0.98rem;
-  font-weight: 700;
-  margin-bottom: 0.15rem;
-`;
 
-const StackTimelineSection = ({ capabilities, stackGroups, timeline }) => (
-  <Section id="stack">
-    {capabilities?.length > 0 && (
-      <>
-        <SubLabel $withLine mb="1.2rem">할 줄 아는 것</SubLabel>
-        <CapGrid>
-          {capabilities.map((cap) => (
-            <CapCard key={cap.title}>
-              <CapIcon>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  {CAP_ICONS[cap.icon]}
-                </svg>
-              </CapIcon>
-              <div>
-                <CapTitle>{keepDot(cap.title)}</CapTitle>
-                <CapTech>{keepDot(cap.tech)}</CapTech>
-              </div>
-            </CapCard>
-          ))}
-        </CapGrid>
-      </>
-    )}
-
-    {timeline?.length > 0 && (
-      <div style={{ marginBottom: "2.5rem" }}>
-        <SubLabel $withLine mb="0.8rem">진행 기록</SubLabel>
-        <TimelineList>
-          {timeline.map((t, i) => (
-            <TimelineItem key={i}>
-              <TimelineDate>{t.date}</TimelineDate>
-              <TimelineContent>
-                <TimelineTitle>{t.content}</TimelineTitle>
-                {keepDot(t.detail)}
-              </TimelineContent>
-            </TimelineItem>
-          ))}
-        </TimelineList>
-      </div>
-    )}
-
-    <MoreToggle label="전체 기술 목록">
-      {stackGroups.map((group) => (
-        <div key={group.category}>
-          <StackGroupLabel>{group.category}</StackGroupLabel>
-          <StackTagList>
-            {group.items.map((item) => (
-              <StackTag key={item}>{item}</StackTag>
-            ))}
-          </StackTagList>
-        </div>
-      ))}
-    </MoreToggle>
-  </Section>
-);
-
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   공용 조각 — 마이크로레이더 · 열정 포인트 섹션에서 같이 쓴다
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-
-/* 탭 맨 위 3줄 요약 — 참고: 트러블슈팅 카드처럼 알약 라벨 + 한 줄 문장 */
-const SUMMARY_ROWS = [
-  ["problem", "문제", "rgba(255,120,120,0.95)", "rgba(255,90,90,0.1)"],
-  ["solution", "해결", "rgba(0,242,96,0.95)", "rgba(0,242,96,0.1)"],
-  ["result", "결과", "#fff", "rgba(255,255,255,0.1)"],
-];
-
-const SummaryBox = styled.div`
+const ResultList = styled.ul`
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 1.6rem 1.8rem;
-  margin-bottom: 2rem;
-  background: linear-gradient(180deg, rgba(0, 242, 96, 0.035), transparent 60%), ${C.bgCard};
-  border: 1px solid ${C.border};
-  border-radius: 16px;
-  @media (max-width: 600px) {
-    padding: 1.25rem 1.1rem;
-    gap: 0.9rem;
+  gap: 1.2rem;
+`;
+
+const ResultHead = styled.div`
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #fff;
+  text-align: left;
+  word-break: keep-all;
+  & > svg {
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+    color: ${C.green};
   }
 `;
 
-const SummaryLine = styled.div`
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 1rem;
-  align-items: baseline;
-  @media (max-width: 600px) {
-    gap: 0.75rem;
-  }
+const ResultSub = styled.div`
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.55);
+  word-break: keep-all;
 `;
 
-const SummaryTag = styled.span`
-  display: inline-block;
-  padding: 0.22rem 0.75rem;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  white-space: nowrap;
-  color: ${({ $color }) => $color};
-  background: ${({ $bg }) => $bg};
-`;
-
-const SummaryText = styled.p`
-  margin: 0;
+const TroubleName = styled.div`
+  margin-bottom: 1.1rem;
   font-size: 1rem;
-  line-height: 1.7;
-  color: ${({ $strong }) => ($strong ? "#fff" : "rgba(255,255,255,0.78)")};
-  font-weight: ${({ $strong }) => ($strong ? 700 : 400)};
-  text-wrap: pretty;
-  @media (max-width: 600px) {
-    font-size: 0.93rem;
+  font-weight: 600;
+  color: #fff;
+  word-break: keep-all;
+`;
+
+const TroubleCols = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4rem;
+  @media (max-width: 420px) {
+    grid-template-columns: minmax(0, 1fr);
   }
 `;
 
-const SummaryCard = ({ summary }) =>
-  summary ? (
-    <SummaryBox>
-      {SUMMARY_ROWS.map(([key, label, color, bg]) => (
-        <SummaryLine key={key}>
-          <SummaryTag $color={color} $bg={bg}>
-            {label}
-          </SummaryTag>
-          <SummaryText $strong={key === "result"}>{keepDot(summary[key])}</SummaryText>
-        </SummaryLine>
-      ))}
-    </SummaryBox>
-  ) : null;
-
-/* 요약 바로 아래 대표 화면 */
-const MainShot = styled.div`
-  margin-bottom: 2rem;
+const TroubleTag = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: ${({ $fix }) => ($fix ? C.green : "rgba(255,255,255,0.55)")};
 `;
 
+const TroubleText = styled.div`
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.75);
+  word-break: keep-all;
+`;
+
+/* flow: [아이콘, 단계, 작은 설명?] · design: [아이콘, 제목, 설명]
+   results: [결과, 보충?] · trouble: { title, cause, fix } — 없는 칸은 건너뛴다 */
+const CoreBlock = ({ core }) => {
+  if (!core) return null;
+  const { flow, design, results, trouble } = core;
+  return (
+    <CoreWrap>
+      {flow && (
+        <CorePart>
+          <CoreTitle>핵심 흐름</CoreTitle>
+          <FlowLine $n={flow.length}>
+            {flow.map(([icon, label, sub], i) => (
+              <FlowItem key={label} $last={i === flow.length - 1}>
+                <Icon name={icon} />
+                <div>
+                  {keepDot(label)}
+                  {sub && <FlowSub>{keepDot(sub)}</FlowSub>}
+                </div>
+              </FlowItem>
+            ))}
+          </FlowLine>
+        </CorePart>
+      )}
+
+      {design && (
+        <CorePart>
+          <CoreTitle>핵심 설계</CoreTitle>
+          <DesignGrid $n={design.length}>
+            {design.map(([icon, title, desc]) => (
+              <DesignItem key={title}>
+                <Icon name={icon} />
+                <DesignTitle>{keepDot(title)}</DesignTitle>
+                <DesignDesc>{keepDot(desc)}</DesignDesc>
+              </DesignItem>
+            ))}
+          </DesignGrid>
+        </CorePart>
+      )}
+
+      {(results || trouble) && (
+        <CorePart>
+          <ResultTrouble $single={!results || !trouble}>
+            {results && (
+              <div>
+                <CoreTitle>주요 결과</CoreTitle>
+                <ResultList>
+                  {results.map(([title, sub]) => (
+                    <li key={title}>
+                      <ResultHead>
+                        <Icon name="check" size={18} />
+                        {keepDot(title)}
+                      </ResultHead>
+                      {sub && <ResultSub>{keepDot(sub)}</ResultSub>}
+                    </li>
+                  ))}
+                </ResultList>
+              </div>
+            )}
+            {trouble && (
+              <div>
+                <CoreTitle>트러블슈팅</CoreTitle>
+                <TroubleName>{keepDot(trouble.title)}</TroubleName>
+                <TroubleCols>
+                  <div>
+                    <TroubleTag>ⓘ 원인</TroubleTag>
+                    <TroubleText>{keepDot(trouble.cause)}</TroubleText>
+                  </div>
+                  <div>
+                    <TroubleTag $fix>✓ 해결</TroubleTag>
+                    <TroubleText>{keepDot(trouble.fix)}</TroubleText>
+                  </div>
+                </TroubleCols>
+              </div>
+            )}
+          </ResultTrouble>
+        </CorePart>
+      )}
+    </CoreWrap>
+  );
+};
+
+/* 핵심 블록 아래 덩어리 제목 — 대표 화면 · 배경 · 할 줄 아는 것 등 */
+const BlockTitle = styled(CoreTitle)`
+  margin-bottom: 1.4rem;
+  text-align: center;
+`;
+
+/* 덩어리 하나 — 앞 덩어리(핵심 블록 · 메타 줄 · 다른 덩어리)와 가는 선으로 나눈다 */
+const MainShot = styled.div`
+  margin-bottom: 2.4rem;
+  ${CoreWrap} + &,
+  ${MetaStrip} + &,
+  & + & {
+    padding-top: 2.4rem;
+    border-top: 1px solid ${C.border};
+  }
+`;
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   공용 조각 — 문제 · 해결 / 기능 카드 / 배지 카드 / 표 / 캡처
+   접힌 상세 안에서 여러 탭이 같이 쓴다
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+/* `코드` 표기는 작은 코드 글꼴로 */
+const InlineCode = styled.code`
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.07);
+  font-family: ${C.mono};
+  font-size: 0.9em;
+`;
+
+const withCode = (s) =>
+  s.includes("`")
+    ? s.split("`").map((part, i) => (i % 2 ? <InlineCode key={i}>{part}</InlineCode> : part))
+    : s;
+
+/* 문제 · 해결 두 칸 */
 const IssueSolution = ({ issue, solution }) => (
   <IssueRow>
-    <IssueBanner variant="red">
-      <div>
-        <IssueLabel>{issue.label}</IssueLabel>
-        <IssueDesc>{issue.desc}</IssueDesc>
-      </div>
-    </IssueBanner>
-    <SideBanner>
-      <SubLabel mb="0.6rem">Solution</SubLabel>
-      <ProseText size="0.88rem">{solution}</ProseText>
-    </SideBanner>
+    <IssueCol>
+      <IssueTag>ⓘ 문제</IssueTag>
+      <IssueTitle>{keepDot(issue.label)}</IssueTitle>
+      <IssueText>{keepDot(issue.desc)}</IssueText>
+    </IssueCol>
+    <IssueCol>
+      <IssueTag $fix>✓ 해결</IssueTag>
+      <IssueText>{keepDot(solution)}</IssueText>
+    </IssueCol>
   </IssueRow>
 );
 
-/* 아이콘 + 제목 + 설명 카드 2열 */
+/* 제목 + 설명 카드 2열 */
 const FeatureCards = ({ items, mb = "2rem" }) => (
   <TwoColGrid style={{ marginBottom: mb }}>
     {items.map((feat, i) => (
-      <BorderCard
-        key={i}
-        accent={feat.accent}
-        p="1rem 1.2rem"
-        style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}
-      >
-        <FeatureCardInner>
-          <FeatureCardTitle>{feat.label}</FeatureCardTitle>
-          <FeatureCardDesc>{feat.desc}</FeatureCardDesc>
-        </FeatureCardInner>
+      <BorderCard key={i} p="1.1rem 1.3rem">
+        <FeatureCardTitle>{withCode(keepDot(feat.label))}</FeatureCardTitle>
+        <FeatureCardDesc>{withCode(keepDot(feat.desc))}</FeatureCardDesc>
       </BorderCard>
     ))}
   </TwoColGrid>
 );
 
-/* 배지 3열 카드 (원인 분해 · 중복 제거 단계) */
+/* 배지 3열 카드 — 결제 단계 · 원인 분해 · 중복 제거 단계 */
 const BadgeCards = ({ items }) => (
   <PopupArchGrid>
-    {items.map((card, i) => (
-      <PopupArchCard key={i} accent={card.accent}>
-        <PopupArchBadge accent={card.accent}>{card.badge}</PopupArchBadge>
-        <PopupArchTitle>{card.title}</PopupArchTitle>
-        <PopupArchDesc>{card.desc}</PopupArchDesc>
+    {items.map((card) => (
+      <PopupArchCard key={card.badge}>
+        <PopupArchBadge>{card.badge}</PopupArchBadge>
+        <PopupArchTitle>{withCode(keepDot(card.title))}</PopupArchTitle>
+        <PopupArchDesc>{withCode(keepDot(card.desc))}</PopupArchDesc>
       </PopupArchCard>
     ))}
   </PopupArchGrid>
@@ -2272,16 +2530,21 @@ const BadgeCards = ({ items }) => (
 
 /* [항목, 값, 설명] 3열 테이블 — 워커 · 캐시 · 이벤트 · 스키마 공용
    cols를 주면 열 비율을 바꾼다 (설명이 긴 표용) */
+/* 한글이 섞인 칸은 코드 글꼴 대신 본문 글꼴 (코드 글꼴의 한글은 자간이 벌어져 보인다) */
+const HANGUL = /[가-힣]/;
+
 const InfoTable = ({ name, role, rows, highlight, cols }) => (
   <DBTableBox $highlight={highlight}>
     <DBTableHeader $highlight={highlight}>
-      <DBTableName $highlight={highlight}>{name}</DBTableName>
+      <DBTableName $highlight={highlight} $sans={HANGUL.test(name)}>
+        {name}
+      </DBTableName>
       <DBTableRole>{role}</DBTableRole>
     </DBTableHeader>
     {rows.map(([col, type, desc], i) => (
       <DBTableRow key={i} $cols={cols}>
-        <DBColText>{col}</DBColText>
-        <DBTypeText>{type}</DBTypeText>
+        <DBColText $sans={HANGUL.test(col)}>{col}</DBColText>
+        <DBTypeText $sans={HANGUL.test(type)}>{type}</DBTypeText>
         <DBColText $dim>{desc}</DBColText>
       </DBTableRow>
     ))}
@@ -2313,43 +2576,60 @@ const ShotRowGrid = styled.div`
   }
 `;
 
+/* 휴대폰 — 짝 없이 남는 세로 캡처 한 장은 왼쪽에 붙이지 않고 가운데에 둔다 */
 const ShotCell = styled(ScreenshotBox)`
   @media (max-width: 700px) {
-    grid-column: ${({ $wide }) => ($wide ? "1 / -1" : "auto")};
+    grid-column: ${({ $wide, $lone }) => ($wide || $lone ? "1 / -1" : "auto")};
+    ${({ $lone }) =>
+      $lone &&
+      css`
+        justify-self: center;
+        width: calc(50% - 0.4rem);
+      `}
   }
 `;
 
-const ShotRow = ({ shots, onImgClick }) => (
-  <ShotRowGrid
-    $cols={shots
-      .map(({ size: [w, h] }) => `minmax(0, ${(w / h).toFixed(3)}fr)`)
-      .join(" ")}
-  >
-    {shots.map((s) => (
-      <ShotCell key={s.src} $wide={s.size[0] > s.size[1]}>
-        <ImgClickWrap onClick={() => onImgClick(s.src, s.caption)}>
-          <ScreenshotImg
-            src={s.src}
-            alt={s.caption}
-            style={{ aspectRatio: `${s.size[0]} / ${s.size[1]}` }}
-          />
-        </ImgClickWrap>
-        <ScreenshotCaption>{s.caption}</ScreenshotCaption>
-      </ShotCell>
-    ))}
-  </ShotRowGrid>
-);
+const ShotRow = ({ shots, onImgClick }) => {
+  const portraits = shots.filter((s) => s.size[0] <= s.size[1]);
+  const lone = portraits.length % 2 === 1 ? portraits[portraits.length - 1] : null;
+  return (
+    <ShotRowGrid
+      $cols={shots
+        .map(({ size: [w, h] }) => `minmax(0, ${(w / h).toFixed(3)}fr)`)
+        .join(" ")}
+    >
+      {shots.map((s) => (
+        <ShotCell key={s.src} $wide={s.size[0] > s.size[1]} $lone={s === lone}>
+          <ImgClickWrap onClick={() => onImgClick(s.src, s.caption)}>
+            <ScreenshotImg
+              src={s.src}
+              alt={s.caption}
+              style={{ aspectRatio: `${s.size[0]} / ${s.size[1]}` }}
+            />
+          </ImgClickWrap>
+          <ScreenshotCaption>{s.caption}</ScreenshotCaption>
+        </ShotCell>
+      ))}
+    </ShotRowGrid>
+  );
+};
 
-/* 제목 + 스크린샷 여러 줄 — max를 주면 원본보다 크게 늘어나지 않게 폭을 제한 */
-const ShotGallery = ({ group, onImgClick }) =>
-  group ? (
-    <div style={{ marginBottom: "1.8rem", maxWidth: group.max }}>
+/* 제목 + 스크린샷 여러 줄 — 폭 제한(max)이 있거나 한 장뿐이면
+   원본보다 크게 늘리지 않고 가운데에 둔다 */
+const ShotGallery = ({ group, onImgClick }) => {
+  if (!group) return null;
+  const [firstRow] = group.rows;
+  const solo = group.rows.length === 1 && firstRow.length === 1 ? `${firstRow[0].size[0]}px` : undefined;
+  const max = group.max ?? solo;
+  return (
+    <div style={{ marginBottom: "1.8rem", maxWidth: max, marginInline: max ? "auto" : undefined }}>
       <SubLabel>{group.title}</SubLabel>
       {group.rows.map((row) => (
         <ShotRow key={row[0].src} shots={row} onImgClick={onImgClick} />
       ))}
     </div>
-  ) : null;
+  );
+};
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    섹션 — Overview
@@ -2357,17 +2637,20 @@ const ShotGallery = ({ group, onImgClick }) =>
    TOP 3 카드는 누르면 해당 탭으로 이동한다.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-const OverviewBlock = styled.div`
-  margin-bottom: 3.2rem;
+/* 배경 — 라벨 + 문장 줄. 읽기 편한 폭으로 가운데 */
+const BgList = styled.div`
+  max-width: 56rem;
+  margin: 0 auto;
+  text-align: left;
 `;
 
 const BgRow = styled.div`
   display: grid;
   grid-template-columns: 4.5rem 1fr;
   gap: 1rem;
-  padding: 1rem 0;
+  padding: 1.1rem 0;
   border-bottom: 1px solid ${C.border};
-  &:first-of-type {
+  &:first-child {
     border-top: 1px solid ${C.border};
   }
   @media (max-width: 600px) {
@@ -2377,48 +2660,45 @@ const BgRow = styled.div`
 `;
 
 const BgLabel = styled.div`
-  font-family: ${C.mono};
-  font-size: 0.75rem;
-  color: ${C.green};
-  letter-spacing: 1px;
-  padding-top: 0.2rem;
+  padding-top: 0.15rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: ${C.greenDim};
 `;
 
 const BgText = styled.div`
   font-size: 0.92rem;
-  color: rgba(255, 255, 255, 0.72);
   line-height: 1.8;
+  color: rgba(255, 255, 255, 0.72);
   text-wrap: pretty;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 `;
 
 const TopWorkGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
-  @media (max-width: 1200px) {
-    grid-template-columns: 1fr;
+  @media (max-width: 1000px) {
+    grid-template-columns: minmax(0, 1fr);
   }
 `;
 
 const TopWorkCard = styled.button`
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
+  gap: 0.7rem;
+  padding: 1.5rem 1.5rem 1.3rem;
   text-align: left;
   font: inherit;
   color: inherit;
   background: ${C.bgCard};
   border: 1px solid ${C.border};
-  border-top: 2px solid ${C.greenFaint};
-  border-radius: 12px;
-  padding: 1.4rem 1.4rem 1.2rem;
+  border-radius: 16px;
   cursor: pointer;
-  transition:
-    background 0.2s,
-    border-color 0.2s;
+  transition: border-color 0.2s;
   &:hover {
-    background: rgba(0, 242, 96, 0.03);
-    border-top-color: ${C.green};
+    border-color: ${C.greenBorder};
   }
   &:focus-visible {
     outline: 1px solid ${C.green};
@@ -2427,74 +2707,75 @@ const TopWorkCard = styled.button`
 `;
 
 const TopWorkNum = styled.div`
-  font-family: ${C.mono};
-  font-size: 0.72rem;
+  font-size: 0.8rem;
+  font-weight: 600;
   color: ${C.greenDim};
-  letter-spacing: 2px;
 `;
 
 const TopWorkTitle = styled.div`
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
   color: #fff;
-  line-height: 1.45;
+  word-break: keep-all;
 `;
 
 const TopWorkDesc = styled.div`
   flex: 1;
-  font-size: 0.85rem;
-  color: ${C.textDim};
+  font-size: 0.86rem;
   line-height: 1.75;
+  color: rgba(255, 255, 255, 0.6);
   text-wrap: pretty;
+  word-break: keep-all;
 `;
 
 const TopWorkLink = styled.div`
-  font-family: ${C.mono};
-  font-size: 0.7rem;
-  color: ${C.textFaint};
-  letter-spacing: 1px;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.4);
+  transition: color 0.2s;
   ${TopWorkCard}:hover & {
     color: ${C.green};
   }
 `;
 
+/* 배운 점 — 번호 목록, 읽기 편한 폭으로 가운데 */
+const LessonsWrap = styled.div`
+  padding-top: 2.4rem;
+  border-top: 1px solid ${C.border};
+`;
+
 const LessonList = styled.ol`
   list-style: none;
-  margin: 0;
+  max-width: 52rem;
+  margin: 0 auto;
   padding: 0;
   counter-reset: lesson;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1.2rem;
 `;
 
 const LessonItem = styled.li`
   counter-increment: lesson;
   position: relative;
-  padding: 1.15rem 1.4rem 1.15rem 3.6rem;
-  background: ${C.bgCard};
-  border: 1px solid ${C.border};
-  border-radius: 12px;
+  padding: 0 0 0 2.4rem;
   font-size: 0.92rem;
+  line-height: 1.85;
   color: rgba(255, 255, 255, 0.72);
-  line-height: 1.8;
   text-wrap: pretty;
+  word-break: keep-all;
+  overflow-wrap: break-word;
   &::before {
     content: counter(lesson, decimal-leading-zero);
     position: absolute;
-    left: 1.4rem;
-    top: 1.3rem;
-    font-family: ${C.mono};
-    font-size: 0.75rem;
-    font-weight: 700;
+    left: 0;
+    top: 0.15rem;
+    font-size: 0.8rem;
+    font-weight: 600;
     color: ${C.green};
   }
   @media (max-width: 600px) {
-    padding: 2.6rem 1.1rem 1.1rem;
-    &::before {
-      left: 1.1rem;
-      top: 1rem;
-    }
+    padding-left: 2rem;
   }
 `;
 
@@ -2503,16 +2784,18 @@ const keepDot = (s) => s.replace(/ · /g, " · ");
 
 /* 배운 점 — 해당 기능 탭 맨 아래에 붙는다 */
 const SectionLessons = ({ items }) => (
-  <OverviewBlock style={{ marginTop: "3.5rem" }}>
-    <SubLabel $withLine mb="1.1rem">배운 점</SubLabel>
+  <LessonsWrap>
+    <BlockTitle>배운 점</BlockTitle>
     <LessonList>
       {items.map((l) => (
         <LessonItem key={l}>{keepDot(l)}</LessonItem>
       ))}
     </LessonList>
-  </OverviewBlock>
+  </LessonsWrap>
 );
 
+/* Overview — 역할 · 환경 · 규모 → 배경 → 핵심 작업 TOP 3 → 성과 → 대표 화면
+   TOP 3 카드는 누르면 해당 탭으로 이동한다 */
 const OverviewSection = ({ project, onImgClick, onSelect }) => {
   const { overview, metrics, role, environment, scale } = project;
   const tabLabel = (id) => NAV_ITEMS.find((n) => n.id === id)?.label ?? id;
@@ -2526,27 +2809,27 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
         ].map(([label, value]) => (
           <MetaStripItem key={label}>
             <MetaStripLabel>{label}</MetaStripLabel>
-            <MetaStripValue>{value}</MetaStripValue>
+            <MetaStripValue>{keepDot(value)}</MetaStripValue>
           </MetaStripItem>
         ))}
       </MetaStrip>
 
       {overview && (
         <>
-          <ShotGallery group={overview.cover} onImgClick={onImgClick} />
+          <MainShot>
+            <BlockTitle>배경</BlockTitle>
+            <BgList>
+              {overview.background.map(([label, text]) => (
+                <BgRow key={label}>
+                  <BgLabel>{label}</BgLabel>
+                  <BgText>{keepDot(text)}</BgText>
+                </BgRow>
+              ))}
+            </BgList>
+          </MainShot>
 
-          <OverviewBlock>
-            <SubLabel $withLine mb="1rem">배경</SubLabel>
-            {overview.background.map(([label, text]) => (
-              <BgRow key={label}>
-                <BgLabel>{label}</BgLabel>
-                <BgText>{keepDot(text)}</BgText>
-              </BgRow>
-            ))}
-          </OverviewBlock>
-
-          <OverviewBlock>
-            <SubLabel $withLine mb="1.2rem">핵심 작업 TOP 3</SubLabel>
+          <MainShot>
+            <BlockTitle>핵심 작업 TOP 3</BlockTitle>
             <TopWorkGrid>
               {overview.topWorks.map((w, i) => (
                 <TopWorkCard key={w.tab} type="button" onClick={() => onSelect(w.tab)}>
@@ -2557,23 +2840,30 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
                 </TopWorkCard>
               ))}
             </TopWorkGrid>
-          </OverviewBlock>
+          </MainShot>
         </>
       )}
 
-      <OverviewBlock>
-        <SubLabel $withLine mb="1.5rem">성과</SubLabel>
+      <MainShot>
+        <BlockTitle>성과</BlockTitle>
         <MetricsGrid $count={metrics.length}>
-          {metrics.map((m, i) => (
-            <MetricCard key={i}>
-              <MetricBefore>{m.before}</MetricBefore>
+          {metrics.map((m) => (
+            <MetricCard key={m.value}>
+              <MetricBefore>{keepDot(m.before)}</MetricBefore>
               <MetricArrow>{m.arrow}</MetricArrow>
               <MetricValue $long={m.value.length > 6}>{m.value}</MetricValue>
-              <MetricDesc>{m.desc}</MetricDesc>
+              <MetricDesc>{keepDot(m.desc)}</MetricDesc>
             </MetricCard>
           ))}
         </MetricsGrid>
-      </OverviewBlock>
+      </MainShot>
+
+      {overview?.cover && (
+        <MainShot>
+          <BlockTitle>대표 화면</BlockTitle>
+          <ShotGallery group={overview.cover} onImgClick={onImgClick} />
+        </MainShot>
+      )}
     </Section>
   );
 };
@@ -2599,8 +2889,7 @@ const StatRow = ({ items }) => (
 const LayerStack = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 0;
-  margin-bottom: 1.8rem;
+  text-align: left;
 `;
 
 const LayerCard = styled.div`
@@ -2608,15 +2897,10 @@ const LayerCard = styled.div`
   grid-template-columns: 110px 1fr;
   gap: 1.2rem;
   align-items: center;
+  padding: 1rem 1.4rem;
   background: ${C.bgCard};
   border: 1px solid ${C.border};
-  border-left: 3px solid ${({ accent }) => accent || C.greenFaint};
-  border-radius: 0 8px 8px 0;
-  padding: 1rem 1.4rem;
-  transition: background 0.2s;
-  &:hover {
-    background: rgba(255, 255, 255, 0.02);
-  }
+  border-radius: 12px;
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
     gap: 0.4rem;
@@ -2624,61 +2908,58 @@ const LayerCard = styled.div`
 `;
 
 const LayerTier = styled.div`
-  font-size: 0.6rem;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-  font-family: ${C.mono};
-  color: ${({ accent }) => accent || C.greenDim};
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: ${({ $accent }) => $accent};
 `;
 
 const LayerName = styled.div`
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #fff;
-  font-family: ${C.mono};
   margin-bottom: 0.3rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #fff;
 `;
 
 const LayerDesc = styled.div`
-  font-size: 0.74rem;
-  color: ${C.textDim};
-  line-height: 1.65;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.58);
+  word-break: keep-all;
 `;
 
 const LayerLink = styled.div`
+  padding: 0.3rem 0;
   text-align: center;
   font-size: 0.8rem;
-  color: ${C.greenFaint};
   line-height: 1;
-  padding: 0.35rem 0;
+  color: rgba(255, 255, 255, 0.25);
 `;
 
 const SystemArchSection = ({ data }) => (
   <Section id="systemArch">
-    <SummaryCard summary={data.summary} />
+    <CoreBlock core={data.core} />
 
     <MainShot>
-      <SubLabel>계층 구조 — 6 Tiers</SubLabel>
-      <LayerStack style={{ marginBottom: 0 }}>
+      <BlockTitle>계층 구조</BlockTitle>
+      <LayerStack>
         {data.layers.map((layer, i) => (
           <Fragment key={layer.tier}>
-            <LayerCard accent={layer.accent}>
-              <LayerTier accent={layer.accent}>{layer.tier}</LayerTier>
+            <LayerCard>
+              <LayerTier $accent={layer.accent}>{layer.tier}</LayerTier>
               <div>
                 <LayerName>{layer.name}</LayerName>
-                <LayerDesc>{layer.desc}</LayerDesc>
+                <LayerDesc>{keepDot(layer.desc)}</LayerDesc>
               </div>
             </LayerCard>
-            {i < data.layers.length - 1 && <LayerLink>↓</LayerLink>}
+            {i < data.layers.length - 1 && <LayerLink aria-hidden="true">↓</LayerLink>}
           </Fragment>
         ))}
       </LayerStack>
     </MainShot>
 
-    <MoreToggle label="워커 구성 · Redis 용도">
-      <ProseText m="0 0 1.5rem" size="0.88rem">
-        {data.solution}
-      </ProseText>
+    <MoreToggle label="문제 · 해결 · 워커 구성 · Redis 용도">
+      <IssueSolution issue={data.issue} solution={data.solution} />
       <SubLabel>워커 구성 — 주기는 외부 API 한도에서 역산</SubLabel>
       <div style={{ marginBottom: "1.8rem" }}>
         <InfoTable name="workers" role="폴링 · 배치" rows={data.workers} highlight />
@@ -2697,36 +2978,19 @@ const SystemArchSection = ({ data }) => (
 
 const SourceGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1px;
-  background: ${C.border};
-  border: 1px solid ${C.border};
-  border-radius: 12px;
-  overflow: hidden;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
   margin-bottom: 1.8rem;
   @media (max-width: 900px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 `;
 
 const SourceCard = styled.div`
+  padding: 1.3rem 1.4rem;
   background: ${C.bgCard};
-  padding: 1.4rem 1.6rem;
-  position: relative;
-  transition: background 0.2s;
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: ${({ $color }) => $color};
-    opacity: 0.75;
-  }
-  &:hover {
-    background: rgba(255, 255, 255, 0.025);
-  }
+  border: 1px solid ${C.border};
+  border-radius: 12px;
 `;
 
 const SourceHead = styled.div`
@@ -2737,44 +3001,55 @@ const SourceHead = styled.div`
   margin-bottom: 0.5rem;
 `;
 
+/* 소스 이름 — 소스 색은 앞 작은 점으로만 */
 const SourceKey = styled.div`
-  font-size: 0.62rem;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-  font-family: ${C.mono};
-  color: ${({ $color }) => $color};
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.6);
+  &::before {
+    content: "";
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: ${({ $color }) => $color};
+  }
 `;
 
 const CycleChip = styled.span`
-  font-size: 0.58rem;
-  padding: 0.15rem 0.5rem;
+  padding: 0.15rem 0.6rem;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(0, 0, 0, 0.4);
-  color: rgba(255, 255, 255, 0.5);
-  border-radius: 2px;
-  font-family: ${C.mono};
+  border-radius: 999px;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.6);
   white-space: nowrap;
 `;
 
 const SourceName = styled.div`
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #fff;
   margin-bottom: 0.45rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #fff;
 `;
 
 const SourceDesc = styled.div`
-  font-size: 0.74rem;
-  color: ${C.textDim};
-  line-height: 1.7;
+  font-size: 0.84rem;
+  line-height: 1.75;
+  color: rgba(255, 255, 255, 0.58);
+  word-break: keep-all;
 `;
 
 const CollectionSection = ({ data, onImgClick }) => (
   <Section id="collect">
-    <SummaryCard summary={data.summary} />
+    <CoreBlock core={data.core} />
 
     {data.screenshot && (
       <MainShot>
+        <BlockTitle>대표 화면</BlockTitle>
         <ShotBox shot={data.screenshot} onImgClick={onImgClick} />
       </MainShot>
     )}
@@ -2786,25 +3061,21 @@ const CollectionSection = ({ data, onImgClick }) => (
       highlightAs={data.codeLang}
     />
 
-    <MoreToggle label="수집 소스 4계열 · 파이프라인 · 중복 제거 3단">
-      <ProseText m="0 0 1.5rem" size="0.88rem">
-        {data.solution}
-      </ProseText>
+    <MoreToggle label="문제 · 해결 · 수집 소스 4계열 · 중복 제거 3단">
+      <IssueSolution issue={data.issue} solution={data.solution} />
       <SubLabel>수집 소스 4계열 — 와이어마다 티커 확보 방법이 다르다</SubLabel>
       <SourceGrid>
         {data.sources.map((s) => (
-          <SourceCard key={s.key} $color={s.color}>
+          <SourceCard key={s.key}>
             <SourceHead>
               <SourceKey $color={s.color}>{s.key}</SourceKey>
               <CycleChip>{s.cycle}</CycleChip>
             </SourceHead>
             <SourceName>{s.name}</SourceName>
-            <SourceDesc>{s.desc}</SourceDesc>
+            <SourceDesc>{keepDot(s.desc)}</SourceDesc>
           </SourceCard>
         ))}
       </SourceGrid>
-      <SubLabel>Pipeline</SubLabel>
-      <FlowStrip steps={data.flowSteps} />
       <SubLabel>중복 제거 3단 — 단계마다 걸러내는 중복이 다르다</SubLabel>
       <BadgeCards items={data.dedup} />
     </MoreToggle>
@@ -2812,7 +3083,7 @@ const CollectionSection = ({ data, onImgClick }) => (
     <MoreToggle label="노이즈 필터 · DB 구조">
       <FeatureCards items={data.features} />
       <SubLabel>DB 구조 — 뉴스 · 공시</SubLabel>
-      <TwoColGrid gap="1rem" style={{ marginBottom: "1.5rem" }}>
+      <TwoColGrid gap="1rem" style={{ marginBottom: "1.5rem", alignItems: "start" }}>
         <InfoTable {...data.tables.news} highlight />
         <InfoTable {...data.tables.filings} />
       </TwoColGrid>
@@ -2827,145 +3098,167 @@ const CollectionSection = ({ data, onImgClick }) => (
 const GradeList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 0.5rem;
   margin-bottom: 1.8rem;
 `;
 
 const GradeRow = styled.div`
   display: flex;
   align-items: center;
-  gap: 1.2rem;
+  gap: 1rem;
+  padding: 0.7rem 1rem;
   background: ${C.bgCard};
   border: 1px solid ${C.border};
-  border-left: 3px solid ${({ $color }) => $color};
-  border-radius: 0 8px 8px 0;
-  padding: 0.75rem 1.2rem;
-  transition: background 0.2s;
-  &:hover {
-    background: rgba(255, 255, 255, 0.02);
-  }
+  border-radius: 12px;
 `;
 
 const GradeBadge = styled.div`
-  width: 30px;
-  height: 30px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 3px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   font-size: 0.85rem;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
   background: ${({ $color }) => $color};
-  box-shadow: 0 0 18px ${({ $color }) => $color}55;
 `;
 
 const GradeDesc = styled.div`
-  font-size: 0.78rem;
-  color: ${C.textDim};
+  font-size: 0.86rem;
   line-height: 1.6;
+  color: rgba(255, 255, 255, 0.65);
+  word-break: keep-all;
+`;
+
+/* 실제 분석 결과 3건 — 3열 카드 */
+const SampleList = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  text-align: left;
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 `;
 
 const SampleCard = styled.div`
-  background: ${C.bgDeep};
+  display: flex;
+  flex-direction: column;
+  padding: 1.2rem 1.3rem;
+  background: ${C.bgCard};
   border: 1px solid ${C.border};
-  border-left: 3px solid ${({ $color }) => $color};
-  border-radius: 0 8px 8px 0;
-  padding: 1.1rem 1.3rem;
-  transition: background 0.2s;
-  &:hover {
-    background: rgba(255, 255, 255, 0.018);
-  }
+  border-radius: 12px;
 `;
 
 const SampleHead = styled.div`
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 0.6rem;
-  flex-wrap: wrap;
+  gap: 0.5rem;
 `;
 
 const SampleTicker = styled.span`
-  font-size: 0.8rem;
-  font-weight: 900;
+  font-size: 0.9rem;
+  font-weight: 700;
   color: #fff;
   font-family: ${C.mono};
-`;
-
-const SampleNameKo = styled.span`
-  font-size: 0.72rem;
-  color: ${C.textFaint};
 `;
 
 const SampleGrade = styled.span`
-  font-size: 0.62rem;
-  font-weight: 900;
-  padding: 0.12rem 0.45rem;
-  border-radius: 2px;
+  padding: 0.1rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
   color: #fff;
   background: ${({ $color }) => $color};
-  font-family: ${C.mono};
 `;
 
 const SampleCategory = styled.span`
-  font-size: 0.58rem;
-  padding: 0.14rem 0.5rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.45);
-  border-radius: 2px;
   margin-left: auto;
+  padding: 0.14rem 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+`;
+
+const SampleNameKo = styled.div`
+  margin: 0.25rem 0 0.8rem;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.45);
 `;
 
 const SampleSummary = styled.div`
-  font-size: 0.78rem;
-  color: ${C.text};
+  flex: 1;
+  margin-bottom: 0.8rem;
+  font-size: 0.86rem;
   line-height: 1.7;
-  margin-bottom: 0.5rem;
+  color: ${C.text};
+  word-break: keep-all;
 `;
 
 const SampleReason = styled.div`
-  font-size: 0.7rem;
-  color: ${C.textFaint};
-  line-height: 1.6;
-  padding-top: 0.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.8rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.5);
+  word-break: keep-all;
   &::before {
     content: "근거 · ";
-    color: rgba(0, 242, 96, 0.5);
-    font-family: ${C.mono};
+    color: ${C.greenDim};
   }
 `;
 
 const DisclaimerNote = styled.div`
   margin-top: 1rem;
-  font-size: 0.68rem;
-  color: ${C.textFaint};
+  font-size: 0.8rem;
   line-height: 1.7;
-  font-family: ${C.mono};
+  color: rgba(255, 255, 255, 0.4);
+  text-align: center;
+  word-break: keep-all;
 `;
 
 const AiPipelineSection = ({ data, onImgClick }) => (
   <Section id="ai">
-    <SummaryCard summary={data.summary} />
+    <CoreBlock core={data.core} />
 
-    <MainShot>
-      <SubLabel>원인 분해 — 429 하나에 원인이 셋 있었다</SubLabel>
-      <BadgeCards items={data.rootCauses} />
-    </MainShot>
+    {data.samples?.length > 0 && (
+      <MainShot>
+        <BlockTitle>실제 분석 결과</BlockTitle>
+        <SampleList>
+          {data.samples.map((s) => (
+            <SampleCard key={s.ticker}>
+              <SampleHead>
+                <SampleTicker>{s.ticker}</SampleTicker>
+                <SampleGrade $color={s.color}>{s.grade}</SampleGrade>
+                <SampleCategory>{s.category}</SampleCategory>
+              </SampleHead>
+              <SampleNameKo>{s.nameKo}</SampleNameKo>
+              <SampleSummary>{s.summary}</SampleSummary>
+              <SampleReason>{s.reason}</SampleReason>
+            </SampleCard>
+          ))}
+        </SampleList>
+        {data.sampleNote && <DisclaimerNote>※ {data.sampleNote}</DisclaimerNote>}
+      </MainShot>
+    )}
 
-    <MoreToggle label="한도 운영 · 등급 체계 · 운영 규칙">
+    <MoreToggle label="원인 분해 · 한도 운영 · 등급 체계 · 운영 규칙">
       <ProseText m="0 0 1.5rem" size="0.88rem">
         {data.solution}
       </ProseText>
+      <SubLabel>원인 분해 — 429 하나에 원인이 셋 있었다</SubLabel>
+      <BadgeCards items={data.rootCauses} />
       <SubLabel>한도 운영 현황</SubLabel>
       <StatRow items={data.quota} />
       <SubLabel>등급 체계 — S ~ D</SubLabel>
       <GradeList>
         {data.grades.map((g) => (
-          <GradeRow key={g.grade} $color={g.color}>
+          <GradeRow key={g.grade}>
             <GradeBadge $color={g.color}>{g.grade}</GradeBadge>
             <GradeDesc>{g.desc}</GradeDesc>
           </GradeRow>
@@ -2975,36 +3268,16 @@ const AiPipelineSection = ({ data, onImgClick }) => (
       <FeatureCards items={data.features} />
     </MoreToggle>
 
-    <MoreToggle label="AI 추가 호출 없는 이슈 탭 · 실제 서비스 출력">
-      {data.reuse && (
-        <>
-          <SubLabel>{data.reuse.label}</SubLabel>
-          <ProseText size="0.88rem" m="0 0 1.2rem">
-            {data.reuse.desc}
-          </ProseText>
-          <div style={{ marginBottom: "2rem" }}>
-            <ShotBox shot={data.reuse.screenshot} onImgClick={onImgClick} />
-          </div>
-        </>
-      )}
-      <SubLabel>실제 서비스 출력</SubLabel>
-      <div style={{ display: "flex", flexDirection: "column", gap: "0.8rem", marginBottom: "0.5rem" }}>
-        {data.samples.map((s) => (
-          <SampleCard key={s.ticker} $color={s.color}>
-            <SampleHead>
-              <SampleTicker>{s.ticker}</SampleTicker>
-              <SampleNameKo>{s.nameKo}</SampleNameKo>
-              <SampleGrade $color={s.color}>{s.grade}</SampleGrade>
-              <SampleCategory>{s.category}</SampleCategory>
-            </SampleHead>
-            <SampleSummary>{s.summary}</SampleSummary>
-            <SampleReason>{s.reason}</SampleReason>
-          </SampleCard>
-        ))}
-      </div>
-      {data.sampleNote && <DisclaimerNote>※ {data.sampleNote}</DisclaimerNote>}
-      <div style={{ height: "1.2rem" }} />
-    </MoreToggle>
+    {data.reuse && (
+      <MoreToggle label={data.reuse.label}>
+        <ProseText size="0.88rem" m="0 0 1.2rem">
+          {data.reuse.desc}
+        </ProseText>
+        <div style={{ marginBottom: "1.2rem" }}>
+          <ShotBox shot={data.reuse.screenshot} onImgClick={onImgClick} />
+        </div>
+      </MoreToggle>
+    )}
   </Section>
 );
 
@@ -3014,10 +3287,11 @@ const AiPipelineSection = ({ data, onImgClick }) => (
 
 const RealtimeSection = ({ data, onImgClick }) => (
   <Section id="realtime">
-    <SummaryCard summary={data.summary} />
+    <CoreBlock core={data.core} />
 
     {data.screenshots?.length > 0 && (
       <MainShot>
+        <BlockTitle>대표 화면</BlockTitle>
         <TwoColGrid cols="1.75fr 1fr" gap="1rem" bp="900px" style={{ alignItems: "start" }}>
           {data.screenshots.map((s) => (
             <ShotBox key={s.src} shot={s} onImgClick={onImgClick} />
@@ -3026,18 +3300,14 @@ const RealtimeSection = ({ data, onImgClick }) => (
       </MainShot>
     )}
 
-    <MoreToggle label="노출 순서 · 이벤트 종류 · 어려웠던 지점">
-      <ProseText m="0 0 1.5rem" size="0.88rem">
-        {data.solution}
-      </ProseText>
-      <SubLabel>노출 순서</SubLabel>
-      <FlowStrip steps={data.flowSteps} />
+    <MoreToggle label="문제 · 해결 · 이벤트 종류 · 실제로 어려웠던 지점">
+      <IssueSolution issue={data.issue} solution={data.solution} />
       <SubLabel>이벤트 종류 — 통합 스트림 1개</SubLabel>
       <div style={{ marginBottom: "1.8rem" }}>
         <InfoTable name="통합 스트림" role="event · 발생 시점 · payload" rows={data.events} highlight />
       </div>
       <SubLabel>실제로 어려웠던 지점</SubLabel>
-      <FeatureCards items={data.features} />
+      <FeatureCards items={data.features} mb="1.2rem" />
     </MoreToggle>
   </Section>
 );
@@ -3048,22 +3318,17 @@ const RealtimeSection = ({ data, onImgClick }) => (
 
 const SecurityOpsSection = ({ data }) => (
   <Section id="security">
-    <SummaryCard summary={data.summary} />
+    <CoreBlock core={data.core} />
 
-    <MainShot>
+    <MoreToggle label="문제 · 해결 · 방어 레이어 · 서버에서 강제하는 항목">
+      <IssueSolution issue={data.issue} solution={data.solution} />
       <SubLabel>방어 레이어</SubLabel>
       <FeatureCards items={data.features} mb="0" />
-    </MainShot>
-
-    {data.items?.length > 0 && (
-      <MoreToggle label="서버에서 강제하는 항목">
-        <ProseText m="0 0 0.5rem" size="0.88rem">
-          {data.solution}
-        </ProseText>
-        <SecurityInlineBlock items={data.items} title="보안 — 서버 강제" />
-        <div style={{ height: "1.2rem" }} />
-      </MoreToggle>
-    )}
+      {data.items?.length > 0 && (
+        <SecurityInlineBlock items={data.items} title="서버에서 강제하는 항목" />
+      )}
+      <div style={{ height: "1.2rem" }} />
+    </MoreToggle>
   </Section>
 );
 
@@ -3075,17 +3340,16 @@ const PointSystemSection = ({ data, onImgClick }) => {
   const [mainRow, ...examRows] = data.screens.earn.rows;
   return (
     <Section id="point">
-      <SummaryCard summary={data.summary} />
+      <CoreBlock core={data.core} />
 
       <MainShot>
+        <BlockTitle>대표 화면</BlockTitle>
         <SubLabel>{data.screens.earn.title}</SubLabel>
         <ShotRow shots={mainRow} onImgClick={onImgClick} />
       </MainShot>
 
-      <MoreToggle label="핵심 설계 · 기획 협의로 바꾼 것">
-        <ProseText m="0 0 1.5rem" size="0.86rem">
-          {data.solution}
-        </ProseText>
+      <MoreToggle label="문제 · 해결 · 설계 자세히 · 기획 협의로 바꾼 것">
+        <IssueSolution issue={data.issue} solution={data.solution} />
         <FeatureCards items={data.design} mb="1.5rem" />
         <SubLabel>기획 협의로 바꾼 것</SubLabel>
         <div style={{ marginBottom: "1.4rem" }}>
@@ -3150,6 +3414,7 @@ const PointSystemSection = ({ data, onImgClick }) => {
           items={data.security}
           title="보안 — 관리자 · 적립 기준 · 제외 회원"
         />
+        <div style={{ height: "1.2rem" }} />
       </MoreToggle>
     </Section>
   );
@@ -3224,11 +3489,11 @@ const StateChain = styled.div`
 
 const StateChip = styled.span`
   font-family: ${C.mono};
-  font-size: 0.64rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 1px;
   padding: 0.28rem 0.6rem;
-  border-radius: 2px;
+  border-radius: 6px;
   white-space: nowrap;
   color: ${({ $tone }) => TONES[$tone][0]};
   border: 1px solid ${({ $tone }) => TONES[$tone][1]};
@@ -3362,8 +3627,7 @@ const FifoLegend = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 0.9rem;
-  font-size: 0.6rem;
-  font-family: ${C.mono};
+  font-size: 0.66rem;
   color: ${C.textFaint};
 `;
 
@@ -3396,10 +3660,9 @@ const FifoRow = styled.div`
 `;
 
 const LotName = styled.div`
-  font-size: 0.6rem;
-  font-family: ${C.mono};
-  letter-spacing: 1px;
-  color: rgba(0, 242, 96, 0.55);
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: rgba(0, 242, 96, 0.6);
 `;
 
 const LotEvent = styled.div`
@@ -3426,8 +3689,7 @@ const LotSeg = styled.span`
 
 const LotTake = styled.div`
   margin-top: 0.35rem;
-  font-size: 0.62rem;
-  font-family: ${C.mono};
+  font-size: 0.66rem;
   color: ${C.textFaint};
 `;
 
@@ -3453,8 +3715,7 @@ const FifoFoot = styled.div`
   justify-content: space-between;
   gap: 0.4rem 1rem;
   padding: 0.75rem 1.2rem;
-  font-size: 0.64rem;
-  font-family: ${C.mono};
+  font-size: 0.68rem;
   color: ${C.textDim};
 `;
 
@@ -3573,9 +3834,10 @@ const FifoExample = ({ data }) => {
 
 const PointPaymentSection = ({ data, onImgClick }) => (
   <Section id="pointPay">
-    <SummaryCard summary={data.summary} />
+    <CoreBlock core={data.core} />
 
     <MainShot>
+      <BlockTitle>대표 화면</BlockTitle>
       <ShotGallery group={data.screens?.checkout} onImgClick={onImgClick} />
     </MainShot>
 
@@ -3613,31 +3875,28 @@ const PointPaymentSection = ({ data, onImgClick }) => (
 
 const OrgNote = styled.div`
   margin-top: 0.4rem;
-  font-size: 0.64rem;
-  color: ${C.textFaint};
-  font-family: ${C.mono};
-  letter-spacing: 0.5px;
+  font-size: 0.76rem;
+  color: rgba(255, 255, 255, 0.45);
 `;
 
 const PointRolloutSection = ({ data, onImgClick }) => (
   <Section id="rollout">
-    <SummaryCard summary={data.summary} />
+    <CoreBlock core={data.core} />
 
     <MainShot>
+      <BlockTitle>대표 화면</BlockTitle>
       <ShotGallery group={data.screens?.openBatch} onImgClick={onImgClick} />
     </MainShot>
 
-    <MoreToggle label="진행 순서 · 이식 순서 · 오픈 방식">
-      <ProseText m="0 0 1.5rem" size="0.88rem">
-        {data.solution}
-      </ProseText>
+    <MoreToggle label="문제 · 해결 · 진행 순서 · 이식 순서 · 오픈 방식">
+      <IssueSolution issue={data.issue} solution={data.solution} />
       <StatRow items={data.stats} />
       <SubLabel>진행 순서</SubLabel>
       <FlowStrip steps={data.flowSteps} />
       <SubLabel>이식 순서 — 한 곳에서 만들고 세 곳으로 옮겼다</SubLabel>
       <OrgThemeGrid>
         {data.sites.map((site) => (
-          <OrgThemeCard key={site.domain} $color={site.color}>
+          <OrgThemeCard key={site.domain}>
             <OrgKey $color={site.color}>{site.domain}</OrgKey>
             <OrgName>{site.name}</OrgName>
             <OrgNote>{site.note}</OrgNote>
@@ -3743,26 +4002,23 @@ const NextProject = styled.button`
   width: calc(100% - 5rem);
   max-width: calc(1120px - 5rem);
   margin: 0 auto 5rem;
-  padding: 2.4rem 2.4rem 2.2rem;
+  padding: 2.2rem 2.4rem;
   text-align: left;
   font: inherit;
   color: inherit;
   background: ${C.bgCard};
   border: 1px solid ${C.border};
-  border-radius: 12px;
+  border-radius: 20px;
   cursor: pointer;
-  transition:
-    background 0.25s,
-    border-color 0.25s;
+  transition: border-color 0.25s;
   &:hover {
-    background: rgba(0, 242, 96, 0.03);
     border-color: ${C.greenBorder};
   }
   &:focus-visible {
     outline: 1px solid ${C.green};
     outline-offset: 2px;
   }
-  @media (max-width: 1024px) {
+  @media (max-width: 768px) {
     width: calc(100% - 2.5rem);
     margin-bottom: 3.5rem;
     padding: 1.8rem 1.5rem;
@@ -3770,22 +4026,22 @@ const NextProject = styled.button`
 `;
 
 const NextLabel = styled.div`
-  font-family: ${C.mono};
-  font-size: 0.7rem;
+  margin-bottom: 0.8rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 2px;
   color: ${C.greenDim};
-  letter-spacing: 3px;
-  margin-bottom: 0.9rem;
 `;
 
 const NextTitle = styled.div`
   display: flex;
   align-items: center;
-  gap: 1rem;
-  font-size: clamp(1.8rem, 4vw, 3rem);
-  font-weight: 900;
+  gap: 0.8rem;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
   color: #fff;
-  letter-spacing: -1px;
-  line-height: 1.1;
   &::after {
     content: "→";
     font-weight: 400;
@@ -3800,9 +4056,26 @@ const NextTitle = styled.div`
 const NextDesc = styled.div`
   margin-top: 0.8rem;
   max-width: 48rem;
-  font-size: 0.88rem;
-  color: ${C.textDim};
+  font-size: 0.9rem;
   line-height: 1.7;
+  color: rgba(255, 255, 255, 0.55);
+  word-break: keep-all;
+`;
+
+const NextSectionMeta = styled.span`
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: rgba(255, 255, 255, 0.4);
+`;
+
+const NextSectionName = styled.span`
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #fff;
+  transition: color 0.2s;
 `;
 
 /* 탭 맨 아래 — 다음 탭으로 넘어가는 버튼 (마지막 탭에서는 다음 프로젝트 카드로 바뀐다) */
@@ -3812,41 +4085,22 @@ const NextSectionBtn = styled.button`
   justify-content: space-between;
   gap: 1rem;
   width: 100%;
-  margin-top: 3.5rem;
-  padding: 1.2rem 1.4rem;
+  margin-top: 2.4rem;
+  padding: 1.5rem 0.25rem;
   font: inherit;
   text-align: left;
   color: inherit;
   background: transparent;
-  border: 1px solid ${C.border};
-  border-radius: 12px;
+  border: none;
+  border-top: 1px solid ${C.border};
   cursor: pointer;
-  transition:
-    background 0.2s,
-    border-color 0.2s;
-  &:hover {
-    background: rgba(0, 242, 96, 0.03);
-    border-color: ${C.greenBorder};
+  &:hover ${NextSectionName} {
+    color: ${C.green};
   }
   &:focus-visible {
     outline: 1px solid ${C.green};
     outline-offset: 2px;
   }
-`;
-
-const NextSectionMeta = styled.span`
-  font-family: ${C.mono};
-  font-size: 0.66rem;
-  letter-spacing: 2px;
-  color: ${C.textFaint};
-`;
-
-const NextSectionName = styled.span`
-  display: block;
-  margin-top: 0.35rem;
-  font-size: 1rem;
-  font-weight: 700;
-  color: #fff;
 `;
 
 const NextSectionArrow = styled.span`
@@ -3858,10 +4112,20 @@ const NextSectionArrow = styled.span`
   }
 `;
 
+/* styled-components v6는 처음 보는 prop도 DOM 태그에 그대로 넘긴다.
+   여백 · 크기처럼 스타일에만 쓰는 prop은 DOM 태그로 넘기지 않는다 (콘솔 경고 방지) */
+const STYLE_ONLY_PROPS = new Set(["mb", "m", "p", "h", "size", "cols", "gap", "bp", "accent", "variant"]);
+const forwardProp = (prop, target) =>
+  typeof target !== "string" || !STYLE_ONLY_PROPS.has(prop);
+
 /* 프로젝트가 바뀌면 탭 · 라이트박스 상태를 처음부터 다시 잡도록 id를 key로 준다 */
 const ProjectDetail = () => {
   const { id } = useParams();
-  return <ProjectDetailView key={id} id={id} />;
+  return (
+    <StyleSheetManager shouldForwardProp={forwardProp}>
+      <ProjectDetailView key={id} id={id} />
+    </StyleSheetManager>
+  );
 };
 
 const ProjectDetailView = ({ id }) => {
@@ -3896,8 +4160,16 @@ const ProjectDetailView = ({ id }) => {
   const isLastSection = activeIndex === availableNavItems.length - 1;
   const nextSection = isLastSection ? null : availableNavItems[activeIndex + 1];
 
+  // 맨 위 브라우저 창 이미지 — 누르면 Overview 대표 화면 원본을 크게 연다
+  const heroShot = project?.overview?.cover?.rows?.[0]?.[0];
+
   const handleSelect = useCallback((sectionId) => {
     setActiveSection(sectionId);
+    // 지금 보는 탭을 주소에도 남긴다 — 새로고침 · 링크 공유 때 같은 탭이 열린다 (기록은 쌓지 않음)
+    const url = new URL(window.location.href);
+    if (sectionId === "metrics") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", sectionId);
+    window.history.replaceState(window.history.state, "", url);
     // 본문 아래쪽에서 탭을 바꾸면 새 탭의 처음부터 보이도록 패널 상단으로 바로 이동
     // (부드러운 스크롤은 0.5초 가까이 걸려 클릭 반응이 늦게 느껴짐)
     const top = panelRef.current?.getBoundingClientRect().top;
@@ -3925,7 +4197,7 @@ const ProjectDetailView = ({ id }) => {
           <div
             style={{
               fontSize: "4rem",
-              fontWeight: 900,
+              fontWeight: 700,
               color: "#fff",
               marginBottom: "1rem",
             }}
@@ -3933,19 +4205,23 @@ const ProjectDetailView = ({ id }) => {
             404
           </div>
           <div style={{ color: C.textDim, marginBottom: "2rem" }}>
-            프로젝트를 찾을 수 없습니다.
+            없는 프로젝트 주소
           </div>
           <button
+            type="button"
             onClick={() => navigate("/")}
             style={{
+              font: "inherit",
+              fontSize: "0.9rem",
               background: "none",
               border: `1px solid rgba(255,255,255,0.2)`,
+              borderRadius: "999px",
               color: "#fff",
-              padding: "0.8rem 2rem",
+              padding: "0.7rem 1.8rem",
               cursor: "pointer",
             }}
           >
-            돌아가기
+            목록으로
           </button>
         </div>
       </Wrapper>
@@ -3975,38 +4251,49 @@ const ProjectDetailView = ({ id }) => {
       </BackBtn>
 
       <Hero>
-        <HeroBg />
-        <HeroMeta>
-          <HeroTag>{project.tag}</HeroTag>
-          <span>{project.period}</span>
-          <HeroSep>·</HeroSep>
-          <span>{project.heroNote ?? "재직 중 작업"}</span>
-          {project.live && (
-            <>
-              <HeroSep>·</HeroSep>
-              <HeroLiveLink
-                href={project.live}
-                target="_blank"
-                rel="noreferrer noopener"
-              >
+        <HeroCard>
+          <HeroIntro>
+            <HeroMeta>
+              <span>{project.heroNote ?? "재직 중 작업"}</span>
+              <span>{project.period}</span>
+            </HeroMeta>
+            <HeroTitle>{project.title}</HeroTitle>
+            <HeroSubtitle>{keepDot(project.tagline)}</HeroSubtitle>
+            {project.highlight && <HeroHighlight>{keepDot(project.highlight)}</HeroHighlight>}
+            <HeroChips>
+              {project.stack.map((s) => (
+                <HeroChip key={s}>{s}</HeroChip>
+              ))}
+            </HeroChips>
+            {project.live && (
+              <HeroLiveLink href={project.live} target="_blank" rel="noreferrer noopener">
                 {project.live.replace(/^https?:\/\//, "")}
               </HeroLiveLink>
-            </>
-          )}
-        </HeroMeta>
-        <HeroTitle>
-          {project.title.split("").map((char, i) =>
-            project.titleHighlight && char === project.titleHighlight
-              ? <span key={i}>{char}</span>
-              : char,
-          )}
-        </HeroTitle>
-        {/* 구분점이 줄 머리에 오지 않도록 앞 단어에 붙임(nbsp) */}
-        <HeroSubtitle>{project.tagline.replace(/ · /g, " · ")}</HeroSubtitle>
-        {project.highlight && (
-          <HeroTagline>{project.highlight.replace(/ · /g, " · ")}</HeroTagline>
-        )}
+            )}
+          </HeroIntro>
+          <BrowserFrame>
+            <BrowserBar>
+              <i>
+                <b />
+                <b />
+                <b />
+              </i>
+              <span>{project.live ? project.live.replace(/^https?:\/\//, "") : project.title}</span>
+            </BrowserBar>
+            {heroShot ? (
+              <ImgClickWrap
+                onClick={() => openLightbox(heroShot.src, heroShot.caption)}
+                aria-label="대표 화면 크게 보기"
+              >
+                <BrowserShot src={project.img} alt={`${project.title} 대표 화면`} />
+              </ImgClickWrap>
+            ) : (
+              <BrowserShot src={project.img} alt={`${project.title} 대표 화면`} />
+            )}
+          </BrowserFrame>
+        </HeroCard>
       </Hero>
+
 
       <PageSideNav
         activeSection={activeSection}
@@ -4017,8 +4304,6 @@ const ProjectDetailView = ({ id }) => {
         <ContentPanel>
           <AnimatedContent key={activeSection}>
             <SectionHead
-              num={activeIndex + 1}
-              total={availableNavItems.length}
               title={availableNavItems[activeIndex]?.label}
               desc={availableNavItems[activeIndex]?.desc}
             />

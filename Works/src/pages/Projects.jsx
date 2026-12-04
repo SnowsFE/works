@@ -205,19 +205,6 @@ const ProjectImage = styled.img.attrs({ loading: "lazy", decoding: "async" })`
   display: block;
 `;
 
-const CardNumber = styled.span`
-  position: absolute;
-  top: 14px;
-  left: 16px;
-  padding: 0.25rem 0.6rem;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.65);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: rgba(255, 255, 255, 0.75);
-`;
-
 const Body = styled.div`
   display: flex;
   flex-direction: column;
@@ -231,7 +218,7 @@ const Body = styled.div`
 const CardTitle = styled.h3`
   margin: 0 0 0.9rem;
   font-size: 1.55rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.5px;
   color: #fff;
   @media (max-width: 600px) {
@@ -351,7 +338,7 @@ const Projects = () => {
       </SectionHeader>
 
       <CardGrid>
-        {projects.map((p, idx) => (
+        {projects.map((p) => (
           <Card
             key={p.id}
             data-active={activeId === p.id}
@@ -365,7 +352,6 @@ const Projects = () => {
           >
             <Thumb>
               <ProjectImage src={p.img} alt={`${p.title} 대표 화면`} />
-              <CardNumber>{String(idx + 1).padStart(2, "0")}</CardNumber>
             </Thumb>
             <Body>
               <CardTitle>{p.title}</CardTitle>
