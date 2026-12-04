@@ -16,6 +16,11 @@ export const projects = [
     github: null,
     live: null,
     desc: "레거시 ASP로 운영되는 4개 교육원 실서비스에서 포인트 시스템 설계 · 쿼리 최적화 · 채용 API 배치 풀스택 담당",
+    /* 메인 카드 2줄 요약 */
+    cardPoints: [
+      "포인트 시스템 설계 · 4개 교육원 동시 오픈 · 약 1만 명 일괄 지급",
+      "게시판 목록 7~8초 → 1~2초 · 채용 공고 API 배치 자동화",
+    ],
     stack: ["Classic ASP", "MSSQL", "사람인 REST API", "Windows Scheduler", "JavaScript"],
 
     /* 상세 뷰 필드 */
@@ -59,7 +64,7 @@ export const projects = [
           desc: "구 · 신 게시판 조회와 COUNT를 쿼리 하나로 합쳐 목록 7~8초 → 1~2초. 에디터도 contentEditable로 직접 구현.",
         },
         {
-          tab: "recruit",
+          tab: "automation",
           title: "취업정보센터 배치 자동화",
           desc: "사람인 API로 12개 직무 공고를 1시간마다 자동 수집. 교육원 4곳이 코드 하나를 공유.",
         },
@@ -106,6 +111,12 @@ export const projects = [
 
     /* ── 열정 포인트: 원장 설계 ── */
     pointSystem: {
+      /* 탭 맨 위 3줄 요약 — 기존 문제 · 해결 문구에서만 뽑아 짧게 */
+      summary: {
+        problem: "기획안은 회원별 잔액 숫자 하나뿐이라 소멸일 · 결제 사용분 · 회수 대상을 추적할 수 없음",
+        solution: "포인트를 받을 때마다 한 건씩 쌓고 잔액은 그 합으로 계산, 중복 지급 · 동시 사용은 DB에서 차단",
+        result: "사용 · 회수 · 소멸 이력이 건별로 남아 잔액 점검 배치 없이 운영",
+      },
       intro:
         "강의 · 시험 · 앱 사용으로 포인트를 쌓아 자격증 결제에 쓰는 리워드 시스템이다. 무료 3과정 수강 · 합격(4,200P)과 앱 첫 로그인(1,000P)을 합치면 5,200P로 최소 사용 조건 5,000P를 넘겨, 무료 수강이 첫 결제로 이어진다. 엑셀 16시트 분량의 기획 명세를 받아 설계부터 4개 교육원 오픈 · 운영까지 맡았다(2026.10~12).",
       issue: {
@@ -257,93 +268,6 @@ export const projects = [
           ],
         },
       },
-      /* 실제 운영 코드 발췌. 주석은 원문 그대로, 들여쓰기만 탭 → 공백 */
-      codes: [
-        {
-          lang: "VBScript",
-          label: "RW_Grant — 중복 지급 방지 키와 두 겹 차단 (발췌)",
-          code: `'  ■ RW_Grant 처리 순서 (기존 SP 설계와 동일)
-'    ① 값 확인 + refKey / idemKey 생성
-'    ② 회원 상태 (GtblMemberInfo.mem_opt = '1' 만)
-'    ③ 금액 결정 (관리자=입력값 / 그 외=tblRewardPolicy 매칭) + 만료일수(tblPointConfig)
-'    ④ 트랜잭션 시작 + 회원 단위 잠금(sp_getapplock · SQL Server 기본 제공)
-'    ⑤ 중복 확인 (tblPointLot.pl_idemKey)
-'    ⑥ tblPointLot     적립 원장 INSERT
-'    ⑦ tblPointHistory 회원 내역 INSERT (지급 후 잔액 포함)
-'    ⑨ tblRewardLog    성공 기록 → COMMIT
-'    ⑩ 실패하면 ROLLBACK 후 tblRewardLog 에 실패 이유 기록
-
-rw_ref  = Left(rw_ref, 100)
-rw_idem = rw_uid & "|" & rw_ev & "|" & rw_ref
-' …(생략) ② 회원 상태 · ③ 금액 결정
-
-    ' ⑤ 중복 확인
-    Set rw_dc = RW_Cmd("SELECT COUNT(*) FROM tblPointLot WHERE pl_idemKey = ?")
-    Call RW_P(rw_dc, 200, 160, rw_idem)
-    Set rw_drs = rw_dc.Execute
-    If Err.Number <> 0 Then Exit Do
-    If CLng(rw_drs(0)) > 0 Then rw_code = "DUP" : rw_msg = "이미 지급됨"
-    rw_drs.Close : Set rw_drs = Nothing : Set rw_dc = Nothing
-    If rw_code <> "" Then Exit Do
-
-    ' ⑥ 적립 원장
-    '    소멸일 = 날짜 기준 : 적립일 + 일수 날의 23:59 (SMALLDATETIME 반올림 대비 · 사실상 그날 끝에 소멸 · 화면 날짜 = 마지막 사용 가능일)
-    Set rw_ic = RW_Cmd("SET NOCOUNT ON; " & _
-                       "INSERT INTO tblPointLot (pl_userId, pl_eventType, pl_refKey, pl_idemKey, pl_amount, pl_remain, " & _
-                       "  pl_earnedAt, pl_expireAt, pl_status, pl_policyId, pl_appliedAmount, pl_batchId) " & _
-                       "VALUES (?, ?, ?, ?, ?, ?, GETDATE(), DATEADD(MINUTE, -1, CAST(DATEADD(DAY, ? + 1, CAST(GETDATE() AS DATE)) AS DATETIME)), 'ACTIVE', ?, ?, NULL); " & _
-                       "SELECT CAST(SCOPE_IDENTITY() AS VARCHAR(20))")
-    ' …(생략) ⑦ 내역 · ⑨ 성공 로그 · COMMIT
-
-  ' ⑩ 중간에 멈췄으면 전부 되돌림
-  If rw_inTx Then
-    rw_errDesc = Err.Description
-    Err.Clear
-    rw_txConn.Execute "IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION", , 129
-    Err.Clear
-    If rw_code = "" Then
-      If InStr(rw_errDesc, "UX_tblPointLot_idemKey") > 0 Then
-        rw_code = "DUP" : rw_msg = "이미 지급됨 (동시 요청)"
-      Else
-        rw_code = "ERROR" : rw_msg = rw_errDesc
-      End If
-    End If
-  End If`,
-        },
-        {
-          lang: "SQL",
-          label: "tblPointLot — 설치 SQL 원문 (이후 추가분은 주석)",
-          code: `CREATE TABLE dbo.tblPointLot (
-    pl_lotId         BIGINT IDENTITY(1,1) NOT NULL,
-    pl_userId        VARCHAR(30)   NOT NULL,
-    pl_eventType     VARCHAR(20)   NOT NULL,   -- CHAPTER / APP_INSTALL / EXAM / ADMIN / PAYMENT_EARN / RESTORE / ADMIN_RESTORE
-    pl_refKey        VARCHAR(100)  NOT NULL,   -- 과정코드-차시 / 과정코드-급수 / APP / Moid-loi_idx
-    pl_idemKey       VARCHAR(160)  NOT NULL,   -- userId|eventType|refKey
-    pl_amount        INT           NOT NULL,
-    pl_remain        INT           NOT NULL,
-    pl_earnedAt      DATETIME      NOT NULL CONSTRAINT DF_tblPointLot_earnedAt DEFAULT (GETDATE()),
-    pl_expireAt      DATETIME      NOT NULL,
-    pl_status        VARCHAR(10)   NOT NULL CONSTRAINT DF_tblPointLot_status DEFAULT ('ACTIVE'),  -- ACTIVE / USED / EXPIRED / REVOKED
-    pl_policyId      INT           NULL,
-    pl_appliedAmount INT           NULL,       -- 지급 당시 정책 금액
-    pl_batchId       BIGINT        NULL,
-    pl_notify30At    DATETIME      NULL,
-    pl_notify7At     DATETIME      NULL,
-    pl_revokedAt     DATETIME      NULL,
-    regDate          DATETIME      NOT NULL CONSTRAINT DF_tblPointLot_regDate DEFAULT (GETDATE()),
-    CONSTRAINT PK_tblPointLot PRIMARY KEY CLUSTERED (pl_lotId),
-    CONSTRAINT CK_tblPointLot_remain CHECK (pl_remain >= 0 AND pl_remain <= pl_amount)
-)
-CREATE UNIQUE INDEX UX_tblPointLot_idemKey ON dbo.tblPointLot (pl_idemKey)
-CREATE INDEX IX_tblPointLot_user_status ON dbo.tblPointLot (pl_userId, pl_status) INCLUDE (pl_remain, pl_expireAt)
-CREATE INDEX IX_tblPointLot_status_expire ON dbo.tblPointLot (pl_status, pl_expireAt) INCLUDE (pl_userId, pl_remain)
-
--- 이후 추가
---   pl_notify90At DATETIME NULL : 소멸 90일 전 알림 보낸 시각
---   pl_batchRef VARCHAR(40) NULL + 필터 인덱스 IX_tblPointLot_batchRef : 오픈 일괄 지급 회차 (OPEN-오픈일)
---   pl_status 값에 CHANGED (과정 변경 회수)`,
-        },
-      ],
       /* 화면 캡처 — size는 원본 [가로, 세로] (한 줄 안에서 높이를 맞추는 데 쓴다)
          회원 아이디 · 관리자 아이디 · 생년월일은 가렸다 */
       screens: {
@@ -483,6 +407,11 @@ CREATE INDEX IX_tblPointLot_status_expire ON dbo.tblPointLot (pl_status, pl_expi
 
     /* ── 열정 포인트: 결제 사용 ── */
     pointPayment: {
+      summary: {
+        problem: "승인 뒤 차감하면 같은 포인트로 이중 결제, 먼저 차감하면 결제 실패 시 포인트 소실",
+        solution: "결제를 미리 차감 → 승인 확정 / 실패 시 반환 3단계로 나누고, 회원 단위로 잠근 뒤 잔액 재확인",
+        result: "차감 내역이 과정 단위로 남아 부분 환불까지 정확히 되돌림",
+      },
       issue: {
         label: "결제창에 가 있는 동안의 포인트",
         desc: "PG 결제창을 거치는 구조. 승인 뒤 차감하면 같은 포인트로 이중 결제가 가능하고, 먼저 차감하면 결제 실패 시 포인트가 사라짐. 가상계좌는 입금 전까지 결과를 모름.",
@@ -620,118 +549,6 @@ CREATE INDEX IX_tblPointLot_status_expire ON dbo.tblPointLot (pl_status, pl_expi
           { id: 4, date: "12.02", event: "앱 첫 로그인", amount: 1000, take: [0, 0] },
         ],
       },
-      codes: [
-        {
-          lang: "VBScript",
-          label: "결제 사용 차감 — 회원 잠금 → 잔액 재확인 → 과정별 FIFO 차감 (발췌)",
-          code: `' 회원 잠금 (inc_reward_helper 와 같은 키 → 지급 · 회수 · 사용이 겹치지 않음)
-Function PPY_Lock(ppy_u)
-  PPY_Lock = False
-  On Error Resume Next
-  Set ppy_kc = RW_Cmd("SET NOCOUNT ON; DECLARE @u NVARCHAR(255); SET @u = N'RW_' + CAST(? AS NVARCHAR(100)); DECLARE @r INT; " & _
-                      "EXEC @r = sp_getapplock @Resource = @u, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000; " & _
-                      "SELECT @r")
-  Call RW_P(ppy_kc, 200, 30, ppy_u & "")
-  Set ppy_kr = ppy_kc.Execute
-  If Err.Number <> 0 Then Exit Function   ' Err 는 남겨 둠 → 호출한 쪽이 ROLLBACK
-  ppy_lk = CLng(ppy_kr(0))
-  ppy_kr.Close : Set ppy_kr = Nothing : Set ppy_kc = Nothing
-  If Err.Number <> 0 Then Exit Function
-  If ppy_lk >= 0 Then PPY_Lock = True
-End Function
-
-Do
-  If Not RW_TxOpen() Then ppy_msg = "커넥션 실패 " & rw_txErr : Exit Do
-  rw_txConn.Execute "SET XACT_ABORT ON; BEGIN TRANSACTION", , 129
-  If Err.Number <> 0 Then Exit Do
-  ppy_inTx = True
-  If Not PPY_Lock(ppy_u) Then ppy_msg = "회원 잠금 실패" : Exit Do
-
-  ' 잔액 확인은 잠금 안에서
-  ppy_bal = PPY_Balance(ppy_u)
-  ppy_mx  = PPY_MaxUse(ppy_bal, ppy_pay, ppy_list)
-  If ppy_mx <= 0 Then
-    ppy_code = "INSUFFICIENT" : ppy_msg = "사용할 수 있는 포인트가 없습니다. (보유 " & FormatNumber(ppy_bal, 0) & "P)"
-    Exit Do
-  End If
-  If ppy_w > ppy_mx Then
-    ppy_code = "INVALID" : ppy_msg = "이번 결제에는 최대 " & FormatNumber(ppy_mx, 0) & "P 까지 사용할 수 있습니다. (보유 " & FormatNumber(ppy_bal, 0) & "P)"
-    Exit Do
-  End If
-  ppy_allocStr = PPY_Alloc(ppy_list, ppy_w)
-  ppy_use   = ppy_allocSum
-  If ppy_use <> ppy_w Then ppy_msg = "배분 오류 (" & ppy_use & "/" & ppy_w & ")" : Exit Do
-
-  ppy_hMoid = PPY_NewMoid()
-  ' …(생략) tblPointUse 에 HOLD 1줄 INSERT + SCOPE_IDENTITY 로 ppy_useId 받음
-
-  ' 과정별로 만료 임박 적립 건부터 차감 + 상세 기록
-  ppy_aItems = Split(ppy_allocStr, ",")
-  For ppy_ai = 0 To UBound(ppy_aItems)
-    If Trim(ppy_aItems(ppy_ai)) <> "" Then
-      ppy_ap   = InStrRev(ppy_aItems(ppy_ai), "=")
-      ppy_acd  = Left(ppy_aItems(ppy_ai), ppy_ap - 1)
-      ppy_need = PPY_Num(Mid(ppy_aItems(ppy_ai), ppy_ap + 1))
-      ppy_guard = 0
-      Do While ppy_need > 0 And ppy_guard < 500
-        ppy_guard = ppy_guard + 1
-        Set ppy_lc = RW_Cmd("SELECT TOP 1 pl_lotId, pl_remain FROM tblPointLot WITH (UPDLOCK, ROWLOCK) " & _
-                            "WHERE pl_userId = ? AND pl_status = 'ACTIVE' AND pl_remain > 0 AND pl_expireAt > GETDATE() " & _
-                            "ORDER BY pl_earnedAt ASC, pl_lotId ASC")   ' 먼저 획득한 적립 건부터 차감
-        Call RW_P(ppy_lc, 200, 30, ppy_u)
-        Set ppy_lr = ppy_lc.Execute
-        If Err.Number <> 0 Then Exit Do
-        If ppy_lr.EOF Then ppy_msg = "적립 건 부족" : ppy_lr.Close : Exit Do
-        ppy_lot = CDbl(ppy_lr("pl_lotId"))
-        ppy_rem = CLng(ppy_lr("pl_remain"))
-        ppy_lr.Close : Set ppy_lr = Nothing : Set ppy_lc = Nothing
-        If ppy_rem < ppy_need Then ppy_take = ppy_rem Else ppy_take = ppy_need
-
-        Set ppy_uc = RW_Cmd("SET NOCOUNT ON; UPDATE tblPointLot SET " & _
-                            "  pl_status = CASE WHEN pl_remain - ? = 0 THEN 'USED' ELSE pl_status END, " & _
-                            "  pl_remain = pl_remain - ? " & _
-                            "WHERE pl_lotId = ? AND pl_status = 'ACTIVE' AND pl_remain >= ?; SELECT @@ROWCOUNT")
-        Call RW_P(ppy_uc, 3, 0, ppy_take)
-        Call RW_P(ppy_uc, 3, 0, ppy_take)
-        Call RW_P(ppy_uc, 20, 0, ppy_lot)
-        Call RW_P(ppy_uc, 3, 0, ppy_take)
-        Set ppy_ur = ppy_uc.Execute
-        If Err.Number <> 0 Then Exit Do
-        If CLng(ppy_ur(0)) <> 1 Then ppy_msg = "적립 건 차감 실패" : ppy_ur.Close : Exit Do
-        ppy_ur.Close : Set ppy_ur = Nothing : Set ppy_uc = Nothing
-
-        Set ppy_dc2 = RW_Cmd("INSERT INTO tblPointUseDetail (pud_useId, pud_lotId, pud_amount, pud_courseCode) VALUES (?, ?, ?, ?)")
-        Call RW_P(ppy_dc2, 20, 0, CDbl(ppy_useId))
-        Call RW_P(ppy_dc2, 20, 0, ppy_lot)
-        Call RW_P(ppy_dc2, 3, 0, ppy_take)
-        Call RW_P(ppy_dc2, 200, 50, Left(ppy_acd, 50))
-        ppy_dc2.Execute , , 128
-        If Err.Number <> 0 Then Exit Do
-        Set ppy_dc2 = Nothing
-        ppy_need = ppy_need - ppy_take
-      Loop
-      If Err.Number <> 0 Or ppy_need > 0 Then
-        If ppy_msg = "" Then ppy_msg = "차감 중 오류 " & Err.Description
-        Exit Do
-      End If
-    End If
-  Next
-
-  rw_txConn.Execute "IF @@TRANCOUNT > 0 COMMIT TRANSACTION", , 129
-  If Err.Number <> 0 Then Exit Do
-  ppy_inTx = False
-  ppy_code = "SUCCESS"
-Loop While False
-
-If ppy_inTx Then
-  If ppy_msg = "" Then ppy_msg = Err.Description
-  Err.Clear
-  rw_txConn.Execute "IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION", , 129
-  Err.Clear
-End If
-Call RW_TxClose()`,
-        },
-      ],
       security: [
         {
           label: "결제 금액은 서버가 다시 계산",
@@ -758,6 +575,11 @@ Call RW_TxClose()`,
 
     /* ── 열정 포인트: 4개 교육원 이식 · 오픈 ── */
     pointRollout: {
+      summary: {
+        problem: "DB · 파일 · 관리자 폴더 · 인코딩이 서로 다른 4개 사이트에 동시 오픈",
+        solution: "한 곳에서 먼저 만들고 검증한 뒤 3곳 이식, 날짜 조건으로 공개 시점 예약",
+        result: "11월 30일 00시 4개 교육원 동시 오픈 · 오픈일 약 1만 명 일괄 지급",
+      },
       issue: {
         label: "같은 기능을 서로 다른 4개 사이트에",
         desc: "교육원마다 DB · 원본 파일 · 관리자 폴더가 조금씩 다르고, 인코딩도 EUC-KR · UTF-8이 섞여 있음. 이 상태로 4곳을 동시에 오픈해야 했다.",
@@ -821,64 +643,6 @@ Call RW_TxClose()`,
           accent: "rgba(255,80,80,0.3)",
         },
       ],
-      codes: [
-        {
-          lang: "VBScript",
-          label: "날짜 조건 단계 공개 — 파일마다 같은 3줄 (x_ 자리는 파일별 접두어)",
-          code: `x_testOnly = (Now() < DateSerial(2026, 11, 30))
-x_testIds = "|테스트계정A|"
-If Now() >= DateSerial(2026, 11, 27) + TimeSerial(9, 0, 0) Then x_testIds = "|테스트계정A|테스트계정B|테스트계정C|"`,
-        },
-        {
-          lang: "SQL",
-          label: "재실행 안전 설치 SQL — 있으면 건너뛰고 지우지 않는다",
-          code: `-- 1-1. 적립 원장 (잔액의 원본)
-IF OBJECT_ID('dbo.tblPointLot', 'U') IS NULL
-BEGIN
-    CREATE TABLE dbo.tblPointLot ( … )   -- 컬럼 정의는 Point System 탭의 설치 SQL 참고
-    CREATE UNIQUE INDEX UX_tblPointLot_idemKey ON dbo.tblPointLot (pl_idemKey)
-    CREATE INDEX IX_tblPointLot_user_status ON dbo.tblPointLot (pl_userId, pl_status) INCLUDE (pl_remain, pl_expireAt)
-    CREATE INDEX IX_tblPointLot_status_expire ON dbo.tblPointLot (pl_status, pl_expireAt) INCLUDE (pl_userId, pl_remain)
-END
-GO
-
--- 3-4. 정책 : 시험 합격 (전 과정 공통) · 앱 설치
-IF NOT EXISTS (SELECT 1 FROM dbo.tblRewardPolicy WHERE rp_eventType IN ('EXAM', 'APP_INSTALL') AND rp_regAdmin = 'SYSTEM')
-BEGIN
-    INSERT INTO dbo.tblRewardPolicy ( … ) VALUES ( … )
-END
-GO`,
-        },
-        {
-          lang: "SQL",
-          label: "오픈 일괄 지급 회차 취소 — 한 트랜잭션 (ASP 문자열 속 SQL을 줄만 나눠 옮김)",
-          code: `SET NOCOUNT ON; SET XACT_ABORT ON;
-DECLARE @b VARCHAR(40), @a VARCHAR(50); SET @b = ?; SET @a = ?;
-DECLARE @t TABLE (id BIGINT PRIMARY KEY, amt INT);
-BEGIN TRANSACTION;
-
-INSERT INTO @t (id, amt) SELECT L.pl_lotId, L.pl_amount FROM tblPointLot L WITH (UPDLOCK)
-  WHERE L.pl_batchRef = @b AND L.pl_remain = L.pl_amount
-    AND NOT EXISTS (SELECT 1 FROM tblPointUseDetail D WHERE D.pud_lotId = L.pl_lotId);
-
-DELETE H FROM tblPointHistory H INNER JOIN @t T ON T.id = H.ph_lotId;
-DECLARE @nH INT; SET @nH = @@ROWCOUNT;
-
-DELETE L FROM tblPointLot L INNER JOIN @t T ON T.id = L.pl_lotId;
-DECLARE @nL INT, @pt INT, @nU INT, @nSkip INT; SET @nL = @@ROWCOUNT;
-SET @pt = ISNULL((SELECT SUM(amt) FROM @t), 0);
-SET @nSkip = (SELECT COUNT(*) FROM tblPointLot WHERE pl_batchRef = @b);
-
-INSERT INTO tblRewardLog (rl_userId, rl_eventType, rl_refKey, rl_resultCode, rl_resultMsg, rl_amount, rl_createdAt)
-  VALUES (NULL, 'OPEN_ROLLBACK', @b, 'DONE',
-          N'admin=' + @a + N' 적립 건 ' + CAST(@nL AS NVARCHAR(10)) + N' · 내역 ' + CAST(@nH AS NVARCHAR(10)) + N'줄 · '
-            + CAST(@pt AS NVARCHAR(12)) + N'P 삭제 · 결제에 써서 남긴 건 ' + CAST(@nSkip AS NVARCHAR(10)),
-          @pt, GETDATE());
-
-COMMIT TRANSACTION;
-SELECT @nL, @pt, @nSkip;`,
-        },
-      ],
       troubles: [
         {
           label: "EUC-KR · UTF-8 혼재",
@@ -940,36 +704,14 @@ SELECT @nL, @pt, @nSkip;`,
           section: "과정 Q&A",
         },
       ],
-      codeBlock: `SELECT
-  l.lec_lecName, l.lec_lecIntro,
-  l.lec_tutorName, l.lec_img,
-  t.lnum,
-  c.li_manage, c.li_manageNum, c.li_profit,
-  q.tqa_q1, q.tqa_a1
-  -- ... q1~q10 / a1~a10
-
-FROM GtblLectureInfo AS l
-
-LEFT JOIN tblnumber t
-  ON REPLACE(l.lec_lecName, '.', '')
-   = REPLACE(t.lname, '.', '')
-
-LEFT JOIN [license].dbo.GtblLicenseInfo AS c
-  ON REPLACE(c.li_lecName, '.', '')
-   = REPLACE(l.lec_lecName, '.', '')
-  AND li_Opt = 1
-
-LEFT JOIN [lei.or.kr].dbo.GtblLectureInfo AS d
-  ON REPLACE(d.lec_lecName, '.', '')
-   = REPLACE(l.lec_lecName, '.', '')
-
-LEFT JOIN [lei.or.kr].dbo.tblTeacherQnA AS q
-  ON d.lec_lecCode = q.tqa_leccode
-
-WHERE l.lec_lecCode = :lec_lecCode`,
     },
 
     queryEngineering: {
+      summary: {
+        problem: "구 · 신 게시판 분리와 건수 조회 분리로 목록 7~8초, 검색 15초 이상",
+        solution: "두 게시판을 쿼리 하나로 합치고 목록과 전체 건수를 한 번에 조회",
+        result: "목록 7~8초 → 1~2초 · 검색 15초 이상 → 1~2초",
+      },
       title: "Query Engineering — 7~8s → 1~2s",
       issue: {
         label: "게시판 응답 7~8초",
@@ -1001,46 +743,20 @@ WHERE l.lec_lecCode = :lec_lecCode`,
         },
       ],
       result: "리스트 조회 7~8초 → 1~2초 · 검색 15초 이상 → 1~2초",
-      codeBlock: `WITH BoardCTE AS (
-  -- 구 게시판
-  SELECT
-    brd_idx, brd_userId, brd_title, brd_content,
-    brd_isDeleted,
-    CONVERT(varchar(23), brd_writeday, 120) AS parsed_date,
-    'legacy' AS board_type
-  FROM GtblQaABoard WITH(NOLOCK)
-  WHERE brd_isDeleted = 0
-
+      codeBlock: `-- 구 · 신 게시판을 하나로 합친 뒤 목록과 전체 건수를 한 번에 가져온다
+WITH BoardCTE AS (
+  SELECT idx, title, write_date FROM old_board WITH(NOLOCK)
   UNION ALL
-
-  -- 신 게시판 (VARCHAR datetime 파싱)
-  SELECT
-    brd_idx, brd_userId, brd_title, brd_content,
-    brd_isDeleted,
-    CASE
-      WHEN CHARINDEX('오후', brd_writeday) > 0
-        AND CONVERT(int, SUBSTRING(brd_writeday,12,2)) < 12
-        THEN SUBSTRING(brd_writeday,1,11)
-          + RIGHT('0'+CONVERT(varchar,CONVERT(int,SUBSTRING(brd_writeday,12,2))+12),2)
-          + SUBSTRING(brd_writeday,14,9)
-      WHEN CHARINDEX('오전', brd_writeday) > 0
-        AND CONVERT(int, SUBSTRING(brd_writeday,12,2)) = 12
-        THEN REPLACE(brd_writeday,'오전 12','00')
-      ELSE REPLACE(REPLACE(brd_writeday,'오전 ',''),'오후 ','')
-    END AS parsed_date,
-    'new' AS board_type
-  FROM tblSukangReading WITH(NOLOCK)
-  WHERE brd_isDeleted = 0
+  SELECT idx, title, parsed_date AS write_date  -- '오후 8:50:20' → 24시간 형식
+  FROM new_board WITH(NOLOCK)
 ),
 Paged AS (
   SELECT *,
-    ROW_NUMBER() OVER (ORDER BY parsed_date DESC) AS rn,
-    COUNT(*) OVER ()                               AS total_cnt
+    ROW_NUMBER() OVER (ORDER BY write_date DESC) AS rn,
+    COUNT(*) OVER () AS total_cnt
   FROM BoardCTE
 )
-SELECT * FROM Paged
-WHERE rn BETWEEN :offset AND :offset + :page_size - 1
-ORDER BY rn`,
+SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     },
 
     boardSystem: {
@@ -1088,6 +804,11 @@ ORDER BY rn`,
     },
 
     popupSystem: {
+      summary: {
+        problem: "새 과정마다 팝업 HTML 직접 수정, 정해진 답변도 매번 직접 입력해 담당자마다 내용이 다름",
+        solution: "팝업은 관리 화면에서 등록 · 노출 기간 설정, 자주 쓰는 답변은 카테고리별 저장 후 클릭 복사",
+        result: "코드 수정 없이 팝업 운영 · 클릭 기간별 집계 · 답변 문구 통일",
+      },
       issue: {
         label: "팝업 운영 구조 부재",
         desc: "새 과정마다 HTML을 직접 수정해야 했고, 노출 기간 · 클릭 집계가 안 됨.",
@@ -1160,6 +881,11 @@ ORDER BY rn`,
 
 
     recruitCenter: {
+      summary: {
+        problem: "교육원별 채용 정보를 담당자가 매번 수작업 갱신, 직무별 분류 불가",
+        solution: "사람인 API 배치로 12개 직무 1시간마다 자동 수집, 도메인 기준 4곳 테마 적용",
+        result: "하루 288회 자동 갱신 · 4개 교육원이 코드 하나로 운영",
+      },
       solution:
         "사람인 REST API에서 직무별 공고를 받아 저장하는 배치를 만들었다. Windows 스케줄러가 배치 페이지를 외부에서 호출해 서버 대기 없이 돌고, 접속 도메인으로 교육원을 구분해 4곳이 코드 하나로 각자 테마를 쓴다.",
 
@@ -1179,15 +905,6 @@ ORDER BY rn`,
         efficiency: "57.6%",
         desc: "12개 카테고리 × 1시간 간격 24회 = 288회/일 — 일 한도 500회의 57.6%만 사용",
       },
-
-      flowSteps: [
-        { label: "Windows 스케쥴러", text: "1시간 간격" },
-        { label: "배치 실행", text: "batch_saramin.bat" },
-        { label: "외부 호출", text: "msedge.exe" },
-        { label: "ASP 배치", text: "batch_saramin.asp" },
-        { label: "사람인 API", text: "oapi.saramin.co.kr" },
-        { label: "DB 갱신", text: "tblAPIJobResult" },
-      ],
 
       features: [
         {
@@ -1274,6 +991,14 @@ ORDER BY rn`,
         },
       ],
     },
+
+    /* Stack 탭 — 할 줄 아는 것 카드: 아이콘 · 한 줄 제목 · 한 줄 기술 */
+    capabilities: [
+      { icon: "lock", title: "동시성 제어 — 이중 결제 · 중복 지급 차단", tech: "트랜잭션 잠금 · 유니크 인덱스 · CHECK 제약" },
+      { icon: "migrate", title: "레거시 무중단 이식 — 4개 교육원 같은 시각 오픈", tech: "Classic ASP · EUC-KR · UTF-8 · 날짜 조건 공개" },
+      { icon: "batch", title: "외부 API 배치 — 채용 공고 1시간마다 자동 수집", tech: "사람인 REST API · Windows Task Scheduler" },
+      { icon: "speed", title: "쿼리 최적화 — 게시판 목록 7~8초 → 1~2초", tech: "CTE · UNION ALL · ROW_NUMBER() 페이징 · 복합 인덱스" },
+    ],
 
     stackGroups: [
       {
@@ -1418,6 +1143,11 @@ ORDER BY rn`,
     github: null,
     live: "https://microradar.kr",
     desc: "나스닥 마이크로캡 실시간 뉴스 · SEC 공시 서비스. 수집부터 AI 분석 · 실시간 전송 · 배포까지 1인 개발, 운영비 $0로 상시 운영 중",
+    /* 메인 카드 2줄 요약 */
+    cardPoints: [
+      "1차 보도자료 30초 주기 수집 · AI 등급 분석 · 실시간 전송",
+      "수집부터 배포까지 1인 개발 · 월 운영비 $0",
+    ],
     stack: ["Node.js", "React", "MySQL", "Redis", "SSE", "Gemini API"],
 
     /* 상세 뷰 필드 */
@@ -1506,6 +1236,11 @@ ORDER BY rn`,
 
     /* ── 시스템 아키텍처 ── */
     systemArch: {
+      summary: {
+        problem: "1GB 무료 VM 한 대에 API · DB · 캐시 · 워커 13종",
+        solution: "계층별 역할 분리. 앞단에서 서버를 가리고, 실시간 연결만 버퍼링 해제, 워커는 API 한도에서 역산한 주기로 실행",
+        result: "월 운영비 $0",
+      },
       issue: {
         label: "1GB 단일 VM · 무료 티어 제약",
         desc: "1GB 무료 VM 한 대에 API · DB · 캐시 · 워커 13종을 모두 올려야 했다. 메모리 · API 한도 · 서버 노출을 함께 고려해야 하는 상황.",
@@ -1568,33 +1303,15 @@ ORDER BY rn`,
         ["gemini:rpd:{PT날짜}", "AI 일일 호출 카운터", "PT 자정"],
         ["ipban:{ip}", "남용 IP 자동 차단", "15분"],
       ],
-      codeLang: "nginx",
-      codeBlock: `# SSE — 버퍼링을 끄지 않으면 이벤트가 Nginx 버퍼에 갇혀
-# 실시간이 아니게 된다. 일반 /api 블록과 반드시 분리한다.
-location /api/stream {
-  proxy_pass http://127.0.0.1:4000;
-  proxy_http_version 1.1;
-  proxy_set_header Connection '';
-
-  proxy_buffering off;
-  proxy_cache off;
-  proxy_read_timeout 24h;
-  chunked_transfer_encoding on;
-}
-
-location /api/ {
-  proxy_pass http://127.0.0.1:4000;
-  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-}
-
-location / {
-  root /var/www/microradar;
-  try_files $uri /index.html;      # SPA 폴백
-}`,
     },
 
     /* ── 수집 파이프라인 ── */
     collect: {
+      summary: {
+        problem: "뉴스 소스가 Finnhub 하나라 1차 보도자료 누락, 공시도 2종뿐",
+        solution: "보도자료 배포처 3곳 직접 수집, 공시 5종으로 확대, 본문 받기 전 시총으로 1차 거르기",
+        result: "1차 보도자료 30초 주기 수집 · 다국어 중복 송출 9건 → 1건",
+      },
       issue: {
         label: "\"우리만 없는 뉴스\"가 생기는 구조",
         desc: "뉴스 소스가 2차 매체를 모은 Finnhub 하나뿐이라 1차 보도자료를 놓쳤고, 공시도 8-K · S-1 두 종뿐이었다.",
@@ -1728,32 +1445,26 @@ location / {
         },
       },
       codeLang: "js",
-      codeBlock: `// ── 3단 중복 제거 ──────────────────────────────
-// 1) URL — 같은 링크는 7일간 재수집하지 않는다
-const fresh = await redis.set('dedup:news:' + url, 1, 'NX', 'EX', WEEK);
-if (!fresh) return null;
+      codeBlock: `// 3단 중복 제거 — 단계마다 걸러내는 중복이 다르다
+// 1) URL: 같은 링크는 7일간 다시 수집하지 않는다
+if (!(await redis.set('dedup:news:' + url, 1, 'NX', 'EX', WEEK))) return null;
 
-// 2) 스토리 — 같은 보도자료를 URL만 바꿔 재송출하는 케이스
+// 2) 스토리: URL만 바꿔 다시 내보낸 같은 보도자료
 const storyKey = title.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 120);
 if (!(await redis.set('dedup:story:' + storyKey, 1, 'NX', 'EX', WEEK))) return null;
 
-// 3) 언어 — 와이어가 같은 PR을 8개 언어로 뿌리는데 URL이 전부 다르다.
-//    문자셋만으로는 부족했다. 중국어 제목에 섞인 영문 단어 때문에
-//    구글 언어감지가 en으로 오답을 내는 케이스가 있어 두 판정을 조합한다.
-if (hasNonLatinScript(title)) return null;          // 한글 · 가나 · 한자
-if (await detectLang(title) !== 'en') return null;  // 힌디 · 말레이 등 라틴 표기
-
-// ── 시총 게이트 (본문 요청 이전) ────────────────
-// Finnhub 단위: 백만달러 / DB 단위: 천달러  ->  x1000 변환 필수
-const meta = await getMeta(ticker);
-if (!meta.marketCap || meta.marketCap > CAP_LIMIT) return null;  // > $500M
-
-// 여기까지 통과한 것만 SEC 본문을 내려받는다
-const body = await fetchFilingBody(url);`,
+// 3) 언어: 8개 언어로 뿌린 같은 보도자료 중 영어 원문 1건만 통과
+if (hasNonLatinScript(title)) return null;
+if (await detectLang(title) !== 'en') return null;`,
     },
 
     /* ── AI 분석 파이프라인 ── */
     ai: {
+      summary: {
+        problem: "무료 한도 분석 큐가 한도 초과 뒤 재개 안 됨, 백로그 517건",
+        solution: "원인 세 곳을 각각 수정: 모델 버전 고정 · 정지 시간 · 카운터 기준",
+        result: "517건 전량 복원 · AI 비용 $0",
+      },
       issue: {
         label: "AI 분석 큐 정지 · 백로그 517건",
         desc: "무료 한도 안에서 돌던 분석 큐가 429 뒤 재개되지 않음. 원인은 세 곳에 있었다.",
@@ -1868,37 +1579,15 @@ const body = await fetchFilingBody(url);`,
       ],
       sampleNote:
         "위 3건은 서비스가 실제로 출력한 결과. 등급은 AI 추정이라 서비스 UI에도 면책 문구를 함께 노출.",
-      codeLang: "js",
-      codeBlock: `// 모델은 명시 버전으로 고정 — '-latest' 별칭은 구글이 조용히
-// 다른 모델로 옮겨서, 그 모델의 소진된 한도를 그대로 물려받는다.
-const MODEL = 'gemini-3.1-flash-lite';
-
-// 일일 카운터는 PT(태평양) 자정 기준 — 구글 리셋 시각과 맞춘다
-const key = 'gemini:rpd:' + todayPT();
-const used = await redis.incr(key);
-if (used === 1) await redis.expireat(key, nextMidnightPT());
-if (used > DAILY_BUDGET) return { skip: 'RPD' };
-
-const res = await callGemini(MODEL, {
-  contents: [{ role: 'user', parts: [{ text: buildPrompt(item) }] }],
-  generationConfig: {
-    temperature: 0,                        // 같은 입력 -> 같은 등급
-    maxOutputTokens: 500,
-    responseMimeType: 'application/json',
-    thinkingConfig: { thinkingBudget: 0 }, // 안 끄면 추론 토큰만 쓰고 빈 응답
-  },
-});
-
-// 429를 한 덩어리로 처리하면 무한 재시도에 빠진다 — 원인별로 분기
-if (res.status === 429) {
-  if (isRpm(res)) return retryWithBackoff();   // 분당 한도: 1s -> 2s -> 4s
-  if (isRpd(res)) return markSkipped(item);    // 일일 한도: isProcessed = -1
-  return pauseQueue(ONE_HOUR);                 // 지출 상한: 큐 일시정지
-}`,
     },
 
     /* ── 실시간 스트리밍 ── */
     realtime: {
+      summary: {
+        problem: "AI 분석에 수십 초, 분석 후 띄우면 속보가 늦고 새로고침해야 보임",
+        solution: "수집 즉시 제목 · 링크 먼저 송출, 분석이 끝나면 같은 뉴스에 등급 · 요약만 덧붙임",
+        result: "새로고침 없이 속보 즉시 노출",
+      },
       issue: {
         label: "등급을 기다리면 뉴스가 늦게 뜬다",
         desc: "AI 분석에 수십 초가 걸려, 분석 후 띄우면 속보가 늦고 새로고침해야 새 뉴스가 보였다.",
@@ -1955,28 +1644,15 @@ if (res.status === 429) {
           accent: "rgba(190,120,255,0.3)",
         },
       ],
-      codeLang: "js",
-      codeBlock: `// ── 서버: 2단계 노출 ───────────────────────────
-// 1차 — 수집 즉시 제목·원문 링크부터 내보낸다 (등급을 기다리지 않는다)
-if (result.affectedRows) broadcast('news', row);   // INSERT IGNORE -> 실제 신규만
-
-// 2차 — 분석이 끝나면 같은 id에 등급·요약만 덧씌운다
-broadcast('grade_update', {
-  id, grade, direction, summary, category, isProcessed: 1,
-});
-
-// ── 클라이언트: 모바일 복귀 재연결 ─────────────
-// OS가 백그라운드에서 SSE를 끊는데, 브라우저 자동 재연결은
-// 화면이 다시 켜진 뒤에야 깨어난다 -> 그 공백을 직접 메운다
-const revive = () => {
-  if (esRef.current?.readyState !== EventSource.OPEN) connect();
-};
-document.addEventListener('visibilitychange', revive);
-window.addEventListener('online', revive);`,
     },
 
     /* ── 보안 · 운영 ── */
     security: {
+      summary: {
+        problem: "로그인 없는 공개 서비스라 누구나 API 호출 가능",
+        solution: "서버는 Cloudflare 뒤에 숨기고, 남용 트래픽은 앱 도달 전 차단, 관리자 영역은 \"없는 페이지\"로 응답",
+        result: "서버 IP를 알아도 직접 접속 불가",
+      },
       issue: {
         label: "인증 없는 공개 서비스",
         desc: "로그인이 없어 누구나 API를 호출 가능. 서버 노출 · 크롤러 남용 · 관리자 페이지 노출이 실제 위협.",
@@ -2018,6 +1694,14 @@ window.addEventListener('online', revive);`,
         },
       ],
     },
+
+    /* Stack 탭 — 할 줄 아는 것 카드: 아이콘 · 한 줄 제목 · 한 줄 기술 */
+    capabilities: [
+      { icon: "stream", title: "실시간 스트리밍 — 제목 먼저, 등급은 나중에", tech: "SSE · EventSource · Nginx" },
+      { icon: "batch", title: "외부 API 한도 운영 — 무료 한도로 AI 분석 상시 운영", tech: "Gemini API · Redis 카운터 · node-cron" },
+      { icon: "pipeline", title: "수집 파이프라인 — 1차 보도자료 30초 주기 수집", tech: "RSS · SEC EDGAR · Redis 중복 제거" },
+      { icon: "shield", title: "공개 서비스 보안 — 서버 IP를 알아도 직접 접속 불가", tech: "Cloudflare · iptables · Helmet · Rate Limit" },
+    ],
 
     stackGroups: [
       {

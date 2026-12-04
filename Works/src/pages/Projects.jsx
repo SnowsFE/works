@@ -1,21 +1,16 @@
-import React, { useState, useRef, useCallback } from "react";
+import { useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { FaGithub, FaExternalLinkAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { projects } from "../data/projects";
 
 /* ===============================================================
-   프로젝트 섹션 — 아코디언 카드 갤러리
+   프로젝트 섹션 — 2열 카드 그리드
 ================================================================ */
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    애니메이션
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-
-const lineGrow = keyframes`
-  from { width: 0; }
-  to   { width: 48px; }
-`;
 
 const titleGlitchTop = keyframes`
   0%, 88%, 100% {
@@ -138,15 +133,14 @@ const Title = styled.h2`
   }
 `;
 
-const FlexContainer = styled.div`
-  display: flex;
-  gap: 1rem;
-  height: 600px;
-  width: 100%;
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    height: auto;
+/* 카드 2열 그리드 — 캡처 · 제목 · 2줄 요약 · 버튼 · 스택이 항상 보인다 */
+const CardGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
   }
 `;
 
@@ -154,21 +148,20 @@ const FlexContainer = styled.div`
    카드
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-/* 활성 · 밝은 이미지 상태는 data 속성으로 바꾼다.
+/* 활성 상태는 data 속성으로 바꾼다.
    styled-components 동적 props를 쓰면 처음 활성화될 때 새 CSS 규칙을 만들어 넣으면서
    페이지 전체 스타일을 다시 계산해 첫 호버가 멈칫했다. 규칙은 미리 한 번만 만들어 둔다. */
-const Card = styled.div`
-  flex: 1;
+const Card = styled.article`
   position: relative;
+  display: flex;
+  flex-direction: column;
   border-radius: 20px;
   overflow: hidden;
   cursor: pointer;
   background: #0d0d0d;
-  container-type: inline-size;
-  outline: 1px solid rgba(255, 255, 255, 0.06);
+  outline: 1px solid rgba(255, 255, 255, 0.07);
 
   /* 호버 시 카드 크기는 그대로 두고 테두리만 빛나게 한다.
-     폭이 늘어나는 애니메이션은 매 프레임 레이아웃을 다시 계산해 렉이 심했다.
      빛나는 테두리는 미리 그려 둔 레이어의 투명도만 바꿔 GPU에서 처리된다. */
   &::after {
     content: "";
@@ -179,77 +172,16 @@ const Card = styled.div`
     z-index: 4;
     box-shadow:
       inset 0 0 0 1.5px rgba(0, 242, 96, 0.85),
-      inset 0 0 28px rgba(0, 242, 96, 0.25);
+      inset 0 0 28px rgba(0, 242, 96, 0.18);
     opacity: 0;
     transition: opacity 0.3s ease;
   }
-
-  .default-title,
-  .card-number {
+  &[data-active="true"]::after {
     opacity: 1;
-    transition: opacity 0.4s ease;
   }
-
-  .hover-content {
-    opacity: 0;
-    transition: opacity 0.35s ease 0s;
-  }
-
-  /* 처음 호버할 때 큰 이미지를 새로 그리느라 멈칫하지 않도록 미리 별도 레이어로 */
-  img {
-    will-change: transform, filter;
-    filter: grayscale(100%) brightness(0.45);
-    transition: filter 0.5s ease;
-  }
-  /* 밝은 화면 캡처는 같은 비율로 어둡게 하면 글자가 묻히므로 더 낮춘다 */
-  &[data-light="true"] img {
-    filter: grayscale(100%) brightness(0.2);
-  }
-
-  &[data-active="true"] {
-    &::after {
-      opacity: 1;
-    }
-    .default-title,
-    .card-number {
-      opacity: 0;
-    }
-    .hover-content {
-      opacity: 1;
-      transition-delay: 0.1s;
-    }
-    img {
-      filter: grayscale(0%) brightness(0.35);
-    }
-  }
-  &[data-active="true"][data-light="true"] img {
-    filter: grayscale(0%) brightness(0.16);
-  }
-
-  /* 터치 기기는 호버가 없으므로 설명 · 스택을 항상 노출 */
-  @media (hover: none) {
-    .default-title {
-      opacity: 0;
-    }
-    .hover-content {
-      opacity: 1;
-    }
-    img {
-      filter: grayscale(0%) brightness(0.35);
-    }
-    &[data-light="true"] img {
-      filter: grayscale(0%) brightness(0.16);
-    }
-  }
-
-  /* 세로로 쌓이는 구간 — 카드 높이를 내용에 맞춰 늘림 */
-  @media (max-width: 1024px) {
-    flex: none;
-    min-height: 420px;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    border-radius: 16px;
+  &:focus-visible {
+    outline: 2px solid #00f296;
+    outline-offset: 3px;
   }
 `;
 
@@ -257,183 +189,147 @@ const Card = styled.div`
    카드 내부 요소
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-const ProjectImage = styled.img.attrs({ decoding: "async" })`
+const Thumb = styled.div`
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #111;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+`;
+
+const ProjectImage = styled.img.attrs({ loading: "lazy", decoding: "async" })`
   width: 100%;
   height: 100%;
   object-fit: cover;
-  @media (max-width: 1024px) {
-    position: absolute;
-    inset: 0;
-  }
-`;
-
-const DefaultTitle = styled.h3`
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 100%;
-  text-align: center;
-  color: #fff;
-  font-size: 1.6rem;
-  /* 다른 카드가 펼쳐져 좁아진 카드에서도 제목이 한 줄에 들어가도록 카드 폭 기준 축소 */
-  font-size: clamp(1.1rem, 11cqi, 1.6rem);
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  word-break: keep-all;
-  z-index: 2;
-  padding: 0 1rem;
-  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8);
+  object-position: top;
+  display: block;
 `;
 
 const CardNumber = styled.span`
   position: absolute;
-  top: 20px;
-  right: 24px;
-  font-size: 0.75rem;
+  top: 14px;
+  left: 16px;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 3px;
-  color: rgba(255, 255, 255, 0.35);
-  z-index: 2;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.75);
 `;
 
-const HoverContent = styled.div`
-  position: absolute;
-  inset: 0;
+const Body = styled.div`
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding: 3rem 3.5rem;
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.95) 0%,
-    rgba(0, 0, 0, 0.6) 50%,
-    transparent 100%
-  );
+  flex: 1;
+  padding: 1.6rem 1.8rem 1.5rem;
+  @media (max-width: 600px) {
+    padding: 1.3rem 1.25rem 1.25rem;
+  }
+`;
+
+const CardTitle = styled.h3`
+  margin: 0 0 0.9rem;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
   color: #fff;
-  z-index: 3;
-  @media (max-width: 1024px) {
-    position: relative;
-    inset: auto;
-    padding: 4rem 2rem 2rem;
-  }
   @media (max-width: 600px) {
-    padding: 3.5rem 1.4rem 1.6rem;
+    font-size: 1.35rem;
   }
 `;
 
-const HoverInner = styled.div``;
-
-const AccentLine = styled.div`
-  width: 0;
-  height: 3px;
-  background: ${({ theme }) => theme.colors?.primary ?? "#00f296"};
-  margin-bottom: 1.2rem;
-  border-radius: 2px;
-
-  .hover-content:not([style*="opacity: 0"]) & {
-    animation: ${lineGrow} 0.4s cubic-bezier(0.25, 1, 0.3, 1) 0.55s forwards;
-  }
-`;
-
-/* 제목 + 링크 아이콘 한 줄 */
-const TitleRow = styled.div`
+const PointRow = styled.div`
   display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.2rem;
+  flex: 1;
   @media (max-width: 600px) {
-    gap: 0.75rem;
-    margin-bottom: 0.8rem;
+    flex-direction: column;
+    align-items: stretch;
   }
 `;
 
-const HoverTitle = styled.h4`
-  font-size: 2.6rem;
-  font-weight: 900;
-  letter-spacing: -1.5px;
-  line-height: 1.1;
-  @media (max-width: 600px) {
-    font-size: 2rem;
-    letter-spacing: -1px;
-  }
-`;
-
-const HoverDesc = styled.p`
-  max-width: 640px;
-  font-size: 1rem;
-  line-height: 1.8;
-  margin-bottom: 2rem;
-  color: rgba(255, 255, 255, 0.7);
-  text-wrap: pretty;
-  @media (max-width: 600px) {
-    font-size: 0.92rem;
+const Points = styled.ul`
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
+    position: relative;
+    padding-left: 0.9rem;
+    font-size: 0.9rem;
     line-height: 1.75;
-    margin-bottom: 1.4rem;
+    color: rgba(255, 255, 255, 0.7);
+    text-wrap: pretty;
+  }
+  li::before {
+    content: "-";
+    position: absolute;
+    left: 0;
+    color: rgba(0, 242, 96, 0.7);
   }
 `;
 
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   태그 및 링크
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-
-const TagContainer = styled.div`
+const Buttons = styled.div`
   display: flex;
   gap: 0.5rem;
-  flex-wrap: wrap;
-  @media (max-width: 600px) {
-    gap: 0.4rem;
-  }
+  flex-shrink: 0;
 `;
 
-const Tag = styled.span`
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 0.4rem 1rem;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 6px;
-  letter-spacing: 0.5px;
-  backdrop-filter: blur(8px);
-  color: rgba(255, 255, 255, 0.75);
+const DetailBtn = styled.span`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 1.2rem;
+  border-radius: 999px;
+  background: #00f296;
+  color: #000;
+  font-size: 0.85rem;
+  font-weight: 700;
   white-space: nowrap;
   @media (max-width: 600px) {
-    font-size: 0.72rem;
-    padding: 0.35rem 0.75rem;
+    flex: 1;
   }
 `;
 
-const IconLinks = styled.div`
-  display: flex;
-  gap: 0.6rem;
-  flex-shrink: 0;
-
-  &:empty {
-    display: none;
+const LinkBtn = styled.a`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  height: 40px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+  &:hover {
+    border-color: #00f296;
+    color: #00f296;
   }
-
-  a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #fff;
-    font-size: 1.1rem;
-    transition: all 0.3s ease;
-    backdrop-filter: blur(8px);
-
-    &:hover {
-      background: ${({ theme }) => theme.colors?.primary ?? "#00f296"};
-      border-color: ${({ theme }) => theme.colors?.primary ?? "#00f296"};
-      color: #000;
-      transform: translateY(-3px);
-      box-shadow: 0 8px 24px rgba(0, 242, 96, 0.35);
-    }
+  svg {
+    font-size: 0.8rem;
   }
+  @media (max-width: 600px) {
+    flex: 1;
+  }
+`;
+
+const StackLine = styled.div`
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.55);
 `;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -443,23 +339,10 @@ const IconLinks = styled.div`
 const Projects = () => {
   const navigate = useNavigate();
   const [activeId, setActiveId] = useState(null);
-  const leaveTimer = useRef(null);
 
-  const handleEnter = useCallback((id) => {
-    clearTimeout(leaveTimer.current);
-    setActiveId(id);
-  }, []);
-
-  const handleLeave = useCallback(() => {
-    leaveTimer.current = setTimeout(() => {
-      setActiveId(null);
-    }, 100);
-  }, []);
-
-  // 링크 클릭 시 카드 navigate 방지
-  const handleLinkClick = (e) => {
-    e.stopPropagation();
-  };
+  const open = (id) => navigate(`/projects/${id}`);
+  // 링크 클릭 시 카드 이동 방지
+  const stop = (e) => e.stopPropagation();
 
   return (
     <Container id="projects">
@@ -467,70 +350,50 @@ const Projects = () => {
         <Title>Projects</Title>
       </SectionHeader>
 
-      <FlexContainer>
-        {projects.map((p, idx) => {
-          const isActive = activeId === p.id;
-
-          return (
-            <Card
-              key={p.id}
-              data-active={isActive}
-              data-light={Boolean(p.imgLight)}
-              onMouseEnter={() => handleEnter(p.id)}
-              onMouseLeave={handleLeave}
-              onClick={() => navigate(`/projects/${p.id}`)}
-            >
-              <ProjectImage src={p.img} alt={p.title} />
-
-              <CardNumber className="card-number">
-                {String(idx + 1).padStart(2, "0")}
-              </CardNumber>
-
-              <DefaultTitle className="default-title">{p.title}</DefaultTitle>
-
-              <HoverContent className="hover-content">
-                <AccentLine />
-                <HoverInner>
-                  {/* 링크 아이콘은 제목 옆에 — 하단에 혼자 한 줄을 차지하지 않도록 */}
-                  <TitleRow>
-                    <HoverTitle>{p.title}</HoverTitle>
-                    <IconLinks>
-                      {p.github && (
-                        <a
-                          href={p.github}
-                          aria-label="GitHub"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={handleLinkClick}
-                        >
-                          <FaGithub />
-                        </a>
-                      )}
-                      {p.live && (
-                        <a
-                          href={p.live}
-                          aria-label="외부 링크"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={handleLinkClick}
-                        >
-                          <FaExternalLinkAlt />
-                        </a>
-                      )}
-                    </IconLinks>
-                  </TitleRow>
-                  <HoverDesc>{p.desc}</HoverDesc>
-                  <TagContainer>
-                    {p.stack.map((s) => (
-                      <Tag key={s}>{s}</Tag>
-                    ))}
-                  </TagContainer>
-                </HoverInner>
-              </HoverContent>
-            </Card>
-          );
-        })}
-      </FlexContainer>
+      <CardGrid>
+        {projects.map((p, idx) => (
+          <Card
+            key={p.id}
+            data-active={activeId === p.id}
+            tabIndex={0}
+            onMouseEnter={() => setActiveId(p.id)}
+            onMouseLeave={() => setActiveId(null)}
+            onClick={() => open(p.id)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") open(p.id);
+            }}
+          >
+            <Thumb>
+              <ProjectImage src={p.img} alt={`${p.title} 대표 화면`} />
+              <CardNumber>{String(idx + 1).padStart(2, "0")}</CardNumber>
+            </Thumb>
+            <Body>
+              <CardTitle>{p.title}</CardTitle>
+              <PointRow>
+                <Points>
+                  {(p.cardPoints ?? [p.desc]).map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </Points>
+                <Buttons>
+                  <DetailBtn>상세보기</DetailBtn>
+                  {p.github && (
+                    <LinkBtn href={p.github} target="_blank" rel="noopener noreferrer" onClick={stop}>
+                      <FaGithub /> GitHub
+                    </LinkBtn>
+                  )}
+                  {p.live && (
+                    <LinkBtn href={p.live} target="_blank" rel="noopener noreferrer" onClick={stop}>
+                      <FaExternalLinkAlt /> Live
+                    </LinkBtn>
+                  )}
+                </Buttons>
+              </PointRow>
+              <StackLine>{p.stack.join(" · ")}</StackLine>
+            </Body>
+          </Card>
+        ))}
+      </CardGrid>
     </Container>
   );
 };
