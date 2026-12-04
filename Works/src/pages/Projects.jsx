@@ -166,9 +166,23 @@ const Card = styled.div`
   background: #0d0d0d;
   container-type: inline-size;
   outline: 1px solid rgba(255, 255, 255, 0.06);
-  transition:
-    flex 0.5s cubic-bezier(0.4, 0, 0.2, 1),
-    outline-color 0.4s ease;
+
+  /* 호버 시 카드 크기는 그대로 두고 테두리만 빛나게 한다.
+     폭이 늘어나는 애니메이션은 매 프레임 레이아웃을 다시 계산해 렉이 심했다.
+     빛나는 테두리는 미리 그려 둔 레이어의 투명도만 바꿔 GPU에서 처리된다. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 4;
+    box-shadow:
+      inset 0 0 0 1.5px rgba(0, 242, 96, 0.85),
+      inset 0 0 28px rgba(0, 242, 96, 0.25);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
 
   .default-title,
   .card-number {
@@ -185,10 +199,7 @@ const Card = styled.div`
   img {
     will-change: transform, filter;
     filter: grayscale(100%) brightness(0.45);
-    transform: scale(1);
-    transition:
-      filter 0.9s ease,
-      transform 0.9s ease;
+    transition: filter 0.5s ease;
   }
   /* 밝은 화면 캡처는 같은 비율로 어둡게 하면 글자가 묻히므로 더 낮춘다 */
   &[data-light="true"] img {
@@ -196,22 +207,19 @@ const Card = styled.div`
   }
 
   &[data-active="true"] {
-    flex: 5;
-    outline-color: rgba(0, 242, 96, 0.25);
-    transition:
-      flex 0.7s cubic-bezier(0.25, 1, 0.3, 1),
-      outline-color 0.4s ease;
+    &::after {
+      opacity: 1;
+    }
     .default-title,
     .card-number {
       opacity: 0;
     }
     .hover-content {
       opacity: 1;
-      transition-delay: 0.28s;
+      transition-delay: 0.1s;
     }
     img {
       filter: grayscale(0%) brightness(0.35);
-      transform: scale(1.06);
     }
   }
   &[data-active="true"][data-light="true"] img {
@@ -242,9 +250,6 @@ const Card = styled.div`
     flex-direction: column;
     justify-content: flex-end;
     border-radius: 16px;
-    &[data-active="true"] {
-      flex: none;
-    }
   }
 `;
 
