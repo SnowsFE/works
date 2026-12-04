@@ -154,53 +154,68 @@ const FlexContainer = styled.div`
    카드
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
+/* 활성 · 밝은 이미지 상태는 data 속성으로 바꾼다.
+   styled-components 동적 props를 쓰면 처음 활성화될 때 새 CSS 규칙을 만들어 넣으면서
+   페이지 전체 스타일을 다시 계산해 첫 호버가 멈칫했다. 규칙은 미리 한 번만 만들어 둔다. */
 const Card = styled.div`
-  flex: ${({ $isActive }) => ($isActive ? 5 : 1)};
+  flex: 1;
   position: relative;
   border-radius: 20px;
   overflow: hidden;
   cursor: pointer;
   background: #0d0d0d;
   container-type: inline-size;
-
+  outline: 1px solid rgba(255, 255, 255, 0.06);
   transition:
-    flex
-      ${({ $isActive }) =>
-        $isActive
-          ? "0.7s cubic-bezier(0.25, 1, 0.3, 1)"
-          : "0.5s cubic-bezier(0.4, 0, 0.2, 1)"},
+    flex 0.5s cubic-bezier(0.4, 0, 0.2, 1),
     outline-color 0.4s ease;
 
-  outline: 1px solid
-    ${({ $isActive }) =>
-      $isActive ? "rgba(0, 242, 96, 0.25)" : "rgba(255, 255, 255, 0.06)"};
-
-  .default-title {
-    opacity: ${({ $isActive }) => ($isActive ? 0 : 1)};
+  .default-title,
+  .card-number {
+    opacity: 1;
     transition: opacity 0.4s ease;
   }
 
   .hover-content {
-    opacity: ${({ $isActive }) => ($isActive ? 1 : 0)};
-    transition: opacity 0.35s ease
-      ${({ $isActive }) => ($isActive ? "0.28s" : "0s")};
+    opacity: 0;
+    transition: opacity 0.35s ease 0s;
   }
 
-  .card-number {
-    opacity: ${({ $isActive }) => ($isActive ? 0 : 1)};
-    transition: opacity 0.4s ease;
-  }
-
-  /* 밝은 화면 캡처($light)는 같은 비율로 어둡게 하면 글자가 묻히므로 더 낮춘다 */
+  /* 처음 호버할 때 큰 이미지를 새로 그리느라 멈칫하지 않도록 미리 별도 레이어로 */
   img {
-    filter: ${({ $isActive, $light }) =>
-      $isActive
-        ? `grayscale(0%) brightness(${$light ? 0.16 : 0.35})`
-        : `grayscale(100%) brightness(${$light ? 0.2 : 0.45})`};
-    transform: ${({ $isActive }) => ($isActive ? "scale(1.06)" : "scale(1)")};
+    will-change: transform, filter;
+    filter: grayscale(100%) brightness(0.45);
+    transform: scale(1);
     transition:
       filter 0.9s ease,
       transform 0.9s ease;
+  }
+  /* 밝은 화면 캡처는 같은 비율로 어둡게 하면 글자가 묻히므로 더 낮춘다 */
+  &[data-light="true"] img {
+    filter: grayscale(100%) brightness(0.2);
+  }
+
+  &[data-active="true"] {
+    flex: 5;
+    outline-color: rgba(0, 242, 96, 0.25);
+    transition:
+      flex 0.7s cubic-bezier(0.25, 1, 0.3, 1),
+      outline-color 0.4s ease;
+    .default-title,
+    .card-number {
+      opacity: 0;
+    }
+    .hover-content {
+      opacity: 1;
+      transition-delay: 0.28s;
+    }
+    img {
+      filter: grayscale(0%) brightness(0.35);
+      transform: scale(1.06);
+    }
+  }
+  &[data-active="true"][data-light="true"] img {
+    filter: grayscale(0%) brightness(0.16);
   }
 
   /* 터치 기기는 호버가 없으므로 설명 · 스택을 항상 노출 */
@@ -212,7 +227,10 @@ const Card = styled.div`
       opacity: 1;
     }
     img {
-      filter: grayscale(0%) brightness(${({ $light }) => ($light ? 0.16 : 0.35)});
+      filter: grayscale(0%) brightness(0.35);
+    }
+    &[data-light="true"] img {
+      filter: grayscale(0%) brightness(0.16);
     }
   }
 
@@ -224,6 +242,9 @@ const Card = styled.div`
     flex-direction: column;
     justify-content: flex-end;
     border-radius: 16px;
+    &[data-active="true"] {
+      flex: none;
+    }
   }
 `;
 
@@ -231,7 +252,7 @@ const Card = styled.div`
    카드 내부 요소
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-const ProjectImage = styled.img`
+const ProjectImage = styled.img.attrs({ decoding: "async" })`
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -448,8 +469,8 @@ const Projects = () => {
           return (
             <Card
               key={p.id}
-              $isActive={isActive}
-              $light={p.imgLight}
+              data-active={isActive}
+              data-light={Boolean(p.imgLight)}
               onMouseEnter={() => handleEnter(p.id)}
               onMouseLeave={handleLeave}
               onClick={() => navigate(`/projects/${p.id}`)}

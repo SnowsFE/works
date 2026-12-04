@@ -283,8 +283,10 @@ const ContentPanel = styled.div`
   min-width: 0;
 `;
 
+/* 탭 전환 — 길게 움직이면 클릭 반응이 늦게 느껴져서 짧고 작게 */
+const tabIn = keyframes`from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}`;
 const AnimatedContent = styled.div`
-  animation: ${fadeUp} 0.32s cubic-bezier(0.25, 1, 0.3, 1) both;
+  animation: ${tabIn} 0.18s ease-out both;
 `;
 
 const Section = styled.section`
@@ -524,7 +526,7 @@ const ScrollBox = styled.div`
   }
 `;
 
-const ScreenshotImg = styled.img`
+const ScreenshotImg = styled.img.attrs({ loading: "lazy", decoding: "async" })`
   width: 100%;
   display: block;
   opacity: 0.88;
@@ -951,7 +953,7 @@ const CodeToggle = ({ lang, label, children, defaultOpen = false }) => {
         </ToggleLeft>
         <ToggleChevron $open={open}>▼</ToggleChevron>
       </ToggleBtn>
-      <ToggleBody $open={open}>{children}</ToggleBody>
+      <ToggleBody $open={open}>{open && children}</ToggleBody>
     </ToggleWrap>
   );
 };
@@ -1035,15 +1037,21 @@ const SideNavBtn = styled.button`
 const PageSideNav = ({ activeSection, onSelect, items }) => {
   const navRef = useRef(null);
 
-  // 가로 스크롤 탭바일 때 선택된 탭을 가운데로
+  // 가로 스크롤 탭바(1024px 이하)일 때만 선택된 탭을 가운데로.
+  // 폭을 읽으면 새 탭 전체의 배치를 즉시 계산하게 되므로 PC에서는 건너뛰고,
+  // 모바일에서도 클릭 처리가 끝난 다음 프레임에 읽는다.
   useEffect(() => {
-    const nav = navRef.current;
-    const btn = nav?.querySelector('[aria-current="true"]');
-    if (!nav || !btn || nav.scrollWidth <= nav.clientWidth) return;
-    nav.scrollTo({
-      left: btn.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2,
-      behavior: "smooth",
+    if (!window.matchMedia("(max-width: 1024px)").matches) return undefined;
+    const frame = requestAnimationFrame(() => {
+      const nav = navRef.current;
+      const btn = nav?.querySelector('[aria-current="true"]');
+      if (!nav || !btn || nav.scrollWidth <= nav.clientWidth) return;
+      nav.scrollTo({
+        left: btn.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2,
+        behavior: "smooth",
+      });
     });
+    return () => cancelAnimationFrame(frame);
   }, [activeSection]);
 
   return (
@@ -1440,11 +1448,19 @@ const highlightCode = (code, lang = "") => {
   return highlightSQL(code);
 };
 
+/* 하이라이트 결과 캐시 — 같은 코드는 한 번만 계산 */
+const highlightCache = new Map();
+const cachedHighlight = (code, lang) => {
+  const key = `${lang}|${code}`;
+  if (!highlightCache.has(key)) highlightCache.set(key, highlightCode(code, lang));
+  return highlightCache.get(key);
+};
+
 /* CodeToggle + 하이라이팅을 한 번에 묶은 헬퍼 */
 const CodeBlock = ({ lang, label, code, highlightAs }) => (
   <CodeToggle lang={lang} label={label}>
     <CodeBlockBody
-      dangerouslySetInnerHTML={{ __html: highlightCode(code, highlightAs ?? lang) }}
+      dangerouslySetInnerHTML={{ __html: cachedHighlight(code, highlightAs ?? lang) }}
     />
   </CodeToggle>
 );
@@ -1694,7 +1710,7 @@ const ArchitectureBlock = ({ arch, onImgClick }) => (
     </TwoColGrid>
     <CodeToggle lang="SQL" label="단일 쿼리로 4개 DB 통합">
       <CodeBlockBody
-        dangerouslySetInnerHTML={{ __html: highlightSQL(arch.codeBlock) }}
+        dangerouslySetInnerHTML={{ __html: cachedHighlight(arch.codeBlock, "sql") }}
       />
     </CodeToggle>
   </div>
@@ -1716,7 +1732,7 @@ const BoardWithQuerySection = ({ board, qe, arch, onImgClick }) => (
 
     <CodeToggle lang="SQL" label="CTE + UNION ALL + ROW_NUMBER 전체 쿼리">
       <CodeBlockBody
-        dangerouslySetInnerHTML={{ __html: highlightSQL(qe.codeBlock) }}
+        dangerouslySetInnerHTML={{ __html: cachedHighlight(qe.codeBlock, "sql") }}
       />
     </CodeToggle>
 
@@ -4005,10 +4021,11 @@ const ProjectDetailView = ({ id }) => {
 
   const handleSelect = useCallback((sectionId) => {
     setActiveSection(sectionId);
-    // 본문 아래쪽에서 탭을 바꾸면 새 탭의 처음부터 보이도록 패널 상단으로 이동
+    // 본문 아래쪽에서 탭을 바꾸면 새 탭의 처음부터 보이도록 패널 상단으로 바로 이동
+    // (부드러운 스크롤은 0.5초 가까이 걸려 클릭 반응이 늦게 느껴짐)
     const top = panelRef.current?.getBoundingClientRect().top;
     if (top < 0) {
-      window.scrollTo({ top: window.scrollY + top, behavior: "smooth" });
+      window.scrollTo({ top: window.scrollY + top });
     }
   }, []);
 

@@ -11,7 +11,7 @@ export const projects = [
   {
     id: 1,
     /* 카드 목록 뷰 필드 */
-    img: "/media/point-wallet-pc.png",
+    img: "/media/card-kedu.webp", /* 카드용 축소본 (원본 point-wallet-pc.png) */
     imgLight: true, /* 밝은 화면 캡처 — 카드에서 더 어둡게 */
     github: null,
     live: null,
@@ -1408,7 +1408,7 @@ ORDER BY rn`,
   {
     id: 2,
     /* 카드 목록 뷰 필드 */
-    img: "/media/microradar-main-pc.png",
+    img: "/media/card-microradar.webp", /* 카드용 축소본 (원본 microradar-main-pc.png) */
     github: null,
     live: "https://microradar.kr",
     desc: "나스닥 마이크로캡 실시간 뉴스·SEC 공시 서비스. 수집 파이프라인부터 AI 등급 분석·SSE 스트리밍·서버 배포까지 혼자 설계하고 운영 비용 $0로 상시 가동 중입니다.",
