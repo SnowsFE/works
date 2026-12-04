@@ -2584,6 +2584,18 @@ const LessonItem = styled.li`
 /* 구분점(·)이 줄 머리에 오지 않도록 앞 단어에 붙인다 */
 const keepDot = (s) => s.replace(/ · /g, " · ");
 
+/* 배운 점 — 해당 기능 탭 맨 아래에 붙는다 */
+const SectionLessons = ({ items }) => (
+  <OverviewBlock>
+    <SubLabel $withLine mb="0.6rem">배운 점</SubLabel>
+    <LessonList>
+      {items.map((l) => (
+        <LessonItem key={l}>{keepDot(l)}</LessonItem>
+      ))}
+    </LessonList>
+  </OverviewBlock>
+);
+
 const OverviewSection = ({ project, onImgClick, onSelect }) => {
   const { overview, metrics, role, environment, scale } = project;
   const tabLabel = (id) => NAV_ITEMS.find((n) => n.id === id)?.label ?? id;
@@ -2645,17 +2657,6 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
           ))}
         </MetricsGrid>
       </OverviewBlock>
-
-      {overview?.lessons && (
-        <OverviewBlock>
-          <SubLabel $withLine mb="0.6rem">Lessons</SubLabel>
-          <LessonList>
-            {overview.lessons.map((l) => (
-              <LessonItem key={l}>{keepDot(l)}</LessonItem>
-            ))}
-          </LessonList>
-        </OverviewBlock>
-      )}
     </Section>
   );
 };
@@ -4153,6 +4154,9 @@ const ProjectDetailView = ({ id }) => {
               openLightbox={openLightbox}
               onSelect={handleSelect}
             />
+            {project.lessons?.[activeSection] && (
+              <SectionLessons items={project.lessons[activeSection]} />
+            )}
             {nextSection && (
               <NextSectionBtn
                 type="button"
