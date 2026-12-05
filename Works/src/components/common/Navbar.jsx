@@ -159,10 +159,13 @@ const ContactBtn = styled.button`
     position: absolute;
     left: 0;
     bottom: -4px;
-    width: 0;
+    width: 100%;
     height: 2px;
     background: ${({ theme }) => theme.colors.primary};
-    transition: width 0.3s ease;
+    /* 너비(width)를 늘리면 펼쳐지는 동안 매 프레임 배치를 다시 해서, 크기는 두고 가로 배율로 펼친다 */
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
   }
 
   &:hover {
@@ -170,7 +173,7 @@ const ContactBtn = styled.button`
   }
 
   &:hover::after {
-    width: 100%;
+    transform: scaleX(1);
   }
 `;
 

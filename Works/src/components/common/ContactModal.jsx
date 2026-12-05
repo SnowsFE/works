@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import styled, { keyframes } from "styled-components";
 import { FaExternalLinkAlt, FaTimes } from "react-icons/fa";
+import { lockScroll, unlockScroll } from "./scrollLock";
 
 /* ===============================================================
    연락처 모달
@@ -381,8 +382,9 @@ const ProfileWrapper = styled.div`
   }
 `;
 
-/** 프로필 이미지 — 1.3s에 카드 반동에 맞춰 수직 솟구침 */
-const ProfileImg = styled.img`
+/** 프로필 이미지 — 1.3s에 카드 반동에 맞춰 수직 솟구침
+ *  처음 열 때 받아 온 사진의 해독이 애니메이션 프레임을 붙잡지 않도록 비동기로 해독 */
+const ProfileImg = styled.img.attrs({ decoding: "async" })`
   width: 100%;
   height: 100%;
   border-radius: 50%;
@@ -477,11 +479,11 @@ const ContactModal = ({ onClose }) => {
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
+    lockScroll();
     closeRef.current?.focus({ preventScroll: true });
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      unlockScroll();
       opener?.focus?.({ preventScroll: true });
     };
   }, [onClose]);
@@ -489,65 +491,76 @@ const ContactModal = ({ onClose }) => {
   return (
     /* 카드 바깥(밴드 포함)을 누르면 닫힌다 — 전에는 무대가 클릭을 막아 바깥을 눌러도 안 닫혔다 */
     <Overlay role="dialog" aria-modal="true" aria-label="연락처" onClick={onClose}>
-      <Stage>
-        {/* ── 상단 밴드: 검은 텍스트, 왼쪽 스크롤 ── */}
-        <MarqueeChain1 aria-hidden="true">
-          <TrackLeft>
-            {DARK_ITEMS.map((t, i) => (
-              <TextDark key={i}>{t}</TextDark>
-            ))}
-          </TrackLeft>
-        </MarqueeChain1>
-
-        {/* ── 중앙 밴드: 녹색 텍스트, 오른쪽 스크롤 ── */}
-        <MarqueeChain2 aria-hidden="true">
-          <TrackRight>
-            {GREEN_ITEMS.map((t, i) => (
-              <TextGreen key={i}>{t}</TextGreen>
-            ))}
-          </TrackRight>
-        </MarqueeChain2>
-
-        {/* ── 하단 밴드: 검은 텍스트, 왼쪽 스크롤 ── */}
-        <MarqueeChain3 aria-hidden="true">
-          <TrackLeft>
-            {DARK_ITEMS.map((t, i) => (
-              <TextDark key={i}>{t}</TextDark>
-            ))}
-          </TrackLeft>
-        </MarqueeChain3>
-
-        {/* ── 메인 카드 (클릭 이벤트 버블링 차단) ── */}
-        <Card onClick={(e) => e.stopPropagation()}>
-          {/* 닫기 버튼 */}
-          <CloseBtn ref={closeRef} type="button" aria-label="닫기" onClick={onClose}>
-            <FaTimes />
-          </CloseBtn>
-
-          {/* 프로필 영역 — 충격 파티클 + 이미지 솟구침 */}
-          <ProfileWrapper>
-            <ProfileImg src="https://github.com/SnowsFE.png" alt="Snoer" />
-          </ProfileWrapper>
-
-          {/* 이름 (글리치 효과) */}
-          <Name data-text="Snoer">Snoer</Name>
-
-          {/* 소개 문구 */}
-          <Bio>스노어가 어떤 개발자인지 궁금하다면?</Bio>
-
-          {/* GitHub 방문 버튼 */}
-          <VisitButton
-            href="https://github.com/SnowsFE"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub 방문하기 <FaExternalLinkAlt size={16} />
-          </VisitButton>
-        </Card>
-      </Stage>
+      <ContactScene closeRef={closeRef} onClose={onClose} />
     </Overlay>
   );
 };
+
+/* 밴드 셋과 카드 — 창(ContactModal)과 홈의 미리 그리기(ContactWarmup)가 같이 쓴다 */
+const ContactScene = ({ closeRef, onClose, warm = false }) => (
+  <Stage>
+    {/* ── 상단 밴드: 검은 텍스트, 왼쪽 스크롤 ── */}
+    <MarqueeChain1 aria-hidden="true">
+      <TrackLeft>
+        {DARK_ITEMS.map((t, i) => (
+          <TextDark key={i}>{t}</TextDark>
+        ))}
+      </TrackLeft>
+    </MarqueeChain1>
+
+    {/* ── 중앙 밴드: 녹색 텍스트, 오른쪽 스크롤 ── */}
+    <MarqueeChain2 aria-hidden="true">
+      <TrackRight>
+        {GREEN_ITEMS.map((t, i) => (
+          <TextGreen key={i}>{t}</TextGreen>
+        ))}
+      </TrackRight>
+    </MarqueeChain2>
+
+    {/* ── 하단 밴드: 검은 텍스트, 왼쪽 스크롤 ── */}
+    <MarqueeChain3 aria-hidden="true">
+      <TrackLeft>
+        {DARK_ITEMS.map((t, i) => (
+          <TextDark key={i}>{t}</TextDark>
+        ))}
+      </TrackLeft>
+    </MarqueeChain3>
+
+    {/* ── 메인 카드 (클릭 이벤트 버블링 차단) ── */}
+    <Card onClick={(e) => e.stopPropagation()}>
+      {/* 닫기 버튼 */}
+      <CloseBtn ref={closeRef} type="button" aria-label="닫기" onClick={onClose}>
+        <FaTimes />
+      </CloseBtn>
+
+      {/* 프로필 영역 — 충격 파티클 + 이미지 솟구침 */}
+      <ProfileWrapper>
+        {!warm && <ProfileImg src="https://github.com/SnowsFE.png" alt="Snoer" />}
+      </ProfileWrapper>
+
+      {/* 이름 (글리치 효과) */}
+      <Name data-text="Snoer">Snoer</Name>
+
+      {/* 소개 문구 */}
+      <Bio>스노어가 어떤 개발자인지 궁금하다면?</Bio>
+
+      {/* GitHub 방문 버튼 */}
+      <VisitButton
+        href="https://github.com/SnowsFE"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        GitHub 방문하기 <FaExternalLinkAlt size={16} />
+      </VisitButton>
+    </Card>
+  </Stage>
+);
+
+/* 처음 열 때 멈칫하던 원인은 기울인 굵은 이름 글씨와 닫기 버튼 글꼴을 처음 읽어 오는 시간이었다.
+   홈이 한가할 때 이 장면을 화면 밖에 한 번 그려 두면, 실제로 열 때는 두 번째처럼 바로 뜬다.
+   프로필 사진은 GitHub에서 받아 오므로 미리 그릴 때는 빼서 요청을 보내지 않는다 */
+const noop = () => {};
+export const ContactWarmup = () => <ContactScene onClose={noop} warm />;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    마퀴 데이터 — 무한 루프용 텍스트 배열

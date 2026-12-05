@@ -13,6 +13,7 @@ import { useParams, useNavigate, useLocation } from "react-router-dom";
 import styled, { keyframes, css, StyleSheetManager } from "styled-components";
 import { projects } from "../data/projects";
 import markNumbers from "../components/common/MarkNumbers";
+import { lockScroll, unlockScroll } from "../components/common/scrollLock";
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    내비게이션
@@ -677,11 +678,11 @@ const Lightbox = ({ src, caption, onClose }) => {
       if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", h);
-    document.body.style.overflow = "hidden";
+    lockScroll();
     closeRef.current?.focus();
     return () => {
       document.removeEventListener("keydown", h);
-      document.body.style.overflow = "";
+      unlockScroll();
       opener?.focus?.({ preventScroll: true });
     };
   }, [onClose]);
@@ -4373,7 +4374,7 @@ const ProjectDetail = () => {
   );
 };
 
-const ProjectDetailView = ({ id }) => {
+const ProjectDetailView = ({ id, warm = false }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const projectIndex = projects.findIndex((p) => p.id === Number(id));
@@ -4615,9 +4616,19 @@ const ProjectDetailView = ({ id }) => {
         </NextProject>
       )}
 
-      <Prewarm project={project} items={availableNavItems} activeSection={activeSection} />
+      {!warm && (
+        <Prewarm project={project} items={availableNavItems} activeSection={activeSection} />
+      )}
     </Wrapper>
   );
 };
+
+/* 홈이 한가할 때 화면 밖에 한 번 그려 둘 상세 첫 화면 — components/common/Warmup이 쓴다
+   그 안의 미리 그리기(Prewarm)는 끈다. 다른 탭까지 홈에서 그리면 홈이 무거워진다 */
+export const ProjectWarmup = ({ id }) => (
+  <StyleSheetManager shouldForwardProp={forwardProp}>
+    <ProjectDetailView id={id} warm />
+  </StyleSheetManager>
+);
 
 export default ProjectDetail;

@@ -8,6 +8,7 @@ import Navbar from "./components/common/Navbar";
 import Projects from "./pages/Projects";
 import ProjectDetail from "./pages/ProjectDetail";
 import ContactModal from "./components/common/ContactModal";
+import Warmup from "./components/common/Warmup";
 
 /* 페이지를 옮길 때 스크롤 위치
    - 새로 들어가면(카드 · NEXT PROJECT) 맨 위에서 시작. 전에는 홈을 내린 만큼 상세도 내려간 채로 열렸다
@@ -51,6 +52,7 @@ function App() {
               <>
                 <Navbar onContactClick={() => setIsContactOpen(true)} />
                 <Projects />
+                <Warmup />
               </>
             }
           />
