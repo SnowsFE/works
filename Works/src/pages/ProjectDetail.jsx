@@ -1,4 +1,14 @@
-import { Fragment, useState, useEffect, useCallback, useRef } from "react";
+import {
+  Fragment,
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useLayoutEffect,
+  useContext,
+  createContext,
+  startTransition,
+} from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import styled, { keyframes, css, StyleSheetManager } from "styled-components";
 import { projects } from "../data/projects";
@@ -80,14 +90,14 @@ const PanelLayout = styled.div`
   }
 `;
 
-/* 상단 고정 탭 막대 — 참고: 프로젝트 필터 탭처럼 글자 + 밑줄 */
+/* 상단 고정 탭 막대 — 참고: 프로젝트 필터 탭처럼 글자 + 밑줄
+   뒤 배경 흐림(backdrop-filter)은 스크롤할 때마다 막대 뒤를 다시 흐리게 그려서 휴대폰에서 버벅였다.
+   흐림 없이 반투명이면 밝은 캡처 위를 지날 때 글자가 비쳐서, 페이지 배경색 그대로 불투명하게 둔다 */
 const TabNav = styled.nav`
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(8, 8, 8, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: ${C.bg};
   border-bottom: 1px solid ${C.border};
 `;
 
@@ -285,22 +295,90 @@ const ScreenshotBox = styled.div`
   }
 `;
 
-const ScrollBox = styled.div`
-  height: ${({ h }) => h || "320px"};
-  overflow-y: auto;
-  /* 휴대폰 — 가로로 긴 캡처는 실제 높이만큼만 차지(빈 공간 제거), 세로로 긴 캡처는 기존 높이에서 스크롤 */
+/* 긴 캡처 상자 — 위쪽만 보여 주고 아래는 흐리게 덮어 이어진다는 걸 알린다. 누르면 크게 열어 끝까지 본다.
+   전에는 상자 안에서 따로 스크롤돼서, 페이지를 내리다 마우스 · 손가락이 캡처 위에 오면
+   페이지는 멈추고 캡처만 내려갔다. 상자 높이는 그대로라 나란한 캡처끼리 아래 선이 맞는다 */
+const ShotFrame = styled.div`
+  position: relative;
+  height: ${({ h }) => h};
+  overflow: hidden;
+  /* 휴대폰 — 가로로 긴 캡처는 실제 높이만큼만 차지(빈 공간 제거) */
   @media (max-width: 768px) {
     height: auto;
-    max-height: ${({ h }) => h || "320px"};
+    max-height: ${({ h }) => h};
   }
-  &::-webkit-scrollbar {
-    width: 3px;
+  /* 이미지가 상자 밖으로 잘리면 이미지 쪽 확대 표시 · 초점 테두리가 잘린 부분에 걸려 안 보인다.
+     그래서 상자 쪽에 다시 그린다 — 이미지 위에 겹친 막(::after)에 흐림 · 초점 테두리, ::before에 확대 표시 */
+  &[data-cropped="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
   }
-  &::-webkit-scrollbar-thumb {
-    background: ${C.greenFaint};
-    border-radius: 2px;
+  /* 흐림은 많이 잘렸을 때만 — 몇 px 넘친 정도에 덮으면 다 보이는 캡처를 괜히 가린다 */
+  &[data-fade="true"]::after {
+    background: linear-gradient(to bottom, rgba(15, 15, 15, 0), rgba(15, 15, 15, 0.92)) bottom / 100% 72px
+      no-repeat;
+  }
+  &[data-cropped="true"] > [role="button"]:focus-visible {
+    outline: none;
+  }
+  &[data-cropped="true"]:has(> [role="button"]:focus-visible)::after {
+    box-shadow: inset 0 0 0 2px ${C.green};
+  }
+  &[data-cropped="true"]::before {
+    content: "⤢";
+    content: "⤢" / "";
+    position: absolute;
+    right: 0.6rem;
+    bottom: 0.6rem;
+    z-index: 2;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    text-align: center;
+    font-size: 0.85rem;
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    color: rgba(255, 255, 255, 0.7);
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  /* :has를 모르는 브라우저에서 호버 규칙까지 같이 버려지지 않게 따로 둔다 */
+  &[data-cropped="true"]:hover::before {
+    opacity: 1;
+  }
+  &[data-cropped="true"]:has(> [role="button"]:focus-visible)::before {
+    opacity: 1;
   }
 `;
+
+const ScrollBox = ({ h = "320px", children }) => {
+  const ref = useRef(null);
+  // 그려진 이미지 높이를 상자 높이와 비교한다 (이미지가 늦게 받아지거나 폭이 바뀌면 다시 잰다)
+  // 조금이라도 잘리면 확대 표시 · 초점 테두리를 상자 쪽으로, 24px 넘게 잘릴 때만 흐림
+  useEffect(() => {
+    const box = ref.current;
+    const img = box?.querySelector("img");
+    if (!img || typeof ResizeObserver === "undefined") return;
+    const limit = parseFloat(h);
+    const observer = new ResizeObserver(() => {
+      const over = img.getBoundingClientRect().height - limit;
+      box.dataset.cropped = String(over > 1);
+      box.dataset.fade = String(over > 24);
+    });
+    observer.observe(img);
+    return () => observer.disconnect();
+  }, [h]);
+  return (
+    <ShotFrame ref={ref} h={h}>
+      {children}
+    </ShotFrame>
+  );
+};
 
 const ScreenshotImg = styled.img.attrs({ loading: "lazy", decoding: "async" })`
   width: 100%;
@@ -452,22 +530,25 @@ const FlowStepText = styled.div`
    라이트박스
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
+/* 배경이 93% 검정이라 뒤 흐림은 눈에 안 보이고 열릴 때 화면 전체를 다시 그리는 비용만 컸다 → 뺐다
+   아주 긴 캡처는 화면 높이에 맞추면 글자를 못 읽을 만큼 작아져서, 읽을 수 있는 폭으로 띄우고 위아래로 스크롤한다
+   (가운데 정렬은 margin: auto — 내용이 화면보다 길어도 위쪽이 잘리지 않는다) */
 const LightboxOverlay = styled.div`
   position: fixed;
   inset: 0;
   z-index: 9999;
   background: rgba(0, 0, 0, 0.93);
-  backdrop-filter: blur(8px);
   display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 2rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   animation: ${fadeIn} 0.2s ease both;
   cursor: zoom-out;
 `;
 
 const LightboxInner = styled.div`
   position: relative;
+  margin: auto;
   max-width: min(90vw, 1200px);
   max-height: 90vh;
   display: flex;
@@ -475,6 +556,10 @@ const LightboxInner = styled.div`
   align-items: center;
   animation: ${scaleIn} 0.25s ease both;
   cursor: default;
+  &[data-tall="true"] {
+    max-height: none;
+    padding: 2.5rem 0 3rem;
+  }
 `;
 
 const LightboxImg = styled.img`
@@ -485,6 +570,9 @@ const LightboxImg = styled.img`
   border-radius: 12px;
   display: block;
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6);
+  [data-tall="true"] > & {
+    max-height: none;
+  }
 `;
 
 const LightboxCaption = styled.div`
@@ -541,9 +629,28 @@ const LightboxHint = styled.div`
   white-space: nowrap;
 `;
 
+/* 화면 높이에 맞추면 폭이 300px보다 좁아지는 긴 캡처인지 — 그럴 때만 스크롤 보기로 띄운다
+   (휴대폰 화면 캡처처럼 조금 긴 것은 지금처럼 한 화면에 다 보인다) */
+const isTallShot = (img) => {
+  const { naturalWidth: nw, naturalHeight: nh } = img;
+  if (!nw || !nh) return false;
+  const availW = Math.min(window.innerWidth - 64, window.innerWidth * 0.9, 1200);
+  const availH = window.innerHeight * 0.9 - 64;
+  const fitW = Math.min(availW, nw, (nw * availH) / nh);
+  return nh > availH && fitW < 300;
+};
+
 /* 열리면 닫기 버튼에 초점, 닫히면 누른 캡처로 초점을 돌려준다 */
 const Lightbox = ({ src, caption, onClose }) => {
   const closeRef = useRef(null);
+  const imgRef = useRef(null);
+  const [tall, setTall] = useState(false);
+
+  // 이미 받아 둔 이미지는 그리기 전에 판단해서, 작게 떴다가 커지는 깜빡임이 없게 한다
+  useLayoutEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete) setTall(isTallShot(img));
+  }, [src]);
 
   useEffect(() => {
     const opener = document.activeElement;
@@ -570,8 +677,13 @@ const Lightbox = ({ src, caption, onClose }) => {
       <LightboxClose ref={closeRef} type="button" aria-label="닫기" onClick={onClose}>
         ✕
       </LightboxClose>
-      <LightboxInner onClick={(e) => e.stopPropagation()}>
-        <LightboxImg src={src} alt={caption} />
+      <LightboxInner data-tall={tall} onClick={(e) => e.stopPropagation()}>
+        <LightboxImg
+          ref={imgRef}
+          src={src}
+          alt={caption}
+          onLoad={(e) => setTall(isTallShot(e.currentTarget))}
+        />
         {caption && <LightboxCaption>{caption}</LightboxCaption>}
       </LightboxInner>
       <LightboxHint>ESC 또는 바깥 영역 클릭으로 닫기</LightboxHint>
@@ -604,9 +716,13 @@ const ToggleBtn = styled.button`
   color: inherit;
   background: transparent;
   border: none;
-  border-bottom: ${({ $open }) => ($open ? `1px solid ${C.border}` : "none")};
   cursor: pointer;
   transition: background 0.2s;
+  /* 열림 상태는 aria-expanded로 고른다. 동적 props를 쓰면 처음 열 때 새 CSS 규칙을 만들어
+     넣느라 페이지 전체 스타일을 다시 계산해 첫 클릭이 멈칫했다 */
+  &[aria-expanded="true"] {
+    border-bottom: 1px solid ${C.border};
+  }
   &:hover span {
     color: #fff;
   }
@@ -650,17 +766,21 @@ const ToggleChevron = styled.span`
   font-size: 0.6rem;
   color: rgba(255, 255, 255, 0.45);
   transition: transform 0.25s ease;
-  transform: ${({ $open }) => ($open ? "rotate(180deg)" : "rotate(0deg)")};
+  [aria-expanded="true"] > & {
+    transform: rotate(180deg);
+  }
 `;
 
 const ToggleBody = styled.div`
-  display: ${({ $open }) => ($open ? "block" : "none")};
-  animation: ${({ $open }) =>
-    $open
-      ? css`
-          ${slideDown} 0.2s ease both
-        `
-      : "none"};
+  display: none;
+  &[data-open="true"] {
+    display: block;
+    animation: ${slideDown} 0.2s ease both;
+  }
+  /* 화면 밖 미리 그리기(Prewarm)에서만 하나씩 켜는 표시 — 보이는 화면의 접기에는 붙지 않는다 */
+  &[data-warm] {
+    display: block;
+  }
 `;
 
 const CodeBlockBody = styled.pre`
@@ -695,18 +815,25 @@ const CodeBlockBody = styled.pre`
   }
 `;
 
+/* 화면 밖 미리 그리기 안에서만 true — 접힌 내용도 DOM에 만들어 두고(숨김), Prewarm이 하나씩 켠다 */
+const PrewarmContext = createContext(false);
+
 const CodeToggle = ({ lang, label, children, defaultOpen = false }) => {
   const [open, setOpen] = useState(defaultOpen);
+  const prewarm = useContext(PrewarmContext);
   return (
     <ToggleWrap>
-      <ToggleBtn type="button" $open={open} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <ToggleBtn type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <ToggleLeft>
           <ToggleLang>{lang}</ToggleLang>
           {label && <ToggleLabel>{label}</ToggleLabel>}
         </ToggleLeft>
-        <ToggleChevron $open={open} aria-hidden="true">▼</ToggleChevron>
+        <ToggleChevron aria-hidden="true">▼</ToggleChevron>
       </ToggleBtn>
-      <ToggleBody $open={open}>{open && children}</ToggleBody>
+      {/* 보이는 화면에서는 열 때만 내용을 만든다 */}
+      <ToggleBody data-open={open} data-toggle-body="">
+        {(open || prewarm) && children}
+      </ToggleBody>
     </ToggleWrap>
   );
 };
@@ -758,6 +885,23 @@ const SideNavBtn = styled.button`
     outline: 1px solid ${C.green};
     outline-offset: -4px;
   }
+  /* 선택된 탭만 굵어지면 글자 폭이 늘어 옆 탭들이 5~7px씩 밀렸다.
+     보이지 않는 굵은 글자를 0 높이로 겹쳐 두어 처음부터 굵은 폭을 차지하게 한다 */
+  & > span {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  & > span::after {
+    content: attr(data-label);
+    content: attr(data-label) / "";
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 600;
+    pointer-events: none;
+    user-select: none;
+  }
   @media (max-width: 768px) {
     padding: 0.9rem 0.7rem 0.85rem;
     font-size: 0.85rem;
@@ -768,7 +912,7 @@ const SideNavBtn = styled.button`
   }
 `;
 
-const PageSideNav = ({ activeSection, onSelect, items }) => {
+const PageSideNav = ({ activeSection, onSelect, items, navRef }) => {
   const trackRef = useRef(null);
   const firstScroll = useRef(true);
 
@@ -791,7 +935,7 @@ const PageSideNav = ({ activeSection, onSelect, items }) => {
   }, [activeSection]);
 
   return (
-    <TabNav aria-label="프로젝트 상세 탭">
+    <TabNav ref={navRef} aria-label="프로젝트 상세 탭">
       <TabTrack ref={trackRef}>
         {items.map((item) => (
           <SideNavBtn
@@ -801,7 +945,7 @@ const PageSideNav = ({ activeSection, onSelect, items }) => {
             aria-current={activeSection === item.id}
             onClick={() => onSelect(item.id)}
           >
-            {item.label}
+            <span data-label={item.label}>{item.label}</span>
           </SideNavBtn>
         ))}
       </TabTrack>
@@ -822,6 +966,10 @@ const HeadTitle = styled.h2`
   letter-spacing: -0.5px;
   line-height: 1.25;
   color: #fff;
+  /* NEXT · TOP 3 카드로 탭을 바꾸면 키보드 초점을 새 제목으로 옮긴다 (누를 수 있는 요소가 아니라 테두리는 숨김) */
+  &:focus {
+    outline: none;
+  }
 `;
 
 const HeadDesc = styled.p`
@@ -832,9 +980,11 @@ const HeadDesc = styled.p`
   text-wrap: balance;
 `;
 
-const SectionHead = ({ title, desc }) => (
+const SectionHead = ({ title, desc, ref }) => (
   <HeadWrap>
-    <HeadTitle>{title}</HeadTitle>
+    <HeadTitle ref={ref} tabIndex={-1}>
+      {title}
+    </HeadTitle>
     {desc && <HeadDesc>{desc}</HeadDesc>}
   </HeadWrap>
 );
@@ -1579,7 +1729,7 @@ const FeatureCardDesc = styled.div`
   overflow-wrap: break-word;
 `;
 
-/* 관리 화면 캡처 — 고정 높이 안에서 스크롤, 누르면 확대 */
+/* 관리 화면 캡처 — 고정 높이만큼 위쪽을 보여 주고, 누르면 확대 */
 const AdminShot = ({ shot, h, onImgClick }) => (
   <ScreenshotBox>
     <ScrollBox h={h}>
@@ -4112,6 +4262,68 @@ const NextSectionArrow = styled.span`
   }
 `;
 
+/* 탭을 처음 열 때 · 자세히 보기를 처음 펼칠 때 멈칫하던 원인은 새 글자들의 모양을 처음 계산하는
+   레이아웃 비용이었다 (두 번째부터는 레이아웃이 10분의 1 아래로 줄어든다).
+   화면이 한가할 때 탭 내용을 화면 밖에 미리 그려 두면, 실제로 누를 때는 두 번째처럼 바로 바뀐다.
+   - 순서: 지금 탭의 접힌 내용부터(다음에 누를 가능성이 가장 큼) → 나머지 탭
+   - 한 번에 다 그리면 그 순간이 길어지니, 탭 하나 · 접기 하나씩 한가한 틈마다 나눠 그린다
+   - 화면 밖 · 보이지 않음 · inert라 클릭 · 초점 · 화면 읽기에 잡히지 않는다
+   - 이미지는 lazy라 화면 밖에서는 내려받지 않는다. 다 끝나면 상자를 지운다 */
+const PrewarmBox = styled.div`
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  width: min(1040px, 100vw);
+  visibility: hidden;
+  pointer-events: none;
+  contain: layout paint style;
+`;
+
+const noop = () => {};
+
+const Prewarm = ({ project, items, activeSection }) => {
+  // 처음 화면의 탭을 맨 앞에 두고 순서를 고정한다 (도중에 탭을 바꿔도 순서는 그대로)
+  const [order] = useState(() => [
+    ...items.filter((n) => n.id === activeSection),
+    ...items.filter((n) => n.id !== activeSection),
+  ]);
+  const [index, setIndex] = useState(-1);
+  const boxRef = useRef(null);
+
+  useEffect(() => {
+    if (index >= order.length) return;
+    const idle = window.requestIdleCallback ?? ((cb) => setTimeout(cb, 200));
+    const cancel = window.cancelIdleCallback ?? clearTimeout;
+    // 방금 그린 탭의 접힌 내용을 한가한 틈마다 하나씩 켠 뒤 다음 탭으로
+    const bodies = [...(boxRef.current?.querySelectorAll("[data-toggle-body]") ?? [])];
+    let handle;
+    const next = () => {
+      const body = bodies.shift();
+      if (body) {
+        body.setAttribute("data-warm", "");
+        handle = idle(next, { timeout: 2000 });
+      } else {
+        // 급하지 않은 일 — 그리는 도중 사용자가 누르면 그 처리가 먼저다
+        startTransition(() => setIndex((i) => i + 1));
+      }
+    };
+    handle = idle(next, { timeout: 2000 });
+    return () => cancel(handle);
+  }, [index, order.length]);
+
+  const item = order[index];
+  if (!item) return null;
+  return (
+    <PrewarmContext.Provider value={true}>
+      <PrewarmBox ref={boxRef} aria-hidden="true" inert>
+        <SectionHead title={item.label} desc={item.desc} />
+        <SectionContent sectionId={item.id} project={project} openLightbox={noop} onSelect={noop} />
+        {project.lessons?.[item.id] && <SectionLessons items={project.lessons[item.id]} />}
+      </PrewarmBox>
+    </PrewarmContext.Provider>
+  );
+};
+
 /* styled-components v6는 처음 보는 prop도 DOM 태그에 그대로 넘긴다.
    여백 · 크기처럼 스타일에만 쓰는 prop은 DOM 태그로 넘기지 않는다 (콘솔 경고 방지) */
 const STYLE_ONLY_PROPS = new Set(["mb", "m", "p", "h", "size", "cols", "gap", "bp", "accent", "variant"]);
@@ -4155,6 +4367,9 @@ const ProjectDetailView = ({ id }) => {
   });
 
   const panelRef = useRef(null);
+  const navRef = useRef(null);
+  const headRef = useRef(null);
+  const focusHeadNext = useRef(false);
 
   const activeIndex = availableNavItems.findIndex((n) => n.id === activeSection);
   const isLastSection = activeIndex === availableNavItems.length - 1;
@@ -4172,11 +4387,28 @@ const ProjectDetailView = ({ id }) => {
     window.history.replaceState(window.history.state, "", url);
     // 본문 아래쪽에서 탭을 바꾸면 새 탭의 처음부터 보이도록 패널 상단으로 바로 이동
     // (부드러운 스크롤은 0.5초 가까이 걸려 클릭 반응이 늦게 느껴짐)
-    const top = panelRef.current?.getBoundingClientRect().top;
+    // 위에 붙어 있는 탭 막대 높이만큼 덜 올려야 새 제목이 막대에 가려지지 않는다
+    const panel = panelRef.current;
+    if (!panel) return;
+    const top = panel.getBoundingClientRect().top - (navRef.current?.offsetHeight ?? 0);
     if (top < 0) {
       window.scrollTo({ top: window.scrollY + top });
     }
   }, []);
+
+  // 본문 안의 버튼(NEXT · TOP 3 카드)은 탭이 바뀌면 사라지므로, 키보드 초점을 새 탭 제목으로 넘긴다
+  const selectFromContent = useCallback(
+    (sectionId) => {
+      focusHeadNext.current = true;
+      handleSelect(sectionId);
+    },
+    [handleSelect],
+  );
+  useEffect(() => {
+    if (!focusHeadNext.current) return;
+    focusHeadNext.current = false;
+    headRef.current?.focus({ preventScroll: true });
+  }, [activeSection]);
 
   const openLightbox = useCallback(
     (src, caption) => setLightbox({ src, caption }),
@@ -4299,11 +4531,13 @@ const ProjectDetailView = ({ id }) => {
         activeSection={activeSection}
         onSelect={handleSelect}
         items={availableNavItems}
+        navRef={navRef}
       />
       <PanelLayout ref={panelRef}>
         <ContentPanel>
           <AnimatedContent key={activeSection}>
             <SectionHead
+              ref={headRef}
               title={availableNavItems[activeIndex]?.label}
               desc={availableNavItems[activeIndex]?.desc}
             />
@@ -4311,7 +4545,7 @@ const ProjectDetailView = ({ id }) => {
               sectionId={activeSection}
               project={project}
               openLightbox={openLightbox}
-              onSelect={handleSelect}
+              onSelect={selectFromContent}
             />
             {project.lessons?.[activeSection] && (
               <SectionLessons items={project.lessons[activeSection]} />
@@ -4319,7 +4553,7 @@ const ProjectDetailView = ({ id }) => {
             {nextSection && (
               <NextSectionBtn
                 type="button"
-                onClick={() => handleSelect(nextSection.id)}
+                onClick={() => selectFromContent(nextSection.id)}
               >
                 <span>
                   <NextSectionMeta>
@@ -4335,19 +4569,20 @@ const ProjectDetailView = ({ id }) => {
         </ContentPanel>
       </PanelLayout>
 
+      {/* 맨 위로 올리는 건 App의 ScrollManager가 새 페이지를 그린 직후에 한다.
+          여기서 먼저 올리면 지금 프로젝트의 맨 위가 한 번 비쳤다가 바뀌었다 */}
       {nextProject && isLastSection && (
         <NextProject
           type="button"
-          onClick={() => {
-            navigate(`/projects/${nextProject.id}`);
-            window.scrollTo(0, 0);
-          }}
+          onClick={() => navigate(`/projects/${nextProject.id}`)}
         >
           <NextLabel>NEXT PROJECT</NextLabel>
           <NextTitle>{nextProject.title}</NextTitle>
           <NextDesc>{nextProject.tagline}</NextDesc>
         </NextProject>
       )}
+
+      <Prewarm project={project} items={availableNavItems} activeSection={activeSection} />
     </Wrapper>
   );
 };

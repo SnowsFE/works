@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import styled, { keyframes, css } from "styled-components";
+import { useEffect, useRef } from "react";
+import styled, { keyframes } from "styled-components";
 import { FaExternalLinkAlt, FaTimes } from "react-icons/fa";
 
 /* ===============================================================
@@ -11,12 +11,14 @@ import { FaExternalLinkAlt, FaTimes } from "react-icons/fa";
 ================================================================ */
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   오버레이 — 배경 블러 & 디밍 페이드인
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+   오버레이 — 디밍 페이드인
+   배경이 92% 검정이라 뒤 흐림(blur 0 → 12px)은 눈에 안 보이는데,
+   흐림 정도를 매 프레임 바꾸며 화면 전체를 다시 그려 열릴 때 버벅였다 → 투명도만 움직인다
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 const dimOverlay = keyframes`
-  0%   { opacity: 0; backdrop-filter: blur(0px); }
-  100% { opacity: 1; backdrop-filter: blur(12px); }
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
 `;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -72,6 +74,8 @@ const scrollRight = keyframes`
  * 카드 낙하 & 바운스
  * 50% 지점에서 살짝 눌리며 충격을 표현,
  * 이후 오버슈트 → 최종 안착
+ * 그림자(box-shadow)를 키프레임에서 바꾸면 매 프레임 큰 번짐 그림자를 새로 그려야 해서,
+ * 충격 빛은 아래 impactGlow 레이어의 투명도로 옮겼다
  */
 const impactCardPop = keyframes`
   0% {
@@ -84,20 +88,25 @@ const impactCardPop = keyframes`
     opacity: 1;
     transform: scale(0.95) translateY(10px);
     filter: brightness(1.5) blur(0px);
-    box-shadow: 0 0 120px rgba(0, 242, 96, 1);
   }
   75% {
     /* 반동 오버슈트 */
     transform: scale(1.02) translateY(-5px);
-    box-shadow: 0 20px 60px rgba(0,0,0,0.9), 0 0 100px rgba(0,242,96,0.6);
   }
   100% {
     /* 최종 안착 */
     opacity: 1;
     transform: scale(1) translateY(0);
     filter: brightness(1);
-    box-shadow: 0 40px 80px rgba(0,0,0,0.95), 0 0 80px rgba(0,242,96,0.18);
   }
+`;
+
+/** 충격 순간 카드 둘레의 네온 빛 — 미리 그려 둔 그림자 레이어를 켰다 끈다 */
+const impactGlow = keyframes`
+  0%   { opacity: 0; }
+  50%  { opacity: 1; }
+  75%  { opacity: 0.6; }
+  100% { opacity: 0; }
 `;
 
 /**
@@ -164,21 +173,26 @@ const profilePop = keyframes`
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    글리치 — 이름 텍스트 사이버 글리치 루프
    주기적으로 RGB 채널을 분리해 글리치 효과를 연출
+   글자 그림자(text-shadow)를 키프레임에서 바꾸면 모달이 열려 있는 내내 매 프레임 다시 그려서,
+   빨강 · 파랑 글자 사본을 투명도 · 위치로만 움직인다
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-const glitch = keyframes`
-  0%, 90%, 100% {
-    text-shadow: 0 0 8px #00f296, 0 0 20px #00f296;
-    transform: translate(0);
-  }
-  91% {
-    text-shadow: -3px 0 #ff0044, 3px 0 #0044ff;
-    transform: translate(-2px, 0);
-  }
-  93% {
-    text-shadow: 3px 0 #ff0044, -3px 0 #0044ff;
-    transform: translate(2px, 0);
-  }
+const glitchJitter = keyframes`
+  0%, 90%, 100% { transform: translate(0); }
+  91%           { transform: translate(-2px, 0); }
+  93%           { transform: translate(2px, 0); }
+`;
+
+const glitchRed = keyframes`
+  0%, 90%, 100% { opacity: 0; transform: translate(0); }
+  91%           { opacity: 1; transform: translate(-3px, 0); }
+  93%           { opacity: 1; transform: translate(3px, 0); }
+`;
+
+const glitchBlue = keyframes`
+  0%, 90%, 100% { opacity: 0; transform: translate(0); }
+  91%           { opacity: 1; transform: translate(3px, 0); }
+  93%           { opacity: 1; transform: translate(-3px, 0); }
 `;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -194,7 +208,8 @@ const Overlay = styled.div`
   justify-content: center;
   align-items: center;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.92);
+  /* 흐림을 뺀 만큼 조금 더 어둡게 — 뒤 페이지 글자가 또렷하게 비치지 않는다 */
+  background: rgba(0, 0, 0, 0.96);
   animation: ${dimOverlay} 0.6s ease forwards;
 `;
 
@@ -247,26 +262,18 @@ const MarqueeChain3 = styled(MarqueeBase)`
   animation: ${chain3} 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
 `;
 
-/** 왼쪽 방향 스크롤 트랙 — $start가 true일 때 애니메이션 시작 */
+/** 왼쪽 방향 스크롤 트랙 — 체인 입장(~1s)이 끝난 뒤 흐르기 시작
+ *  전에는 1초 타이머로 상태를 바꿔 다시 그렸는데, 그 순간 새 CSS 규칙을 넣느라 입장 애니메이션 중간에 멈칫했다.
+ *  애니메이션 지연(1s)으로 같은 동작을 CSS만으로 한다 */
 const TrackLeft = styled.div`
   display: inline-block;
-  animation: ${({ $start }) =>
-    $start
-      ? css`
-          ${scrollLeft} 26s linear infinite
-        `
-      : "none"};
+  animation: ${scrollLeft} 26s linear 1s infinite;
 `;
 
 /** 오른쪽 방향 스크롤 트랙 */
 const TrackRight = styled.div`
   display: inline-block;
-  animation: ${({ $start }) =>
-    $start
-      ? css`
-          ${scrollRight} 26s linear infinite
-        `
-      : "none"};
+  animation: ${scrollRight} 26s linear 1s infinite;
 `;
 
 /** 다크 밴드용 검은색 텍스트 아이템 */
@@ -287,10 +294,10 @@ const TextGreen = styled.span`
   color: ${({ theme }) => theme.colors?.primary || "#00f296"};
 `;
 
-/** 메인 정보 카드 — 0.8s 딜레이 후 낙하 애니메이션 재생 */
+/** 메인 정보 카드 — 0.8s 딜레이 후 낙하 애니메이션 재생
+ *  배경이 97% 불투명이라 뒤 흐림(backdrop-filter)은 보이지 않아 뺐다 */
 const Card = styled.div`
   background: rgba(10, 10, 10, 0.97);
-  backdrop-filter: blur(18px);
   width: 100%;
   max-width: 420px;
   border-radius: 28px;
@@ -299,7 +306,23 @@ const Card = styled.div`
   position: relative;
   text-align: center;
   z-index: 10;
+  box-shadow:
+    0 40px 80px rgba(0, 0, 0, 0.95),
+    0 0 80px rgba(0, 242, 96, 0.18);
   animation: ${impactCardPop} 1s cubic-bezier(0.2, 0, 0.2, 1) 0.8s both;
+
+  /* 충격 순간의 강한 네온 빛 — 그림자는 한 번만 그려 두고 투명도만 바꾼다 */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 120px rgba(0, 242, 96, 1);
+    opacity: 0;
+    pointer-events: none;
+    z-index: -1;
+    animation: ${impactGlow} 1s cubic-bezier(0.2, 0, 0.2, 1) 0.8s both;
+  }
   /* 휴대폰 — 화면 양끝에 붙지 않게 여백 확보 */
   @media (max-width: 480px) {
     width: calc(100% - 2rem);
@@ -318,11 +341,18 @@ const CloseBtn = styled.button`
   color: #777;
   font-size: 1.5rem;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition:
+    color 0.3s ease,
+    transform 0.3s ease;
 
   &:hover {
     color: ${({ theme }) => theme.colors?.primary || "#00f296"};
     transform: rotate(90deg) scale(1.15);
+  }
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.colors?.primary || "#00f296"};
+    outline-offset: 2px;
+    border-radius: 50%;
   }
 `;
 
@@ -363,14 +393,39 @@ const ProfileImg = styled.img`
   animation: ${profilePop} 0.6s cubic-bezier(0.17, 0.67, 0.83, 1) 1.3s both;
 `;
 
-/** 이름 텍스트 — 4초 주기 글리치 루프 */
+/** 이름 텍스트 — 4초 주기 글리치 루프 (빨강 · 파랑 사본은 장식이라 화면 읽기에서 뺀다) */
 const Name = styled.h3`
+  position: relative;
+  z-index: 0;
   font-size: 2rem;
   color: #fff;
   margin-bottom: 12px;
-  animation: ${glitch} 4s infinite;
+  text-shadow:
+    0 0 8px #00f296,
+    0 0 20px #00f296;
+  animation: ${glitchJitter} 4s infinite;
   font-style: italic;
   font-weight: 900;
+
+  &::before,
+  &::after {
+    content: attr(data-text);
+    content: attr(data-text) / "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    text-shadow: none;
+    pointer-events: none;
+  }
+  &::before {
+    color: #ff0044;
+    animation: ${glitchRed} 4s infinite;
+  }
+  &::after {
+    color: #0044ff;
+    animation: ${glitchBlue} 4s infinite;
+  }
 `;
 
 /** 소개 문구 */
@@ -394,7 +449,9 @@ const VisitButton = styled.a`
   font-weight: 900;
   font-size: 1.1rem;
   text-decoration: none;
-  transition: all 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 
   &:hover {
     transform: translateY(-4px) scale(1.05);
@@ -406,31 +463,36 @@ const VisitButton = styled.a`
    ContactModal — 메인 컴포넌트
 
    Props:
-     onClose  : 모달 닫기 핸들러 (오버레이 클릭 또는 닫기 버튼)
+     onClose  : 모달 닫기 핸들러 (바깥 클릭 · 닫기 버튼 · ESC)
 
-   State:
-     startScroll : 체인 입장 완료 후(1s) 마퀴 스크롤 시작 플래그
+   열려 있는 동안 뒤 페이지는 스크롤되지 않고, 닫으면 Contact 버튼으로 초점이 돌아간다
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 const ContactModal = ({ onClose }) => {
-  const [startScroll, setStartScroll] = useState(false);
+  const closeRef = useRef(null);
 
   useEffect(() => {
-    /* 체인 슬라이드 인(~1s) 완료 후 마퀴 스크롤 활성화 */
-    const timer = setTimeout(() => {
-      setStartScroll(true);
-    }, 1000);
-
-    return () => clearTimeout(timer); /* 언마운트 시 타이머 정리 */
-  }, []);
+    const opener = document.activeElement;
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus({ preventScroll: true });
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+      opener?.focus?.({ preventScroll: true });
+    };
+  }, [onClose]);
 
   return (
-    /* 오버레이 클릭 시 모달 닫기 */
-    <Overlay onClick={onClose}>
-      <Stage onClick={(e) => e.stopPropagation()}>
+    /* 카드 바깥(밴드 포함)을 누르면 닫힌다 — 전에는 무대가 클릭을 막아 바깥을 눌러도 안 닫혔다 */
+    <Overlay role="dialog" aria-modal="true" aria-label="연락처" onClick={onClose}>
+      <Stage>
         {/* ── 상단 밴드: 검은 텍스트, 왼쪽 스크롤 ── */}
-        <MarqueeChain1>
-          <TrackLeft $start={startScroll}>
+        <MarqueeChain1 aria-hidden="true">
+          <TrackLeft>
             {DARK_ITEMS.map((t, i) => (
               <TextDark key={i}>{t}</TextDark>
             ))}
@@ -438,8 +500,8 @@ const ContactModal = ({ onClose }) => {
         </MarqueeChain1>
 
         {/* ── 중앙 밴드: 녹색 텍스트, 오른쪽 스크롤 ── */}
-        <MarqueeChain2>
-          <TrackRight $start={startScroll}>
+        <MarqueeChain2 aria-hidden="true">
+          <TrackRight>
             {GREEN_ITEMS.map((t, i) => (
               <TextGreen key={i}>{t}</TextGreen>
             ))}
@@ -447,8 +509,8 @@ const ContactModal = ({ onClose }) => {
         </MarqueeChain2>
 
         {/* ── 하단 밴드: 검은 텍스트, 왼쪽 스크롤 ── */}
-        <MarqueeChain3>
-          <TrackLeft $start={startScroll}>
+        <MarqueeChain3 aria-hidden="true">
+          <TrackLeft>
             {DARK_ITEMS.map((t, i) => (
               <TextDark key={i}>{t}</TextDark>
             ))}
@@ -458,7 +520,7 @@ const ContactModal = ({ onClose }) => {
         {/* ── 메인 카드 (클릭 이벤트 버블링 차단) ── */}
         <Card onClick={(e) => e.stopPropagation()}>
           {/* 닫기 버튼 */}
-          <CloseBtn onClick={onClose}>
+          <CloseBtn ref={closeRef} type="button" aria-label="닫기" onClick={onClose}>
             <FaTimes />
           </CloseBtn>
 
@@ -468,7 +530,7 @@ const ContactModal = ({ onClose }) => {
           </ProfileWrapper>
 
           {/* 이름 (글리치 효과) */}
-          <Name>Snoer</Name>
+          <Name data-text="Snoer">Snoer</Name>
 
           {/* 소개 문구 */}
           <Bio>스노어가 어떤 개발자인지 궁금하다면?</Bio>

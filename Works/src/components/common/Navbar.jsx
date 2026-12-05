@@ -12,11 +12,13 @@ const flicker = keyframes`
   99%            { opacity: 1; }
 `;
 
+/* 위치(transform)만 움직인다. clip-path를 키프레임 한 칸에만 넣어 두면 그 값으로 3초 내내 조금씩
+   바뀌면서 GPU가 못 맡고 메인 스레드가 매 프레임 스타일을 다시 계산했다 → 띠는 아래 요소에 고정 */
 const glitchTop = keyframes`
   0%, 90%, 100% { transform: translate(0); }
   92%            { transform: translate(-3px, -1px); }
   94%            { transform: translate(3px, 0); }
-  96%            { transform: translate(-2px, 1px); clip-path: polygon(0 15%, 100% 15%, 100% 45%, 0 45%); }
+  96%            { transform: translate(-2px, 1px); }
   98%            { transform: translate(2px, -1px); }
 `;
 
@@ -24,7 +26,7 @@ const glitchBottom = keyframes`
   0%, 85%, 100% { transform: translate(0); }
   87%            { transform: translate(4px, 1px); }
   89%            { transform: translate(-2px, 0); }
-  91%            { transform: translate(2px, -1px); clip-path: polygon(0 55%, 100% 55%, 100% 85%, 0 85%); }
+  91%            { transform: translate(2px, -1px); }
   93%            { transform: translate(-3px, 1px); }
 `;
 
@@ -38,8 +40,9 @@ const Nav = styled.nav`
   padding: 1rem 2rem;
   position: sticky;
   top: 0;
-  background: rgba(10, 10, 10, 0.8);
-  backdrop-filter: blur(10px);
+  /* 뒤 흐림(backdrop-filter)은 스크롤할 때마다 막대 뒤를 다시 흐리게 그려 휴대폰에서 버벅였다.
+     흐림 없이 반투명이면 카드 캡처가 지나갈 때 비쳐서, 페이지 배경색 그대로 불투명하게 둔다 */
+  background: ${({ theme }) => theme.colors.background};
   z-index: 100;
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
 `;

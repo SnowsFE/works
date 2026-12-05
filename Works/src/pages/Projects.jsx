@@ -12,26 +12,25 @@ import { projects } from "../data/projects";
    애니메이션
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
+/* 글리치는 위치(transform) · 투명도(opacity)만 움직인다.
+   잘라 보이는 띠(clip-path)까지 키프레임에 넣으면 GPU가 못 맡아서,
+   가만히 있어도 메인 스레드가 1초에 60번 스타일을 다시 계산했다. 띠는 아래 요소에 고정해 둔다 */
 const titleGlitchTop = keyframes`
   0%, 88%, 100% {
     transform: translate(0);
-    clip-path: polygon(0 15%, 100% 15%, 100% 45%, 0 45%);
     opacity: 0;
   }
   89% {
     opacity: 1;
     transform: translate(-4px, -1px);
-    clip-path: polygon(0 15%, 100% 15%, 100% 45%, 0 45%);
   }
   91% {
     opacity: 1;
     transform: translate(4px, 0);
-    clip-path: polygon(0 10%, 100% 10%, 100% 40%, 0 40%);
   }
   93% {
     opacity: 1;
     transform: translate(-2px, 1px);
-    clip-path: polygon(0 20%, 100% 20%, 100% 48%, 0 48%);
   }
   95% {
     opacity: 0;
@@ -42,23 +41,19 @@ const titleGlitchTop = keyframes`
 const titleGlitchBottom = keyframes`
   0%, 85%, 100% {
     transform: translate(0);
-    clip-path: polygon(0 55%, 100% 55%, 100% 85%, 0 85%);
     opacity: 0;
   }
   86% {
     opacity: 1;
     transform: translate(5px, 1px);
-    clip-path: polygon(0 55%, 100% 55%, 100% 85%, 0 85%);
   }
   88% {
     opacity: 1;
     transform: translate(-3px, 0);
-    clip-path: polygon(0 60%, 100% 60%, 100% 90%, 0 90%);
   }
   90% {
     opacity: 1;
     transform: translate(2px, -1px);
-    clip-path: polygon(0 52%, 100% 52%, 100% 82%, 0 82%);
   }
   92% {
     opacity: 0;
@@ -108,13 +103,16 @@ const Title = styled.h2`
     letter-spacing: -1px;
   }
 
+  /* 겹친 글자는 장식이라 화면 읽기에서는 빼고("/ """) 제목은 한 번만 읽힌다 */
   &::before {
     content: "Projects";
+    content: "Projects" / "";
     position: absolute;
     top: 0;
     left: 0;
     color: ${({ theme }) => theme.colors?.textMain ?? "#fff"};
     text-shadow: -3px 0 ${({ theme }) => theme.colors?.primary ?? "#00f296"};
+    clip-path: polygon(0 15%, 100% 15%, 100% 45%, 0 45%);
     opacity: 0;
     animation: ${titleGlitchTop} 8s infinite;
     pointer-events: none;
@@ -122,11 +120,13 @@ const Title = styled.h2`
 
   &::after {
     content: "Projects";
+    content: "Projects" / "";
     position: absolute;
     top: 0;
     left: 0;
     color: ${({ theme }) => theme.colors?.textMain ?? "#fff"};
     text-shadow: 3px 0 #ff0044;
+    clip-path: polygon(0 55%, 100% 55%, 100% 85%, 0 85%);
     opacity: 0;
     animation: ${titleGlitchBottom} 8s infinite;
     pointer-events: none;
