@@ -28,7 +28,7 @@ export const projects = [
     tagline:
       "레거시 ASP · MSSQL 4개 교육원 실서비스의 포인트 시스템 · 쿼리 최적화 · API 배치 자동화",
     /* 상단 핵심 성과 한 줄 */
-    highlight: "열정 포인트 4개 교육원 자정 자동 동시 오픈 · 오픈일 약 1만 명 일괄 지급",
+    highlight: "열정 포인트 11월 30일 00시 4개 교육원 동시 오픈 · 오픈일 약 1만 명 일괄 지급",
     role: "풀스택 개발 · DB 설계 · 성능 최적화",
     environment: "Classic ASP · MSSQL · 실서버 운영",
     scale: "4개 교육원 · 180개 과정 · 실사용자 대상",
@@ -58,7 +58,7 @@ export const projects = [
         {
           tab: "board",
           title: "1:1 게시판 재설계 · 쿼리 최적화",
-          desc: "구 · 신 게시판 조회와 COUNT를 쿼리 하나로 합쳐 목록 7~8초 → 1~2초. 에디터도 contentEditable로 직접 구현.",
+          desc: "구 · 신 게시판 조회와 건수 조회를 쿼리 하나로 합쳐 목록 7~8초 → 1~2초. 에디터도 라이브러리 없이 직접 구현.",
         },
         {
           tab: "automation",
@@ -88,15 +88,9 @@ export const projects = [
       },
       {
         before: "1:1 게시판 리스트 조회",
-        arrow: "7~8s → 1~2s",
+        arrow: "7~8초 → 1~2초",
         value: "5배",
-        desc: "CTE 통합 쿼리 + 복합 인덱스 적용으로 전체 성능 5배 향상",
-      },
-      {
-        before: "4개 분산 DB 단일 쿼리 통합",
-        arrow: "4DB → 1Query",
-        value: "4DB",
-        desc: "외래키 없는 DB를 REPLACE 정규화로 Cross DB JOIN — 스키마 변경 없이 과정 상세 조합",
+        desc: "두 번 하던 조회를 한 번으로 통합하고 필터용 복합 인덱스 2개 추가, 전체 성능 5배 향상",
       },
       {
         before: "취업정보 수동 업데이트 구조",
