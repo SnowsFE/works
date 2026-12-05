@@ -3,6 +3,7 @@ import styled, { keyframes } from "styled-components";
 import { FaGithub, FaExternalLinkAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { projects } from "../data/projects";
+import markNumbers from "../components/common/MarkNumbers";
 
 /* ===============================================================
    프로젝트 섹션 — 2열 카드 그리드
@@ -256,6 +257,10 @@ const Points = styled.ul`
     left: 0;
     color: rgba(0, 242, 96, 0.7);
   }
+  /* 성과 숫자는 초록 · 굵게 — 카드를 훑을 때 숫자부터 눈에 들어오게 */
+  li [data-num] {
+    font-weight: 600;
+  }
 `;
 
 const Buttons = styled.div`
@@ -358,7 +363,7 @@ const Projects = () => {
               <PointRow>
                 <Points>
                   {(p.cardPoints ?? [p.desc]).map((t) => (
-                    <li key={t}>{t}</li>
+                    <li key={t}>{markNumbers(t)}</li>
                   ))}
                 </Points>
                 <Buttons>

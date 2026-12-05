@@ -12,6 +12,7 @@ import {
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import styled, { keyframes, css, StyleSheetManager } from "styled-components";
 import { projects } from "../data/projects";
+import markNumbers from "../components/common/MarkNumbers";
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    내비게이션
@@ -57,13 +58,31 @@ const C = {
   redBorder: "rgba(255,60,60,0.12)",
   border: "rgba(255,255,255,0.07)",
   text: "#e8e8e8",
-  textDim: "rgba(255,255,255,0.45)",
-  textFaint: "rgba(255,255,255,0.3)",
+  textDim: "rgba(255,255,255,0.6)",
+  textFaint: "rgba(255,255,255,0.5)",
   bg: "#080808",
   bgCard: "#0f0f0f",
   bgDeep: "#060606",
   mono: `"JetBrains Mono","Fira Code",monospace`,
 };
+
+/* 색 배경 위 글자색 — 흰 글자 · 검은 글자 중 대비가 큰 쪽. 등급 배지처럼 배경색이 데이터로 오는 곳에 쓴다
+   (초록 · 주황 배지 위 흰 글자는 대비가 2~2.5:1이라 잘 안 읽혔다) */
+const luminance = (hex) => {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const readableOn = (bg) => {
+  if (!/^#[0-9a-f]{6}$/i.test(bg ?? "")) return "#fff";
+  const l = luminance(bg);
+  return 1.05 / (l + 0.05) >= (l + 0.05) / 0.053 ? "#fff" : "#0a0a0a";
+};
+/* 층 이름 글자 — 테두리용 반투명 강조색을 글자에 그대로 쓰면 흐려서 불투명에 가깝게 */
+const textAccent = (c) => (typeof c === "string" ? c.replace(/,\s*(0?\.\d+)\s*\)$/, ", 0.95)") : c);
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    디자인 시스템 — 공용 기본 컴포넌트
@@ -172,8 +191,8 @@ const SubLabel = styled.div`
 `;
 
 const ProseText = styled.p`
-  font-size: ${({ size }) => size || "0.9rem"};
-  color: rgba(255, 255, 255, 0.62);
+  font-size: ${({ size }) => size || "0.94rem"};
+  color: rgba(255, 255, 255, 0.7);
   line-height: 1.9;
   margin: ${({ m }) => m || "0"};
   white-space: pre-line;
@@ -216,9 +235,9 @@ const IssueTitle = styled.div`
 
 const IssueText = styled.p`
   margin: 0;
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   line-height: 1.8;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.7);
   white-space: pre-line;
   word-break: keep-all;
   overflow-wrap: break-word;
@@ -392,9 +411,9 @@ const ScreenshotImg = styled.img.attrs({ loading: "lazy", decoding: "async" })`
 
 const ScreenshotCaption = styled.div`
   padding: ${({ p }) => p || "0.7rem 0.9rem"};
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.62);
   border-top: 1px solid rgba(255, 255, 255, 0.05);
 `;
 
@@ -424,7 +443,7 @@ const DBTableName = styled.div`
 
 const DBTableRole = styled.div`
   font-size: 0.74rem;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.6);
   text-align: right;
 `;
 
@@ -496,7 +515,7 @@ const JoinBadge = styled.span`
   padding: 0.1rem 0.45rem;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.6);
   border-radius: 6px;
   font-family: ${C.mono};
 `;
@@ -504,7 +523,7 @@ const JoinBadge = styled.span`
 /* 단계 줄 — 단계 이름 위 작은 꼬리표, 단계 사이 화살표 */
 const FlowArrow = styled.div`
   font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.4);
   flex-shrink: 0;
 `;
 
@@ -624,7 +643,7 @@ const LightboxHint = styled.div`
   left: 50%;
   transform: translateX(-50%);
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.5);
   pointer-events: none;
   white-space: nowrap;
 `;
@@ -788,7 +807,7 @@ const CodeBlockBody = styled.pre`
   font-family: ${C.mono};
   font-size: 0.75rem;
   line-height: 1.9;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.72);
   overflow-x: auto;
   margin: 0;
   background: ${C.bgDeep};
@@ -800,7 +819,7 @@ const CodeBlockBody = styled.pre`
     color: #c792ea;
   }
   .cm {
-    color: rgba(255, 255, 255, 0.22);
+    color: rgba(255, 255, 255, 0.5);
     font-style: italic;
   }
   .str {
@@ -861,7 +880,7 @@ const SideNavBtn = styled.button`
   font-size: 0.9rem;
   font-weight: ${({ $active }) => ($active ? 600 : 400)};
   white-space: nowrap;
-  color: ${({ $active }) => ($active ? "#fff" : "rgba(255,255,255,0.45)")};
+  color: ${({ $active }) => ($active ? "#fff" : "rgba(255,255,255,0.6)")};
   background: none;
   border: none;
   cursor: pointer;
@@ -974,10 +993,14 @@ const HeadTitle = styled.h2`
 
 const HeadDesc = styled.p`
   margin: 0.7rem 0 0;
-  font-size: 0.95rem;
-  color: rgba(255, 255, 255, 0.55);
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
   line-height: 1.6;
   text-wrap: balance;
+  @media (max-width: 600px) {
+    font-size: 1rem;
+  }
 `;
 
 const SectionHead = ({ title, desc, ref }) => (
@@ -985,7 +1008,7 @@ const SectionHead = ({ title, desc, ref }) => (
     <HeadTitle ref={ref} tabIndex={-1}>
       {title}
     </HeadTitle>
-    {desc && <HeadDesc>{desc}</HeadDesc>}
+    {desc && <HeadDesc>{markNumbers(desc)}</HeadDesc>}
   </HeadWrap>
 );
 
@@ -1202,7 +1225,7 @@ const MetaStripItem = styled.div`
 const MetaStripLabel = styled.div`
   margin-bottom: 0.45rem;
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.6);
 `;
 
 const MetaStripValue = styled.div`
@@ -1422,9 +1445,9 @@ const MetricValue = styled.div`
   color: ${C.green};
 `;
 const MetricDesc = styled.div`
-  font-size: 0.86rem;
+  font-size: 0.92rem;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.7);
   word-break: keep-all;
 `;
 
@@ -1653,9 +1676,9 @@ const PopupArchTitle = styled.div`
   word-break: keep-all;
 `;
 const PopupArchDesc = styled.div`
-  font-size: 0.84rem;
+  font-size: 0.88rem;
   line-height: 1.75;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.68);
   white-space: pre-line;
   word-break: keep-all;
   overflow-wrap: break-word;
@@ -1706,7 +1729,7 @@ const FlowStrip = ({ steps }) => (
           <FlowStepLabel>{step.label}</FlowStepLabel>
           <FlowStepText>{step.text}</FlowStepText>
         </FlowStep>
-        {i < steps.length - 1 && <FlowArrow>→</FlowArrow>}
+        {i < steps.length - 1 && <FlowArrow aria-hidden="true">→</FlowArrow>}
       </Fragment>
     ))}
   </FlowRow>
@@ -1721,9 +1744,9 @@ const FeatureCardTitle = styled.div`
   word-break: keep-all;
 `;
 const FeatureCardDesc = styled.div`
-  font-size: 0.84rem;
+  font-size: 0.88rem;
   line-height: 1.75;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.68);
   white-space: pre-line;
   word-break: keep-all;
   overflow-wrap: break-word;
@@ -2047,9 +2070,9 @@ const TimelineTitle = styled.strong`
   color: #fff;
 `;
 const TimelineContent = styled.div`
-  font-size: 0.84rem;
+  font-size: 0.88rem;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.65);
   word-break: keep-all;
 `;
 
@@ -2389,7 +2412,7 @@ const FlowSub = styled.small`
   margin-top: 0.2rem;
   font-size: 0.78rem;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.6);
 `;
 
 const DesignGrid = styled.div`
@@ -2422,9 +2445,9 @@ const DesignTitle = styled.div`
 `;
 
 const DesignDesc = styled.div`
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   line-height: 1.75;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.7);
   white-space: pre-line;
   word-break: keep-all;
 `;
@@ -2481,9 +2504,9 @@ const ResultHead = styled.div`
 
 const ResultSub = styled.div`
   margin-top: 0.3rem;
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   line-height: 1.6;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.62);
   word-break: keep-all;
 `;
 
@@ -2499,6 +2522,15 @@ const TroubleCols = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1.4rem;
+  /* 원인 · 해결은 2~3줄이라 가운데 정렬이면 줄마다 시작점이 달라 읽기가 느려진다 → 왼쪽 정렬 */
+  text-align: left;
+  & > div {
+    padding-left: 0.9rem;
+    border-left: 2px solid rgba(255, 255, 255, 0.14);
+  }
+  & > div + div {
+    border-left-color: ${C.greenFaint};
+  }
   @media (max-width: 420px) {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2511,14 +2543,15 @@ const TroubleTag = styled.div`
   margin-bottom: 0.45rem;
   font-size: 0.82rem;
   font-weight: 600;
-  color: ${({ $fix }) => ($fix ? C.green : "rgba(255,255,255,0.55)")};
+  color: ${({ $fix }) => ($fix ? C.green : "rgba(255,255,255,0.65)")};
 `;
 
 const TroubleText = styled.div`
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(255, 255, 255, 0.78);
   word-break: keep-all;
+  text-wrap: pretty;
 `;
 
 /* flow: [아이콘, 단계, 작은 설명?] · design: [아이콘, 제목, 설명]
@@ -2571,7 +2604,7 @@ const CoreBlock = ({ core }) => {
                     <li key={title}>
                       <ResultHead>
                         <Icon name="check" size={18} />
-                        {keepDot(title)}
+                        <span>{markNumbers(keepDot(title))}</span>
                       </ResultHead>
                       {sub && <ResultSub>{keepDot(sub)}</ResultSub>}
                     </li>
@@ -2817,9 +2850,9 @@ const BgLabel = styled.div`
 `;
 
 const BgText = styled.div`
-  font-size: 0.92rem;
+  font-size: 0.96rem;
   line-height: 1.8;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.78);
   text-wrap: pretty;
   word-break: keep-all;
   overflow-wrap: break-word;
@@ -2872,16 +2905,16 @@ const TopWorkTitle = styled.div`
 
 const TopWorkDesc = styled.div`
   flex: 1;
-  font-size: 0.86rem;
+  font-size: 0.92rem;
   line-height: 1.75;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.7);
   text-wrap: pretty;
   word-break: keep-all;
 `;
 
 const TopWorkLink = styled.div`
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.6);
   transition: color 0.2s;
   ${TopWorkCard}:hover & {
     color: ${C.green};
@@ -2909,9 +2942,9 @@ const LessonItem = styled.li`
   counter-increment: lesson;
   position: relative;
   padding: 0 0 0 2.4rem;
-  font-size: 0.92rem;
+  font-size: 0.96rem;
   line-height: 1.85;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.78);
   text-wrap: pretty;
   word-break: keep-all;
   overflow-wrap: break-word;
@@ -3061,7 +3094,7 @@ const LayerTier = styled.div`
   font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: 1.5px;
-  color: ${({ $accent }) => $accent};
+  color: ${({ $accent }) => textAccent($accent)};
 `;
 
 const LayerName = styled.div`
@@ -3072,9 +3105,9 @@ const LayerName = styled.div`
 `;
 
 const LayerDesc = styled.div`
-  font-size: 0.84rem;
+  font-size: 0.88rem;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.58);
+  color: rgba(255, 255, 255, 0.66);
   word-break: keep-all;
 `;
 
@@ -3187,9 +3220,9 @@ const SourceName = styled.div`
 `;
 
 const SourceDesc = styled.div`
-  font-size: 0.84rem;
+  font-size: 0.88rem;
   line-height: 1.75;
-  color: rgba(255, 255, 255, 0.58);
+  color: rgba(255, 255, 255, 0.66);
   word-break: keep-all;
 `;
 
@@ -3272,14 +3305,14 @@ const GradeBadge = styled.div`
   border-radius: 8px;
   font-size: 0.85rem;
   font-weight: 700;
-  color: #fff;
+  color: ${({ $color }) => readableOn($color)};
   background: ${({ $color }) => $color};
 `;
 
 const GradeDesc = styled.div`
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   line-height: 1.6;
-  color: rgba(255, 255, 255, 0.65);
+  color: rgba(255, 255, 255, 0.7);
   word-break: keep-all;
 `;
 
@@ -3321,7 +3354,7 @@ const SampleGrade = styled.span`
   border-radius: 6px;
   font-size: 0.72rem;
   font-weight: 700;
-  color: #fff;
+  color: ${({ $color }) => readableOn($color)};
   background: ${({ $color }) => $color};
 `;
 
@@ -3338,7 +3371,7 @@ const SampleCategory = styled.span`
 const SampleNameKo = styled.div`
   margin: 0.25rem 0 0.8rem;
   font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.6);
 `;
 
 const SampleSummary = styled.div`
@@ -3367,7 +3400,7 @@ const DisclaimerNote = styled.div`
   margin-top: 1rem;
   font-size: 0.8rem;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.6);
   text-align: center;
   word-break: keep-all;
 `;
@@ -3576,13 +3609,13 @@ const PointSystemSection = ({ data, onImgClick }) => {
 
 /* 상태 칩 색 — [글자, 테두리, 배경] */
 const TONES = {
-  neutral: ["rgba(255,255,255,0.6)", "rgba(255,255,255,0.14)", "rgba(255,255,255,0.03)"],
+  neutral: ["rgba(255,255,255,0.75)", "rgba(255,255,255,0.14)", "rgba(255,255,255,0.03)"],
   orange: ["rgba(255,170,80,0.9)", "rgba(255,160,60,0.35)", "rgba(255,160,60,0.06)"],
   green: ["rgba(0,242,96,0.85)", "rgba(0,242,96,0.3)", "rgba(0,242,96,0.05)"],
   blue: ["rgba(130,170,255,0.9)", "rgba(100,160,255,0.35)", "rgba(100,160,255,0.06)"],
   purple: ["rgba(200,150,255,0.85)", "rgba(190,120,255,0.35)", "rgba(190,120,255,0.06)"],
   red: ["rgba(255,110,110,0.85)", "rgba(255,80,80,0.35)", "rgba(255,80,80,0.06)"],
-  dim: ["rgba(255,255,255,0.38)", "rgba(255,255,255,0.1)", "transparent"],
+  dim: ["rgba(255,255,255,0.55)", "rgba(255,255,255,0.1)", "transparent"],
 };
 
 /* 포인트를 쥐고 있으면 주황, 끝나면 초록, 되돌리면 파랑 */
@@ -3856,7 +3889,7 @@ const LotStatus = styled.div`
   font-size: 0.55rem;
   font-weight: 400;
   letter-spacing: 1.5px;
-  color: ${({ $used }) => ($used ? "rgba(255,255,255,0.3)" : "rgba(0,242,96,0.6)")};
+  color: ${({ $used }) => ($used ? "rgba(255,255,255,0.5)" : "rgba(0,242,96,0.6)")};
 `;
 
 const FifoFoot = styled.div`
@@ -4026,7 +4059,7 @@ const PointPaymentSection = ({ data, onImgClick }) => (
 const OrgNote = styled.div`
   margin-top: 0.4rem;
   font-size: 0.76rem;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.6);
 `;
 
 const PointRolloutSection = ({ data, onImgClick }) => (
@@ -4216,7 +4249,7 @@ const NextSectionMeta = styled.span`
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 1.5px;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.6);
 `;
 
 const NextSectionName = styled.span`
