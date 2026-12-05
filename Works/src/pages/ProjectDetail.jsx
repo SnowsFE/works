@@ -1443,6 +1443,8 @@ const MetricValue = styled.div`
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.5px;
+  /* 카드 세 장이 한 줄에 서는 가장 좁은 폭(769px 부근)에서 "288회/일"이 두 줄로 갈라졌다 → 큰 숫자는 한 줄로 */
+  white-space: nowrap;
   color: ${C.green};
 `;
 const MetricDesc = styled.div`
