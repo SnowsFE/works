@@ -13,9 +13,9 @@
 
 <br />
 
-## 📁 Projects
+## Projects
 
-### 🏢 한국교육평가원 &nbsp;`PRODUCTION`
+### 한국교육평가원 &nbsp;`PRODUCTION`
 
 > 4개 교육원 실서비스를 레거시 Classic ASP · MSSQL 환경에서 운영하며 리워드 포인트 시스템 설계와 동시 오픈, 쿼리 최적화, 외부 API 배치 자동화까지 담당한 풀스택 업무
 
@@ -34,7 +34,7 @@
 
 <br />
 
-### 📡 마이크로레이더 &nbsp;`LIVE SERVICE`
+### 마이크로레이더 &nbsp;`LIVE SERVICE`
 
 > 시총 5억 달러 이하 나스닥 마이크로캡의 뉴스와 SEC 공시를 수집해 AI가 등급을 매기고 실시간으로 보여주는 서비스
 
@@ -50,14 +50,14 @@
 
 <br />
 
-## 🧭 페이지 구성
+## 페이지 구성
 
 | 경로 | 화면 |
 | :-- | :-- |
 | `/` | 프로젝트 카드 목록 · Contact 모달 |
 | `/projects/:id` | 프로젝트 상세 — 성능 지표, 아키텍처, 시스템별 설계, 기술 스택, 타임라인을 탭으로 전환 |
 
-## 🗂 구조
+## 구조
 
 ```
 Works/
@@ -73,7 +73,7 @@ Works/
 
 프로젝트 내용은 `projects.js` 한 곳에서 관리하며, 목록과 상세 페이지가 같은 데이터를 읽습니다.
 
-## 🚀 실행
+## 실행
 
 > Vite 7 요구 사항 · Node.js 20.19 이상 또는 22.12 이상
 
@@ -84,6 +84,6 @@ npm run dev      # 개발 서버
 npm run build    # 프로덕션 빌드
 ```
 
-## 📬 Contact
+## Contact
 
 [![GitHub](https://img.shields.io/badge/GitHub-SnowsFE-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/SnowsFE)
