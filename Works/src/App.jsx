@@ -1,5 +1,5 @@
 import { useState, useCallback, useLayoutEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigationType } from "react-router-dom";
 import { ThemeProvider } from "styled-components";
 import GlobalStyle from "./styles/GlobalStyle";
 import { theme } from "./styles/theme";
@@ -57,6 +57,8 @@ function App() {
             }
           />
           <Route path="/projects/:id" element={<ProjectDetail />} />
+          {/* 없는 주소로 들어오면 빈 화면 대신 목록으로 */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
 
         {isContactOpen && <ContactModal onClose={closeContact} />}

@@ -19,6 +19,8 @@ const GlobalStyle = createGlobalStyle`
        공백 없는 긴 단어는 넘칠 때만 끊어서 박스 밖으로 새지 않게 */
     word-break: keep-all;
     overflow-wrap: break-word;
+    /* 마지막 줄에 단어 하나만 덩그러니 남지 않게 줄을 나눈다. 지원하지 않는 브라우저는 지금처럼 보인다 */
+    text-wrap: pretty;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
@@ -30,6 +32,21 @@ const GlobalStyle = createGlobalStyle`
   
   ul {
     list-style: none;
+  }
+
+  /* 운영체제에서 애니메이션 줄이기를 켠 사람에게는 깜빡이는 글리치 · 흐르는 띠 · 튀어 오르는 등장 효과를
+     움직이지 않고 바로 끝난 모습으로 보여 준다. 켜지 않은 사람에게는 아무것도 바뀌지 않는다 */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      animation-delay: 0s !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+      scroll-behavior: auto !important;
+    }
   }
 `;
 

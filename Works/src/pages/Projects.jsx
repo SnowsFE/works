@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { FaGithub, FaExternalLinkAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
@@ -322,6 +322,11 @@ const StackLine = styled.div`
   font-size: 0.8rem;
   line-height: 1.6;
   color: rgba(255, 255, 255, 0.55);
+  /* 기술 이름 하나는 한 줄에 — 휴대폰에서 "Windows / Scheduler"처럼 이름이 두 줄로 쪼개졌다.
+     가운뎃점은 앞 이름에 붙여 줄 첫머리에 오지 않게 한다 */
+  & > span {
+    white-space: nowrap;
+  }
 `;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -380,7 +385,14 @@ const Projects = () => {
                   )}
                 </Buttons>
               </PointRow>
-              <StackLine>{p.stack.join(" · ")}</StackLine>
+              <StackLine>
+                {p.stack.map((s, i) => (
+                  <Fragment key={s}>
+                    {i > 0 && " "}
+                    <span>{i < p.stack.length - 1 ? `${s}\u00A0·` : s}</span>
+                  </Fragment>
+                ))}
+              </StackLine>
             </Body>
           </Card>
         ))}

@@ -64,7 +64,10 @@ const C = {
   bg: "#080808",
   bgCard: "#0f0f0f",
   bgDeep: "#060606",
-  mono: `"JetBrains Mono","Fira Code",monospace`,
+  /* 두 글꼴이 없으면 monospace로 넘어가는데, 한국어 윈도우 브라우저는 그 기본값이 굴림체라
+     코드 · 숫자가 오래된 굴림체로 보였다 → 영문은 각 운영체제의 고정폭 글꼴(맥 Menlo · 윈도우 Consolas),
+     코드 속 한글은 본문과 같은 고딕으로 */
+  mono: `"JetBrains Mono","Fira Code",Menlo,Consolas,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",monospace`,
 };
 
 /* 색 배경 위 글자색 — 흰 글자 · 검은 글자 중 대비가 큰 쪽. 등급 배지처럼 배경색이 데이터로 오는 곳에 쓴다
@@ -512,7 +515,7 @@ const SectionTag = styled.span`
 `;
 
 const JoinBadge = styled.span`
-  font-size: 0.62rem;
+  font-size: 0.66rem;
   padding: 0.1rem 0.45rem;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1025,6 +1028,9 @@ const BackBtn = styled.button`
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  /* 휴대폰에서 누르는 범위가 높이 22px뿐이라 손가락으로 누르기 어려웠다 → 보이는 자리는 그대로 두고 범위만 44px로 넓힌다 */
+  padding: 0.7rem 0.6rem;
+  margin: -0.7rem -0.6rem;
   font: inherit;
   font-size: 0.85rem;
   color: rgba(255, 255, 255, 0.55);
@@ -3692,7 +3698,8 @@ const StateEdge = styled.span`
   flex-direction: column;
   align-items: center;
   max-width: 9rem;
-  font-size: 0.58rem;
+  /* 화살표 위 전이 조건 — 9.3px라 한글이 뭉개져 보여 한 단계 키움 */
+  font-size: 0.66rem;
   line-height: 1.35;
   text-align: center;
   color: ${C.textFaint};
@@ -3745,7 +3752,7 @@ const StateLegendItem = styled.div`
   color: ${C.textDim};
   ${StateChip} {
     flex-shrink: 0;
-    font-size: 0.55rem;
+    font-size: 0.62rem;
     padding: 0.12rem 0.4rem;
   }
 `;
@@ -3889,7 +3896,7 @@ const LotAfter = styled.div`
 
 const LotStatus = styled.div`
   margin-top: 0.15rem;
-  font-size: 0.55rem;
+  font-size: 0.62rem;
   font-weight: 400;
   letter-spacing: 1.5px;
   color: ${({ $used }) => ($used ? "rgba(255,255,255,0.5)" : "rgba(0,242,96,0.6)")};
