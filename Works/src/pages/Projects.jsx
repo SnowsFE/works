@@ -69,19 +69,27 @@ const titleGlitchBottom = keyframes`
    레이아웃
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
+/* PC 전체 화면에서 카드 두 장이 스크롤 없이 첫 화면에 다 들어오도록 위아래 여백을 줄였다 */
 const Container = styled.section`
-  padding: 45px 2rem 50px;
+  padding: 32px 2rem 40px;
   max-width: 1400px;
   margin: 0 auto;
+  /* 키가 낮은 PC 화면 — 1366×768 노트북 등. 제목 · 여백을 줄인 만큼 캡처를 덜 자른다 */
+  @media (min-width: 901px) and (max-height: 720px) {
+    padding-top: 20px;
+  }
   @media (max-width: 600px) {
     padding: 32px 1.5rem 40px;
   }
 `;
 
 const SectionHeader = styled.div`
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
   border-left: 5px solid ${({ theme }) => theme.colors?.primary ?? "#00f296"};
   padding-left: 2rem;
+  @media (min-width: 901px) and (max-height: 720px) {
+    margin-bottom: 1.25rem;
+  }
   @media (max-width: 600px) {
     margin-bottom: 2rem;
     padding-left: 1.25rem;
@@ -101,6 +109,10 @@ const Title = styled.h2`
   text-shadow:
     0 0 30px rgba(0, 242, 96, 0.15),
     0 0 60px rgba(0, 242, 96, 0.07);
+
+  @media (min-width: 901px) and (max-height: 720px) {
+    font-size: 2.6rem;
+  }
 
   @media (max-width: 600px) {
     font-size: clamp(2.4rem, 12vw, 3.5rem);
@@ -199,6 +211,14 @@ const Thumb = styled.div`
   overflow: hidden;
   background: #111;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  /* 두 장이 나란히 놓이는 PC에서는 화면 높이에 맞춰 캡처 높이를 줄인다.
+     키가 낮은 화면에서도 카드 아래 기술 줄까지 첫 화면에 들어오고, 위쪽 기준으로 잘려 핵심 부분은 남는다 */
+  @media (min-width: 901px) {
+    max-height: max(200px, calc(100vh - 515px));
+  }
+  @media (min-width: 901px) and (max-height: 720px) {
+    max-height: max(150px, calc(100vh - 467px));
+  }
 `;
 
 const ProjectImage = styled.img.attrs({ loading: "lazy", decoding: "async" })`
@@ -213,7 +233,7 @@ const Body = styled.div`
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 1.6rem 1.8rem 1.5rem;
+  padding: 1.35rem 1.8rem 1.3rem;
   @media (max-width: 600px) {
     padding: 1.3rem 1.25rem 1.25rem;
   }
@@ -342,8 +362,8 @@ const LinkBtn = styled.a`
 `;
 
 const StackLine = styled.div`
-  margin-top: 1.2rem;
-  padding-top: 1rem;
+  margin-top: 1rem;
+  padding-top: 0.9rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   font-size: 0.8rem;
   line-height: 1.6;
