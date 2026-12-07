@@ -5,6 +5,9 @@ import { useNavigate } from "react-router-dom";
 import { projects } from "../data/projects";
 import markNumbers from "../components/common/MarkNumbers";
 
+/* 가운뎃점은 앞 낱말에 붙여 줄 첫머리에 오지 않게 한다 */
+const keepDot = (s) => s.replace(/ · /g, " · ");
+
 /* ===============================================================
    프로젝트 섹션 — 2열 카드 그리드
 ================================================================ */
@@ -216,8 +219,16 @@ const Body = styled.div`
   }
 `;
 
+/* 제목 위 작은 글씨 — 재직인지 개인 프로젝트인지와 기간 */
+const CardMeta = styled.p`
+  margin: 0 0 0.45rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.2px;
+  color: rgba(255, 255, 255, 0.55);
+`;
+
 const CardTitle = styled.h3`
-  margin: 0 0 0.9rem;
+  margin: 0;
   font-size: 1.55rem;
   font-weight: 700;
   letter-spacing: -0.5px;
@@ -227,7 +238,22 @@ const CardTitle = styled.h3`
   }
 `;
 
+/* 제목 아래 한 줄 소개 — 성과 숫자보다 먼저 무슨 서비스인지 알게 한다 */
+const CardIntro = styled.p`
+  margin: 0.45rem 0 0;
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.86);
+  word-break: keep-all;
+  text-wrap: balance;
+  @media (max-width: 600px) {
+    font-size: 0.93rem;
+  }
+`;
+
 const PointRow = styled.div`
+  margin-top: 1rem;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -364,7 +390,13 @@ const Projects = () => {
               <ProjectImage src={p.img} alt={`${p.title} 대표 화면`} />
             </Thumb>
             <Body>
+              {p.cardKind && (
+                <CardMeta>
+                  {p.cardKind} · {p.period}
+                </CardMeta>
+              )}
               <CardTitle>{p.title}</CardTitle>
+              {p.cardIntro && <CardIntro>{keepDot(p.cardIntro)}</CardIntro>}
               <PointRow>
                 <Points>
                   {(p.cardPoints ?? [p.desc]).map((t) => (

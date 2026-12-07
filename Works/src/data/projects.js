@@ -15,6 +15,10 @@ export const projects = [
     github: null,
     live: null,
     desc: "레거시 ASP로 운영되는 4개 교육원 실서비스에서 포인트 시스템 설계 · 쿼리 최적화 · 채용 API 배치 풀스택 담당",
+    /* 메인 카드 맨 위 작은 글씨 — 재직 · 개인 구분, 뒤에 period가 붙는다 */
+    cardKind: "재직",
+    /* 메인 카드 제목 아래 한 줄 — 성과 숫자보다 먼저 무슨 서비스인지 */
+    cardIntro: "180개 과정을 운영하는 자격증 교육 서비스",
     /* 메인 카드 2줄 요약 */
     cardPoints: [
       "포인트 시스템 설계 · 4개 교육원 동시 오픈 · 약 1만 명 일괄 지급",
@@ -1245,6 +1249,10 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     github: null,
     live: "https://microradar.kr",
     desc: "나스닥 마이크로캡 실시간 뉴스 · SEC 공시 서비스. 수집부터 AI 분석 · 실시간 전송 · 배포까지 1인 개발, 운영비 $0로 상시 운영 중",
+    /* 메인 카드 맨 위 작은 글씨 — 재직 · 개인 구분, 뒤에 period가 붙는다 */
+    cardKind: "개인 프로젝트",
+    /* 메인 카드 제목 아래 한 줄 — 성과 숫자보다 먼저 무슨 서비스인지 */
+    cardIntro: "나스닥 마이크로캡 실시간 뉴스 · SEC 공시 서비스",
     /* 메인 카드 2줄 요약 */
     cardPoints: [
       "1차 보도자료 30초 주기 수집 · AI 등급 분석 · 실시간 전송",
