@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { FaExternalLinkAlt, FaTimes } from "react-icons/fa";
 import { lockScroll, unlockScroll } from "./scrollLock";
+import { prefersReducedMotion } from "./flip";
 
 /* ===============================================================
    연락처 모달
@@ -468,15 +469,19 @@ const VisitButton = styled.a`
      onClose  : 모달 닫기 핸들러 (바깥 클릭 · 닫기 버튼 · ESC)
 
    열려 있는 동안 뒤 페이지는 스크롤되지 않고, 닫으면 Contact 버튼으로 초점이 돌아간다
+   닫을 때는 장면 전체가 살짝 작아지며 흐려진 뒤에 사라진다 — 열 때와 달리 한 번에 툭 꺼지지 않게
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 const ContactModal = ({ onClose }) => {
   const closeRef = useRef(null);
+  const overlayRef = useRef(null);
+  const [closing, setClosing] = useState(false);
+  const requestClose = useCallback(() => setClosing(true), []);
 
   useEffect(() => {
     const opener = document.activeElement;
     const onKey = (e) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") requestClose();
     };
     document.addEventListener("keydown", onKey);
     lockScroll();
@@ -486,12 +491,45 @@ const ContactModal = ({ onClose }) => {
       unlockScroll();
       opener?.focus?.({ preventScroll: true });
     };
-  }, [onClose]);
+  }, [requestClose]);
+
+  // 카드 · 밴드가 먼저 작아지며 사라지고, 어두운 배경은 조금 늦게 걷힌다 —
+  // 함께 흐려지면 반투명해진 카드 너머로 뒤 페이지 글자가 비쳐 지저분했다.
+  // 열리는 도중에 닫아도 지금 밝기에서 이어서 흐려진다
+  useLayoutEffect(() => {
+    const overlay = overlayRef.current;
+    if (!closing || !overlay) return;
+    if (prefersReducedMotion()) {
+      onClose();
+      return;
+    }
+    // 첫 자식이 밴드 셋과 카드를 담은 무대(Stage)
+    const leave = overlay.firstElementChild?.animate(
+      { opacity: [1, 0], transform: ["scale(1)", "scale(0.96)"] },
+      { duration: 220, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" },
+    );
+    const from = getComputedStyle(overlay).opacity;
+    const fade = overlay.animate(
+      { opacity: [from, 0] },
+      { duration: 240, delay: 80, easing: "ease-in-out", fill: "forwards" },
+    );
+    fade.finished.then(onClose, () => {});
+    return () => {
+      fade.cancel();
+      leave?.cancel();
+    };
+  }, [closing, onClose]);
 
   return (
     /* 카드 바깥(밴드 포함)을 누르면 닫힌다 — 전에는 무대가 클릭을 막아 바깥을 눌러도 안 닫혔다 */
-    <Overlay role="dialog" aria-modal="true" aria-label="연락처" onClick={onClose}>
-      <ContactScene closeRef={closeRef} onClose={onClose} />
+    <Overlay
+      ref={overlayRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="연락처"
+      onClick={requestClose}
+    >
+      <ContactScene closeRef={closeRef} onClose={requestClose} />
     </Overlay>
   );
 };

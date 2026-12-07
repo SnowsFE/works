@@ -9,11 +9,21 @@ import {
   createContext,
   startTransition,
 } from "react";
+import { flushSync } from "react-dom";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import styled, { keyframes, css, StyleSheetManager } from "styled-components";
 import { projects } from "../data/projects";
 import markNumbers from "../components/common/MarkNumbers";
 import { lockScroll, unlockScroll } from "../components/common/scrollLock";
+import {
+  prefersReducedMotion,
+  setStyles,
+  restPose,
+  currentPose,
+  thumbPose,
+  preloadImage,
+  openTiming,
+} from "../components/common/flip";
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    내비게이션
@@ -40,9 +50,6 @@ const NAV_ITEMS = [
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 const fadeUp = keyframes`from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}`;
-const fadeIn = keyframes`from{opacity:0}to{opacity:1}`;
-const scaleIn = keyframes`from{opacity:0;transform:scale(0.93)}to{opacity:1;transform:scale(1)}`;
-const slideDown = keyframes`from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}`;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    디자인 토큰
@@ -560,24 +567,35 @@ const LightboxOverlay = styled.div`
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: rgba(0, 0, 0, 0.93);
   display: flex;
   padding: 2rem;
   overflow-y: auto;
   overscroll-behavior: contain;
-  animation: ${fadeIn} 0.2s ease both;
+  /* 열고 닫는 동안에는 스크롤을 잠깐 막는다(overflow: hidden). 스크롤바 자리는 늘 비워 두어
+     막았다 풀 때 이미지가 옆으로 밀리지 않는다 */
+  scrollbar-gutter: stable both-edges;
   cursor: zoom-out;
+`;
+
+/* 어두운 배경 — 이미지와 따로 짙어지고 옅어져야 해서 별도 층으로 뺐다 */
+const LightboxBackdrop = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(0, 0, 0, 0.93);
+  pointer-events: none;
 `;
 
 const LightboxInner = styled.div`
   position: relative;
   margin: auto;
+  /* 틀 폭을 원본 크기로 정해 두었기 때문에, 이게 없으면 좁은 화면에서 화면 폭보다 넓게 버틴다 */
+  min-width: 0;
   max-width: min(90vw, 1200px);
   max-height: 90vh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  animation: ${scaleIn} 0.25s ease both;
   cursor: default;
   &[data-tall="true"] {
     max-height: none;
@@ -585,17 +603,30 @@ const LightboxInner = styled.div`
   }
 `;
 
-const LightboxImg = styled.img`
+/* 이미지를 감싼 틀 — 열고 닫을 때 이 틀이 캡처 자리까지 오간다.
+   폭은 원본 크기로 미리 정해 두어, 이미지를 다 받기 전에도 도착할 자리가 정해져 있다 */
+const LightboxFigure = styled.div`
+  position: relative;
   max-width: 100%;
-  max-height: calc(90vh - 64px);
-  object-fit: contain;
+`;
+
+const LightboxImg = styled.img`
+  display: block;
+  width: 100%;
+  height: auto;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
-  display: block;
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6);
-  [data-tall="true"] > & {
-    max-height: none;
-  }
+`;
+
+/* 긴 캡처는 상자 아래쪽이 흐리게 덮여 있다. 그 띠를 날아가는 이미지에도 똑같이 덮었다가
+   출발하면서 걷고, 돌아올 때 다시 덮는다 — 캡처와 바꿔치기되는 순간이 티 나지 않게 */
+const LightboxVeil = styled.span`
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
 `;
 
 const LightboxCaption = styled.div`
@@ -654,8 +685,7 @@ const LightboxHint = styled.div`
 
 /* 화면 높이에 맞추면 폭이 300px보다 좁아지는 긴 캡처인지 — 그럴 때만 스크롤 보기로 띄운다
    (휴대폰 화면 캡처처럼 조금 긴 것은 지금처럼 한 화면에 다 보인다) */
-const isTallShot = (img) => {
-  const { naturalWidth: nw, naturalHeight: nh } = img;
+const isTallShot = ([nw, nh]) => {
   if (!nw || !nh) return false;
   const availW = Math.min(window.innerWidth - 64, window.innerWidth * 0.9, 1200);
   const availH = window.innerHeight * 0.9 - 64;
@@ -663,53 +693,210 @@ const isTallShot = (img) => {
   return nh > availH && fitW < 300;
 };
 
-/* 열리면 닫기 버튼에 초점, 닫히면 누른 캡처로 초점을 돌려준다 */
-const Lightbox = ({ src, caption, onClose }) => {
+/* 틀 폭 — 이미지 테두리 1px씩을 더해 이미지 자체는 원본 크기 · 화면 높이를 넘지 않게 */
+const figureStyle = (dims, tall) => {
+  if (!dims) return undefined;
+  const [nw, nh] = dims;
+  if (tall) return { width: `${nw + 2}px` };
+  return { width: `min(${nw + 2}px, calc((90vh - 66px) * ${(nw / nh).toFixed(4)} + 2px))` };
+};
+
+/* 열 때는 살짝 지나쳤다 앉는 스프링(openTiming), 닫을 때는 바로 출발해 캡처 자리에 사뿐히 내려앉는다 */
+const FLY_OPEN = openTiming;
+const FLY_CLOSE = { duration: 320, easing: "cubic-bezier(0.4, 0, 0.2, 1)" };
+
+/* 누른 캡처(thumb) 자리에서 커지고, 닫으면 그 자리로 돌아가 내려앉은 뒤에 사라진다.
+   날아가는 동안 캡처 자리는 비워 두어 같은 이미지가 두 장으로 보이지 않게 한다.
+   열리면 닫기 버튼에 초점, 닫히면 누른 캡처로 초점을 돌려준다 */
+const Lightbox = ({ src, caption, thumb, size, crop, onClose }) => {
+  const overlayRef = useRef(null);
+  const backdropRef = useRef(null);
   const closeRef = useRef(null);
+  const figRef = useRef(null);
   const imgRef = useRef(null);
-  const [tall, setTall] = useState(false);
+  const veilRef = useRef(null);
+  const captionRef = useRef(null);
+  const hintRef = useRef(null);
+  const motion = useRef(null);
+  // 원본 크기 — 캡처를 이미 받아 두었으면 처음부터 알고, 아니면 이미지를 받은 뒤에 정한다
+  const [dims, setDims] = useState(size ?? null);
+  const [closing, setClosing] = useState(false);
+  const requestClose = useCallback(() => setClosing(true), []);
+  const tall = dims ? isTallShot(dims) : false;
 
-  // 이미 받아 둔 이미지는 그리기 전에 판단해서, 작게 떴다가 커지는 깜빡임이 없게 한다
+  // 열기 — 배경이 짙어지는 동안 이미지가 준비되면 캡처 자리에서 날아온다
   useLayoutEffect(() => {
+    const overlay = overlayRef.current;
+    const fig = figRef.current;
     const img = imgRef.current;
-    if (img?.complete) setTall(isTallShot(img));
-  }, [src]);
+    const chrome = [closeRef.current, captionRef.current, hintRef.current].filter(Boolean);
+    const still = prefersReducedMotion();
+    const m = { anims: new Set(), flight: null, shown: false, thumbHidden: false, closing: false, size };
+    motion.current = m;
+    let alive = true;
 
-  useEffect(() => {
     const opener = document.activeElement;
-    const h = (e) => {
-      if (e.key === "Escape") onClose();
+    const onKey = (e) => {
+      if (e.key === "Escape") requestClose();
     };
-    document.addEventListener("keydown", h);
+    document.addEventListener("keydown", onKey);
     lockScroll();
-    closeRef.current?.focus();
+    closeRef.current?.focus({ preventScroll: true });
+
+    // 이미지가 준비될 때까지는 숨겨 둔다 — 빈 틀이 날아가거나 작게 떴다 커지지 않게
+    setStyles(fig, { visibility: "hidden" });
+    if (!still) {
+      m.anims.add(backdropRef.current.animate({ opacity: [0, 1] }, { duration: 320, easing: "ease-out" }));
+      chrome.forEach((el) => setStyles(el, { opacity: "0" }));
+      setStyles(overlay, { overflow: "hidden" });
+    }
+
+    const reveal = () => {
+      if (!alive || m.closing) return;
+      if (!m.size && img.naturalWidth) {
+        m.size = [img.naturalWidth, img.naturalHeight];
+        flushSync(() => setDims(m.size));
+      }
+      setStyles(fig, { visibility: "" });
+      m.shown = true;
+      if (still) return;
+      chrome.forEach((el) => {
+        setStyles(el, { opacity: "" });
+        m.anims.add(el.animate({ opacity: [0, 1] }, { duration: 220, delay: 180, easing: "ease", fill: "backwards" }));
+      });
+      const to = restPose(fig, img);
+      const from = thumbPose(thumb, fig, img, { size: m.size, crop });
+      if (from) {
+        const { veil, ...pose } = from;
+        setStyles(thumb, { visibility: "hidden" });
+        m.thumbHidden = true;
+        m.flight = fig.animate([{ ...pose, transformOrigin: "0 0" }, { ...to, transformOrigin: "0 0" }], {
+          ...FLY_OPEN,
+          fill: "backwards",
+        });
+        if (veil) {
+          setStyles(veilRef.current, veil);
+          m.anims.add(veilRef.current.animate({ opacity: [1, 0] }, { duration: 200, easing: "ease-out" }));
+        }
+      } else {
+        // 누른 캡처를 잴 수 없을 때(화면 밖 · 아직 못 받음) — 제자리에서 살짝 커지며 나타난다
+        m.flight = fig.animate(
+          { opacity: [0, 1], transform: ["scale(0.96)", "scale(1)"] },
+          { duration: 260, easing: "ease-out", fill: "backwards" },
+        );
+      }
+      m.anims.add(m.flight);
+      m.flight.finished.then(
+        () => {
+          if (!m.closing) setStyles(overlay, { overflow: "" });
+        },
+        () => {},
+      );
+    };
+    // 캡처와 같은 파일이면 이미 받아 두어 곧바로, 아니면 받는 대로 시작한다
+    (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(reveal);
+
     return () => {
-      document.removeEventListener("keydown", h);
+      alive = false;
+      m.anims.forEach((a) => a.cancel());
+      document.removeEventListener("keydown", onKey);
+      if (m.thumbHidden) setStyles(thumb, { visibility: "" });
       unlockScroll();
       opener?.focus?.({ preventScroll: true });
     };
-  }, [onClose]);
+  }, [thumb, size, crop, requestClose]);
+
+  // 닫기 — 지금 모습에서 출발해 캡처 자리로 돌아가 내려앉은 뒤에 창을 없앤다
+  useLayoutEffect(() => {
+    const m = motion.current;
+    if (!closing || !m) return;
+    m.closing = true;
+    if (prefersReducedMotion()) {
+      onClose();
+      return;
+    }
+    const fig = figRef.current;
+    const img = imgRef.current;
+    const veil = veilRef.current;
+    const track = (a) => {
+      m.anims.add(a);
+      return a;
+    };
+    const fadeOut = (el, timing) => {
+      const from = getComputedStyle(el).opacity;
+      el.getAnimations().forEach((a) => a.cancel());
+      return track(el.animate({ opacity: [from, 0] }, { ...timing, fill: "forwards" }));
+    };
+    const finish = () => flushSync(onClose);
+
+    setStyles(overlayRef.current, { overflow: "hidden" });
+    [closeRef.current, captionRef.current, hintRef.current].forEach(
+      (el) => el && fadeOut(el, { duration: 140, easing: "ease-in" }),
+    );
+    const dim = fadeOut(backdropRef.current, { duration: 300, easing: "ease-in-out" });
+    if (!m.shown) {
+      dim.finished.then(finish, () => {});
+      return;
+    }
+
+    // 날아오는 도중이면 지금 모습을 읽어 둔 뒤 멈춘다 — 멈춰야 제자리 크기를 잴 수 있다
+    const live = m.flight?.playState === "running" ? currentPose(fig) : null;
+    m.flight?.cancel();
+    veil.getAnimations().forEach((a) => a.cancel());
+    const rest = restPose(fig, img);
+    const from = live ? { ...live, clipPath: live.clipPath === "none" ? rest.clipPath : live.clipPath } : rest;
+    const to = thumbPose(thumb, fig, img, { size: m.size, crop });
+    let fly;
+    if (to) {
+      const { veil: band, ...pose } = to;
+      setStyles(thumb, { visibility: "hidden" });
+      m.thumbHidden = true;
+      fly = track(
+        fig.animate([{ ...from, transformOrigin: "0 0" }, { ...pose, transformOrigin: "0 0" }], {
+          ...FLY_CLOSE,
+          fill: "forwards",
+        }),
+      );
+      if (band) {
+        setStyles(veil, band);
+        track(
+          veil.animate(
+            { opacity: [0, 1] },
+            { duration: 180, delay: FLY_CLOSE.duration - 180, easing: "ease-in", fill: "forwards" },
+          ),
+        );
+      }
+    } else {
+      fly = track(
+        fig.animate(
+          { opacity: [from.opacity, 0], transform: ["scale(1)", "scale(0.96)"] },
+          { duration: 200, easing: "ease-in", fill: "forwards" },
+        ),
+      );
+    }
+    Promise.all([fly.finished, dim.finished]).then(finish, () => {});
+  }, [closing, thumb, crop, onClose]);
 
   return (
     <LightboxOverlay
+      ref={overlayRef}
       role="dialog"
       aria-modal="true"
       aria-label={caption || "확대 이미지"}
-      onClick={onClose}
+      onClick={requestClose}
     >
-      <LightboxClose ref={closeRef} type="button" aria-label="닫기" onClick={onClose}>
+      <LightboxBackdrop ref={backdropRef} />
+      <LightboxClose ref={closeRef} type="button" aria-label="닫기" onClick={requestClose}>
         ✕
       </LightboxClose>
       <LightboxInner data-tall={tall} onClick={(e) => e.stopPropagation()}>
-        <LightboxImg
-          ref={imgRef}
-          src={src}
-          alt={caption}
-          onLoad={(e) => setTall(isTallShot(e.currentTarget))}
-        />
-        {caption && <LightboxCaption>{caption}</LightboxCaption>}
+        <LightboxFigure ref={figRef} style={figureStyle(dims, tall)}>
+          <LightboxImg ref={imgRef} src={src} alt={caption} width={dims?.[0]} height={dims?.[1]} />
+          <LightboxVeil ref={veilRef} aria-hidden="true" />
+        </LightboxFigure>
+        {caption && <LightboxCaption ref={captionRef}>{caption}</LightboxCaption>}
       </LightboxInner>
-      <LightboxHint>ESC 또는 바깥 영역 클릭으로 닫기</LightboxHint>
+      <LightboxHint ref={hintRef}>ESC 또는 바깥 영역 클릭으로 닫기</LightboxHint>
     </LightboxOverlay>
   );
 };
@@ -733,18 +920,23 @@ const ToggleBtn = styled.button`
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.1rem 0.25rem;
+  /* 아래 선 1px은 늘 두고 색만 바꾼다 — 접히는 동안 선이 먼저 툭 사라지거나 1px 들썩이지 않게.
+     그 1px만큼 아래 여백을 줄여 접힌 높이는 전과 같다 */
+  padding: 1.1rem 0.25rem calc(1.1rem - 1px);
   font: inherit;
   text-align: left;
   color: inherit;
   background: transparent;
   border: none;
+  border-bottom: 1px solid transparent;
   cursor: pointer;
-  transition: background 0.2s;
+  transition:
+    background 0.2s,
+    border-color 0.22s;
   /* 열림 상태는 aria-expanded로 고른다. 동적 props를 쓰면 처음 열 때 새 CSS 규칙을 만들어
      넣느라 페이지 전체 스타일을 다시 계산해 첫 클릭이 멈칫했다 */
   &[aria-expanded="true"] {
-    border-bottom: 1px solid ${C.border};
+    border-bottom-color: ${C.border};
   }
   &:hover span {
     color: #fff;
@@ -794,11 +986,12 @@ const ToggleChevron = styled.span`
   }
 `;
 
+/* 펼치고 접을 때 높이가 이어서 바뀐다. 안쪽 여백이 상자 밖으로 새지 않게(flow-root) 해야
+   잰 높이와 움직이는 동안의 높이가 같아 끝날 때 들썩이지 않는다 */
 const ToggleBody = styled.div`
   display: none;
-  &[data-open="true"] {
-    display: block;
-    animation: ${slideDown} 0.2s ease both;
+  &[data-shown="true"] {
+    display: flow-root;
   }
   /* 화면 밖 미리 그리기(Prewarm)에서만 하나씩 켜는 표시 — 보이는 화면의 접기에는 붙지 않는다 */
   &[data-warm] {
@@ -841,12 +1034,80 @@ const CodeBlockBody = styled.pre`
 /* 화면 밖 미리 그리기 안에서만 true — 접힌 내용도 DOM에 만들어 두고(숨김), Prewarm이 하나씩 켠다 */
 const PrewarmContext = createContext(false);
 
+/* 펼치기 · 접기 높이 움직임 — 아래 내용이 한 번에 툭 밀리거나 당겨지지 않게.
+   움직이는 동안만 상자 밖을 잘라(clip-path) 늘어나는 높이 아래로 내용이 비치지 않게 한다 */
+const TOGGLE_OPEN = { duration: 300, easing: "ease" };
+const TOGGLE_CLOSE = { duration: 240, easing: "cubic-bezier(0.4, 0, 0.2, 1)" };
+
 const CodeToggle = ({ lang, label, children, defaultOpen = false }) => {
   const [open, setOpen] = useState(defaultOpen);
+  // 내용을 그리고 있는지 — 접히는 움직임이 끝날 때까지는 내용을 남겨 둔다
+  const [shown, setShown] = useState(defaultOpen);
   const prewarm = useContext(PrewarmContext);
+  const bodyRef = useRef(null);
+  const motion = useRef({ anim: null, from: null });
+
+  const toggle = () => {
+    const body = bodyRef.current;
+    const m = motion.current;
+    const still = prefersReducedMotion() || !body;
+    // 움직이는 도중에 다시 누르면 지금 높이 · 투명도에서 바로 되돌아간다
+    const now =
+      m.anim?.playState === "running"
+        ? { h: body.getBoundingClientRect().height, o: Number(getComputedStyle(body).opacity) }
+        : null;
+    m.anim?.cancel();
+    m.anim = null;
+    if (open) {
+      setOpen(false);
+      if (still) {
+        setShown(false);
+        return;
+      }
+      const h = now?.h ?? body.getBoundingClientRect().height;
+      const anim = body.animate(
+        [
+          { height: `${h}px`, opacity: now?.o ?? 1, clipPath: "inset(0)" },
+          { height: "0px", opacity: 0, clipPath: "inset(0)" },
+        ],
+        { ...TOGGLE_CLOSE, fill: "forwards" },
+      );
+      m.anim = anim;
+      anim.finished.then(() => setShown(false), () => {});
+    } else {
+      m.from = still ? null : (now ?? { h: 0, o: 0 });
+      setOpen(true);
+      setShown(true);
+    }
+  };
+
+  // 펼칠 때 — 내용을 그린 뒤 실제 높이를 재서 0(접히던 도중이면 그 높이)부터 늘린다
+  useLayoutEffect(() => {
+    const m = motion.current;
+    const body = bodyRef.current;
+    if (!open || !m.from || !body) return;
+    const { h, o } = m.from;
+    m.from = null;
+    const to = body.getBoundingClientRect().height;
+    m.anim = body.animate(
+      [
+        { height: `${h}px`, opacity: o, clipPath: "inset(0)" },
+        { height: `${to}px`, opacity: 1, clipPath: "inset(0)" },
+      ],
+      TOGGLE_OPEN,
+    );
+  }, [open]);
+
+  // 다 접혀 내용을 지울 때, 높이 0으로 붙잡아 둔 움직임도 같이 푼다
+  useLayoutEffect(() => {
+    if (shown) return;
+    motion.current.anim?.cancel();
+    motion.current.anim = null;
+  }, [shown]);
+
   return (
     <ToggleWrap>
-      <ToggleBtn type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <ToggleBtn type="button" aria-expanded={open} onClick={toggle}>
         <ToggleLeft>
           <ToggleLang>{lang}</ToggleLang>
           {label && <ToggleLabel>{label}</ToggleLabel>}
@@ -854,8 +1115,8 @@ const CodeToggle = ({ lang, label, children, defaultOpen = false }) => {
         <ToggleChevron aria-hidden="true">▼</ToggleChevron>
       </ToggleBtn>
       {/* 보이는 화면에서는 열 때만 내용을 만든다 */}
-      <ToggleBody data-open={open} data-toggle-body="">
-        {(open || prewarm) && children}
+      <ToggleBody ref={bodyRef} data-shown={shown} data-toggle-body="">
+        {(shown || prewarm) && children}
       </ToggleBody>
     </ToggleWrap>
   );
@@ -1545,7 +1806,7 @@ const ArchitectureBlock = ({ arch, onImgClick }) => (
     <TwoColGrid gap="2rem" style={{ marginBottom: "1.5rem", alignItems: "start" }}>
       <ScreenshotBox>
         <ScrollBox h="420px">
-          <ImgClickWrap onClick={() => onImgClick(arch.screenshot, arch.screenshotCaption)}>
+          <ImgClickWrap onClick={(e) => onImgClick(arch.screenshot, arch.screenshotCaption, e.currentTarget)}>
             <ScreenshotImg src={arch.screenshot} alt="과정 상세 페이지" />
           </ImgClickWrap>
         </ScrollBox>
@@ -1765,7 +2026,7 @@ const FeatureCardDesc = styled.div`
 const AdminShot = ({ shot, h, onImgClick }) => (
   <ScreenshotBox>
     <ScrollBox h={h}>
-      <ImgClickWrap onClick={() => onImgClick(shot.src, shot.caption)}>
+      <ImgClickWrap onClick={(e) => onImgClick(shot.src, shot.caption, e.currentTarget)}>
         <ScreenshotImg src={shot.src} alt={shot.caption} />
       </ImgClickWrap>
     </ScrollBox>
@@ -2747,7 +3008,7 @@ const InfoTable = ({ name, role, rows, highlight, cols }) => (
 const ShotBox = ({ shot, onImgClick }) => (
   <ScreenshotBox>
     <ScrollBox h={shot.h || "480px"}>
-      <ImgClickWrap onClick={() => onImgClick(shot.src, shot.caption)}>
+      <ImgClickWrap onClick={(e) => onImgClick(shot.src, shot.caption, e.currentTarget)}>
         <ScreenshotImg src={shot.src} alt={shot.caption} />
       </ImgClickWrap>
     </ScrollBox>
@@ -2792,7 +3053,7 @@ const ShotRow = ({ shots, onImgClick }) => {
     >
       {shots.map((s) => (
         <ShotCell key={s.src} $wide={s.size[0] > s.size[1]} $lone={s === lone}>
-          <ImgClickWrap onClick={() => onImgClick(s.src, s.caption)}>
+          <ImgClickWrap onClick={(e) => onImgClick(s.src, s.caption, e.currentTarget)}>
             <ScreenshotImg
               src={s.src}
               alt={s.caption}
@@ -4453,10 +4714,21 @@ const ProjectDetailView = ({ id, warm = false }) => {
     headRef.current?.focus({ preventScroll: true });
   }, [activeSection]);
 
-  const openLightbox = useCallback(
-    (src, caption) => setLightbox({ src, caption }),
-    [],
-  );
+  // 누른 캡처(origin)도 같이 받는다 — 확대 창이 그 자리에서 커지고, 닫으면 그 자리로 돌아간다
+  // extra: 대표 화면처럼 캡처가 원본의 일부일 때 원본 크기(size)와 잘라 낸 위치(crop)
+  const openLightbox = useCallback((src, caption, origin, extra) => {
+    const thumb = origin?.querySelector?.("img") ?? null;
+    const size =
+      extra?.size ?? (thumb?.naturalWidth ? [thumb.naturalWidth, thumb.naturalHeight] : null);
+    setLightbox((prev) => ({
+      key: (prev?.key ?? 0) + 1,
+      src,
+      caption,
+      thumb,
+      size,
+      crop: extra?.crop ?? null,
+    }));
+  }, []);
   const closeLightbox = useCallback(() => setLightbox(null), []);
 
   if (!project) {
@@ -4507,8 +4779,12 @@ const ProjectDetailView = ({ id, warm = false }) => {
     <Wrapper>
       {lightbox && (
         <Lightbox
+          key={lightbox.key}
           src={lightbox.src}
           caption={lightbox.caption}
+          thumb={lightbox.thumb}
+          size={lightbox.size}
+          crop={lightbox.crop}
           onClose={closeLightbox}
         />
       )}
@@ -4557,7 +4833,14 @@ const ProjectDetailView = ({ id, warm = false }) => {
             </BrowserBar>
             {heroShot ? (
               <ImgClickWrap
-                onClick={() => openLightbox(heroShot.src, heroShot.caption)}
+                onClick={(e) =>
+                  openLightbox(heroShot.src, heroShot.caption, e.currentTarget, {
+                    size: heroShot.size,
+                    crop: project.imgCrop,
+                  })
+                }
+                onPointerEnter={() => preloadImage(heroShot.src)}
+                onFocus={() => preloadImage(heroShot.src)}
                 aria-label="대표 화면 크게 보기"
               >
                 <BrowserShot src={project.img} alt={`${project.title} 대표 화면`} />

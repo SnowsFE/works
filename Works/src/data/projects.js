@@ -12,6 +12,8 @@ export const projects = [
     id: 1,
     /* 카드 목록 뷰 필드 */
     img: "/media/card-kedu.webp", /* 카드용 — 원본 point-wallet-pc.png에서 포인트 배너 · 내역 부분만 원래 해상도로 잘라 냄 */
+    /* 카드 이미지를 원본 대표 화면의 어디서 잘라 냈는지 — 상세 화면 맨 위 이미지를 누르면 확대 창이 이 자리에서 원본 전체로 펼쳐지고, 닫으면 다시 이 자리로 돌아온다 */
+    imgCrop: [320, 128],
     github: null,
     live: null,
     desc: "레거시 ASP로 운영되는 4개 교육원 실서비스에서 포인트 시스템 설계 · 쿼리 최적화 · 채용 API 배치 풀스택 담당",
@@ -1246,6 +1248,8 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     id: 2,
     /* 카드 목록 뷰 필드 */
     img: "/media/card-microradar.webp", /* 카드용 — 원본 microradar-main-pc.png에서 등급 필터 · 실시간 피드 부분만 원래 해상도로 잘라 냄 */
+    /* 카드 이미지를 원본 대표 화면의 어디서 잘라 냈는지 — 상세 화면 맨 위 이미지를 누르면 확대 창이 이 자리에서 원본 전체로 펼쳐지고, 닫으면 다시 이 자리로 돌아온다 */
+    imgCrop: [232, 92],
     github: null,
     live: "https://microradar.kr",
     desc: "미국 소형주 호재 신호 · 티커빔을 실시간으로 잡는 뉴스매매 서비스. 수집부터 AI 분석 · 실시간 전송 · 배포까지 1인 개발, 운영비 $0로 상시 운영 중",
