@@ -69,9 +69,10 @@ const titleGlitchBottom = keyframes`
    레이아웃
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-/* PC 전체 화면에서 카드 두 장이 스크롤 없이 첫 화면에 다 들어오도록 위아래 여백을 줄였다 */
+/* PC 전체 화면에서 카드 두 장이 스크롤 없이 첫 화면에 다 들어오도록 위아래 여백을 줄였다.
+   아래 여백까지 화면 안에 들어와 스크롤바도 생기지 않는다 */
 const Container = styled.section`
-  padding: 32px 2rem 40px;
+  padding: 32px 2rem 20px;
   max-width: 1400px;
   margin: 0 auto;
   /* 키가 낮은 PC 화면 — 1366×768 노트북 등. 제목 · 여백을 줄인 만큼 캡처를 덜 자른다 */

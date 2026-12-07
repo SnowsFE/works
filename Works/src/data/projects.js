@@ -1263,7 +1263,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     /* 상세 뷰 필드 */
     title: "마이크로레이더",
     period: "2026.06 — 현재",
-    heroNote: "개인 프로젝트 · 1인 개발",
+    heroNote: "개인 프로젝트",
     tagline:
       "미국 소형주 뉴스 · 공시를 수집 · AI 호재 분석 · 실시간 전송까지 혼자 만들고, 무료 티어만으로 운영하는 뉴스매매용 실서비스",
     /* 상단 핵심 성과 한 줄 */
