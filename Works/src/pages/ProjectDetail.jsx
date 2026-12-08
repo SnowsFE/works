@@ -1472,10 +1472,11 @@ const HeroHighlight = styled.p`
    프로젝트 메타 정보 줄
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-/* Overview 맨 위 — 역할 · 환경 · 규모 · 배경 4칸, 칸 사이 가는 선. 태블릿은 2칸씩 두 줄 */
+/* Overview 맨 위 — 역할 · 환경 · 규모 · 배경 4칸, 칸 사이 가는 선. 태블릿은 2칸씩 두 줄
+   배경은 문장이라 칸을 넓게 */
 const MetaStrip = styled.div`
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr);
   margin-bottom: 2.4rem;
   text-align: center;
   & > div + div {
@@ -1501,6 +1502,26 @@ const MetaStrip = styled.div`
 
 const MetaStripItem = styled.div`
   padding: 0 1.2rem;
+  /* 배경 칸 — "왜 만들었나"라 옅은 초록 상자 · 초록 라벨로 따로 눈에 띄게 */
+  ${MetaStrip} > && {
+    ${({ $accent }) =>
+      $accent &&
+      `
+      margin-left: 1rem;
+      padding: 0.85rem 1.3rem;
+      border: 1px solid rgba(0, 242, 96, 0.22);
+      border-radius: 12px;
+      background: rgba(0, 242, 96, 0.045);
+      & > div:first-child {
+        color: ${C.green};
+        font-weight: 600;
+      }
+      @media (max-width: 768px) {
+        margin-left: 0;
+        padding: 1rem 1.2rem;
+      }
+    `}
+  }
 `;
 
 const MetaStripLabel = styled.div`
@@ -3264,7 +3285,7 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
         ]
           .filter(([, value]) => value)
           .map(([label, value]) => (
-            <MetaStripItem key={label}>
+            <MetaStripItem key={label} $accent={label === "배경"}>
               <MetaStripLabel>{label}</MetaStripLabel>
               <MetaStripValue>{typeset(value)}</MetaStripValue>
             </MetaStripItem>

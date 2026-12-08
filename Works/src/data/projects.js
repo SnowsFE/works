@@ -40,7 +40,7 @@ const projectsData = [
     role: "풀스택 개발 · DB 설계 · 성능 최적화",
     environment: "Classic ASP · MSSQL · 실서버 운영",
     scale: "4개 교육원 · 180개 과정 · 실사용자 대상",
-    background: "외래키 없는 레거시 DB · 기존 데이터 그대로 기능 추가",
+    background: "교육원마다 DB가 따로인 오래된 시스템에, 실제 회원이 쓰는 중에 새 기능 추가",
 
     /* Overview 탭 — 대표 화면 · 내가 한 일 TOP 3 · 배운 점 (배경은 맨 위 역할 · 환경 · 규모 옆 한 줄) */
     overview: {
@@ -1274,7 +1274,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     role: "1인 개발 · 기획 · 백엔드 · 프론트엔드 · 인프라",
     environment: "Node.js · React · MySQL · Redis · OCI",
     scale: "실서비스 운영 중 · microradar.kr",
-    background: "소형주 호재가 2차 매체를 거쳐 늦게 노출 · 고정비 0 운영",
+    background: "소형주 호재 뉴스가 2차 매체를 거쳐 늦게 뜨는 문제를, 혼자 고정비 0으로 해결",
 
     /* Overview 탭 — 대표 화면 · 내가 한 일 TOP 3 · 배운 점 (배경은 맨 위 역할 · 환경 · 규모 옆 한 줄) */
     overview: {
