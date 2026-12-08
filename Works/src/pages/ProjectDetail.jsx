@@ -14,6 +14,7 @@ import { useParams, useNavigate, useLocation } from "react-router-dom";
 import styled, { keyframes, css, StyleSheetManager } from "styled-components";
 import { projects } from "../data/projects";
 import markNumbers from "../components/common/MarkNumbers";
+import { typeset } from "../data/typeset";
 import { lockScroll, unlockScroll } from "../components/common/scrollLock";
 import {
   prefersReducedMotion,
@@ -489,6 +490,8 @@ const DBColText = styled.div`
   line-height: 1.6;
   color: ${({ $dim }) => ($dim ? "rgba(255,255,255,0.55)" : C.text)};
   overflow-wrap: anywhere;
+  /* 좁은 칸에서 두 줄이 되면 줄 길이를 고르게 — "마지막 방문 / 시각"처럼 끝줄에 한 낱말만 남지 않게 */
+  text-wrap: balance;
 `;
 
 const DBTypeText = styled.div`
@@ -497,6 +500,7 @@ const DBTypeText = styled.div`
   line-height: 1.6;
   color: rgba(130, 170, 255, 0.7);
   overflow-wrap: anywhere;
+  text-wrap: balance;
 `;
 
 const FieldTag = styled.span`
@@ -1110,7 +1114,7 @@ const CodeToggle = ({ lang, label, children, defaultOpen = false }) => {
       <ToggleBtn type="button" aria-expanded={open} onClick={toggle}>
         <ToggleLeft>
           <ToggleLang>{lang}</ToggleLang>
-          {label && <ToggleLabel>{label}</ToggleLabel>}
+          {label && <ToggleLabel>{typeset(label)}</ToggleLabel>}
         </ToggleLeft>
         <ToggleChevron aria-hidden="true">▼</ToggleChevron>
       </ToggleBtn>
@@ -2055,6 +2059,9 @@ const OrgThemeCard = styled.div`
   background: ${C.bgCard};
   border: 1px solid ${C.border};
   border-radius: 12px;
+  @media (max-width: 400px) {
+    padding: 1rem 0.85rem;
+  }
 `;
 
 const OrgKey = styled.div`
@@ -2081,6 +2088,10 @@ const OrgName = styled.div`
   font-weight: 600;
   color: ${C.text};
   word-break: keep-all;
+  /* 좁은 휴대폰(2열 카드)에서 "한국능률교육평가원"이 "…평가 / 원"으로 잘리지 않게 폭에 맞춰 조금 줄인다 */
+  @media (max-width: 400px) {
+    font-size: clamp(0.74rem, 3.7vw, 0.9rem);
+  }
 `;
 
 const ApiQuotaGrid = styled.div`
@@ -2117,6 +2128,7 @@ const ApiQuotaLabel = styled.div`
   font-size: 0.78rem;
   color: rgba(255, 255, 255, 0.5);
   word-break: keep-all;
+  text-wrap: balance;
 `;
 
 /* 한 탭에 주제가 둘일 때 — 가운데 번호 + 제목, 양옆 가는 선 */
@@ -2358,8 +2370,8 @@ const StackTimelineSection = ({ capabilities, stackGroups, timeline }) => (
                 <Icon name={cap.icon} />
               </CapIcon>
               <div>
-                <CapTitle>{keepDot(cap.title)}</CapTitle>
-                <CapTech>{keepDot(cap.tech)}</CapTech>
+                <CapTitle>{typeset(cap.title)}</CapTitle>
+                <CapTech>{typeset(cap.tech)}</CapTech>
               </div>
             </CapCard>
           ))}
@@ -2376,7 +2388,7 @@ const StackTimelineSection = ({ capabilities, stackGroups, timeline }) => (
               <TimelineDate>{t.date}</TimelineDate>
               <TimelineContent>
                 <TimelineTitle>{t.content}</TimelineTitle>
-                {keepDot(t.detail)}
+                {typeset(t.detail)}
               </TimelineContent>
             </TimelineItem>
           ))}
@@ -2778,6 +2790,8 @@ const ResultSub = styled.div`
   line-height: 1.6;
   color: rgba(255, 255, 255, 0.62);
   word-break: keep-all;
+  /* 가운데 정렬이라 두 줄이 되면 줄 길이를 고르게 — 끝줄에 "취소 가능"만 남지 않게 */
+  text-wrap: balance;
 `;
 
 const TroubleName = styled.div`
@@ -2839,8 +2853,8 @@ const CoreBlock = ({ core }) => {
               <FlowItem key={label} $last={i === flow.length - 1}>
                 <Icon name={icon} />
                 <div>
-                  {keepDot(label)}
-                  {sub && <FlowSub>{keepDot(sub)}</FlowSub>}
+                  {typeset(label)}
+                  {sub && <FlowSub>{typeset(sub)}</FlowSub>}
                 </div>
               </FlowItem>
             ))}
@@ -2855,8 +2869,8 @@ const CoreBlock = ({ core }) => {
             {design.map(([icon, title, desc]) => (
               <DesignItem key={title}>
                 <Icon name={icon} />
-                <DesignTitle>{keepDot(title)}</DesignTitle>
-                <DesignDesc>{keepDot(desc)}</DesignDesc>
+                <DesignTitle>{typeset(title)}</DesignTitle>
+                <DesignDesc>{typeset(desc)}</DesignDesc>
               </DesignItem>
             ))}
           </DesignGrid>
@@ -2874,9 +2888,9 @@ const CoreBlock = ({ core }) => {
                     <li key={title}>
                       <ResultHead>
                         <Icon name="check" size={18} />
-                        <span>{markNumbers(keepDot(title))}</span>
+                        <span>{markNumbers(typeset(title))}</span>
                       </ResultHead>
-                      {sub && <ResultSub>{keepDot(sub)}</ResultSub>}
+                      {sub && <ResultSub>{typeset(sub)}</ResultSub>}
                     </li>
                   ))}
                 </ResultList>
@@ -2885,15 +2899,15 @@ const CoreBlock = ({ core }) => {
             {trouble && (
               <div>
                 <CoreTitle>트러블슈팅</CoreTitle>
-                <TroubleName>{keepDot(trouble.title)}</TroubleName>
+                <TroubleName>{typeset(trouble.title)}</TroubleName>
                 <TroubleCols>
                   <div>
                     <TroubleTag>ⓘ 원인</TroubleTag>
-                    <TroubleText>{keepDot(trouble.cause)}</TroubleText>
+                    <TroubleText>{typeset(trouble.cause)}</TroubleText>
                   </div>
                   <div>
                     <TroubleTag $fix>✓ 해결</TroubleTag>
-                    <TroubleText>{keepDot(trouble.fix)}</TroubleText>
+                    <TroubleText>{typeset(trouble.fix)}</TroubleText>
                   </div>
                 </TroubleCols>
               </div>
@@ -2946,12 +2960,12 @@ const IssueSolution = ({ issue, solution }) => (
   <IssueRow>
     <IssueCol>
       <IssueTag>ⓘ 문제</IssueTag>
-      <IssueTitle>{keepDot(issue.label)}</IssueTitle>
-      <IssueText>{keepDot(issue.desc)}</IssueText>
+      <IssueTitle>{typeset(issue.label)}</IssueTitle>
+      <IssueText>{typeset(issue.desc)}</IssueText>
     </IssueCol>
     <IssueCol>
       <IssueTag $fix>✓ 해결</IssueTag>
-      <IssueText>{keepDot(solution)}</IssueText>
+      <IssueText>{typeset(solution)}</IssueText>
     </IssueCol>
   </IssueRow>
 );
@@ -2961,8 +2975,8 @@ const FeatureCards = ({ items, mb = "2rem" }) => (
   <TwoColGrid style={{ marginBottom: mb }}>
     {items.map((feat, i) => (
       <BorderCard key={i} p="1.1rem 1.3rem">
-        <FeatureCardTitle>{withCode(keepDot(feat.label))}</FeatureCardTitle>
-        <FeatureCardDesc>{withCode(keepDot(feat.desc))}</FeatureCardDesc>
+        <FeatureCardTitle>{withCode(typeset(feat.label))}</FeatureCardTitle>
+        <FeatureCardDesc>{withCode(typeset(feat.desc))}</FeatureCardDesc>
       </BorderCard>
     ))}
   </TwoColGrid>
@@ -2974,8 +2988,8 @@ const BadgeCards = ({ items }) => (
     {items.map((card) => (
       <PopupArchCard key={card.badge}>
         <PopupArchBadge>{card.badge}</PopupArchBadge>
-        <PopupArchTitle>{withCode(keepDot(card.title))}</PopupArchTitle>
-        <PopupArchDesc>{withCode(keepDot(card.desc))}</PopupArchDesc>
+        <PopupArchTitle>{withCode(typeset(card.title))}</PopupArchTitle>
+        <PopupArchDesc>{withCode(typeset(card.desc))}</PopupArchDesc>
       </PopupArchCard>
     ))}
   </PopupArchGrid>
@@ -3232,8 +3246,6 @@ const LessonItem = styled.li`
   }
 `;
 
-/* 구분점(·)이 줄 머리에 오지 않도록 앞 단어에 붙인다 */
-const keepDot = (s) => s.replace(/ · /g, " · ");
 
 /* 배운 점 — 해당 기능 탭 맨 아래에 붙는다 */
 const SectionLessons = ({ items }) => (
@@ -3241,7 +3253,7 @@ const SectionLessons = ({ items }) => (
     <BlockTitle>배운 점</BlockTitle>
     <LessonList>
       {items.map((l) => (
-        <LessonItem key={l}>{keepDot(l)}</LessonItem>
+        <LessonItem key={l}>{typeset(l)}</LessonItem>
       ))}
     </LessonList>
   </LessonsWrap>
@@ -3262,7 +3274,7 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
         ].map(([label, value]) => (
           <MetaStripItem key={label}>
             <MetaStripLabel>{label}</MetaStripLabel>
-            <MetaStripValue>{keepDot(value)}</MetaStripValue>
+            <MetaStripValue>{typeset(value)}</MetaStripValue>
           </MetaStripItem>
         ))}
       </MetaStrip>
@@ -3275,7 +3287,7 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
               {overview.background.map(([label, text]) => (
                 <BgRow key={label}>
                   <BgLabel>{label}</BgLabel>
-                  <BgText>{keepDot(text)}</BgText>
+                  <BgText>{typeset(text)}</BgText>
                 </BgRow>
               ))}
             </BgList>
@@ -3287,8 +3299,8 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
               {overview.topWorks.map((w, i) => (
                 <TopWorkCard key={w.tab} type="button" onClick={() => onSelect(w.tab)}>
                   <TopWorkNum>{String(i + 1).padStart(2, "0")}</TopWorkNum>
-                  <TopWorkTitle>{keepDot(w.title)}</TopWorkTitle>
-                  <TopWorkDesc>{keepDot(w.desc)}</TopWorkDesc>
+                  <TopWorkTitle>{typeset(w.title)}</TopWorkTitle>
+                  <TopWorkDesc>{typeset(w.desc)}</TopWorkDesc>
                   <TopWorkLink>{tabLabel(w.tab)} 탭에서 자세히 보기 →</TopWorkLink>
                 </TopWorkCard>
               ))}
@@ -3302,10 +3314,10 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
         <MetricsGrid $count={metrics.length}>
           {metrics.map((m) => (
             <MetricCard key={m.value}>
-              <MetricBefore>{keepDot(m.before)}</MetricBefore>
+              <MetricBefore>{typeset(m.before)}</MetricBefore>
               <MetricArrow>{m.arrow}</MetricArrow>
               <MetricValue $long={m.value.length > 6}>{m.value}</MetricValue>
-              <MetricDesc>{keepDot(m.desc)}</MetricDesc>
+              <MetricDesc>{typeset(m.desc)}</MetricDesc>
             </MetricCard>
           ))}
         </MetricsGrid>
@@ -3402,7 +3414,7 @@ const SystemArchSection = ({ data }) => (
               <LayerTier $accent={layer.accent}>{layer.tier}</LayerTier>
               <div>
                 <LayerName>{layer.name}</LayerName>
-                <LayerDesc>{keepDot(layer.desc)}</LayerDesc>
+                <LayerDesc>{typeset(layer.desc)}</LayerDesc>
               </div>
             </LayerCard>
             {i < data.layers.length - 1 && <LayerLink aria-hidden="true">↓</LayerLink>}
@@ -3525,7 +3537,7 @@ const CollectionSection = ({ data, onImgClick }) => (
               <CycleChip>{s.cycle}</CycleChip>
             </SourceHead>
             <SourceName>{s.name}</SourceName>
-            <SourceDesc>{keepDot(s.desc)}</SourceDesc>
+            <SourceDesc>{typeset(s.desc)}</SourceDesc>
           </SourceCard>
         ))}
       </SourceGrid>
@@ -4809,8 +4821,8 @@ const ProjectDetailView = ({ id, warm = false }) => {
               <span>{project.period}</span>
             </HeroMeta>
             <HeroTitle>{project.title}</HeroTitle>
-            <HeroSubtitle>{keepDot(project.tagline)}</HeroSubtitle>
-            {project.highlight && <HeroHighlight>{keepDot(project.highlight)}</HeroHighlight>}
+            <HeroSubtitle>{typeset(project.tagline)}</HeroSubtitle>
+            {project.highlight && <HeroHighlight>{typeset(project.highlight)}</HeroHighlight>}
             <HeroChips>
               {project.stack.map((s) => (
                 <HeroChip key={s}>{s}</HeroChip>

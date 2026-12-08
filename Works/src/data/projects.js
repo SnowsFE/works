@@ -4,7 +4,9 @@
    가 모두 이 파일에서 import해 단일 출처를 유지합니다.
 =================================================== */
 
-export const projects = [
+import { typesetDeep } from "./typeset";
+
+const projectsData = [
   /* ─────────────────────────────────────────────── */
   /*  id: 1 — 한국교육평가원                         */
   /* ─────────────────────────────────────────────── */
@@ -34,7 +36,7 @@ export const projects = [
     tagline:
       "레거시 ASP · MSSQL 4개 교육원 실서비스의 포인트 시스템 · 쿼리 최적화 · API 배치 자동화",
     /* 상단 핵심 성과 한 줄 */
-    highlight: "열정 포인트 11월 30일 00시 4개 교육원 동시 오픈 · 기존 수강생 약 1만 명에게 포인트 일괄 지급",
+    highlight: "열정 포인트 11월 30일 00시 4개 교육원 동시 오픈 · 기존 수강생 약 1만 명에게 포인트 일괄 지급",
     role: "풀스택 개발 · DB 설계 · 성능 최적화",
     environment: "Classic ASP · MSSQL · 실서버 운영",
     scale: "4개 교육원 · 180개 과정 · 실사용자 대상",
@@ -112,7 +114,7 @@ export const projects = [
         before: "취업정보 수동 업데이트 구조",
         arrow: "수동 → 배치 자동화",
         value: "288회/일",
-        desc: "12개 직무 × 1시간마다 = 하루 288회 채용 공고 자동 수집. 사람인 REST API × Windows 스케줄러 배치로 4개 교육원이 코드 하나로 운영",
+        desc: "12개 직무 × 24시간 = 하루 288회 채용 공고 자동 수집. 사람인 API 배치 코드 하나를 4개 교육원이 공유",
       },
     ],
 
@@ -1201,7 +1203,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       {
         date: "2025.09",
         content: "KPCP 리뉴얼",
-        detail: "메인 · 자격증 상세 전면 리뉴얼, 보안 강화 전 교육원 적용",
+        detail: "메인 · 자격증 상세 전면 리뉴얼, 보안 강화는 4개 교육원 모두 적용",
       },
       {
         date: "2025.11",
@@ -2038,3 +2040,6 @@ if (await detectLang(title) !== 'en') return null;`,
     ],
   },
 ];
+
+/* 화면에 나가는 문구의 줄바꿈 다듬기 — 규칙은 typeset.js */
+export const projects = typesetDeep(projectsData);

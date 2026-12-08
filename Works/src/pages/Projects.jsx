@@ -4,9 +4,7 @@ import { FaGithub, FaExternalLinkAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { projects } from "../data/projects";
 import markNumbers from "../components/common/MarkNumbers";
-
-/* 가운뎃점은 앞 낱말에 붙여 줄 첫머리에 오지 않게 한다 */
-const keepDot = (s) => s.replace(/ · /g, " · ");
+import { typeset } from "../data/typeset";
 
 /* ===============================================================
    프로젝트 섹션 — 2열 카드 그리드
@@ -417,7 +415,7 @@ const Projects = () => {
                 </CardMeta>
               )}
               <CardTitle>{p.title}</CardTitle>
-              {p.cardIntro && <CardIntro>{keepDot(p.cardIntro)}</CardIntro>}
+              {p.cardIntro && <CardIntro>{typeset(p.cardIntro)}</CardIntro>}
               <PointRow>
                 <Points>
                   {(p.cardPoints ?? [p.desc]).map((t) => (
