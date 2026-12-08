@@ -40,8 +40,9 @@ const projectsData = [
     role: "풀스택 개발 · DB 설계 · 성능 최적화",
     environment: "Classic ASP · MSSQL · 실서버 운영",
     scale: "4개 교육원 · 180개 과정 · 실사용자 대상",
+    background: "외래키 없는 레거시 DB · 기존 데이터 그대로 기능 추가",
 
-    /* Overview 탭 — 대표 화면 · 배경 · 내가 한 일 TOP 3 · 배운 점 */
+    /* Overview 탭 — 대표 화면 · 내가 한 일 TOP 3 · 배운 점 (배경은 맨 위 역할 · 환경 · 규모 옆 한 줄) */
     overview: {
       cover: {
         title: "열정 통장 · 2026.11 오픈",
@@ -52,10 +53,6 @@ const projectsData = [
           ],
         ],
       },
-      background: [
-        ["상황", "ILI · KPCP · LEI · KPEI 4개 교육원, 180개 과정을 운영하는 자격증 교육 서비스. 교육원마다 사이트 · DB가 따로다."],
-        ["제약", "Classic ASP · MSSQL로 오래 운영된 시스템. 테이블끼리 이어 주는 외래키가 없어, 강의 · 자격증 · 결제 DB를 과정명 같은 글자로 직접 맞춰 이어야 했다. 실제 회원이 쓰는 중이라 기존 데이터는 건드리지 않고 기능을 붙였다."],
-      ],
       topWorks: [
         {
           tab: "point",
@@ -1277,8 +1274,9 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     role: "1인 개발 · 기획 · 백엔드 · 프론트엔드 · 인프라",
     environment: "Node.js · React · MySQL · Redis · OCI",
     scale: "실서비스 운영 중 · microradar.kr",
+    background: "소형주 호재가 2차 매체를 거쳐 늦게 노출 · 고정비 0 운영",
 
-    /* Overview 탭 — 대표 화면 · 배경 · 내가 한 일 TOP 3 · 배운 점 */
+    /* Overview 탭 — 대표 화면 · 내가 한 일 TOP 3 · 배운 점 (배경은 맨 위 역할 · 환경 · 규모 옆 한 줄) */
     overview: {
       cover: {
         title: "microradar.kr · 2026.12.03 캡처",
@@ -1289,10 +1287,6 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
           ],
         ],
       },
-      background: [
-        ["문제", "시총 5억 달러 이하 종목의 호재 · 공시는 2차 매체를 거쳐 늦게 보이고 노이즈에 묻힌다."],
-        ["제약", "1인 개발, 도메인 외 고정비 0. 1GB 무료 VM 한 대와 무료 API 한도 안에서 운영한다."],
-      ],
       topWorks: [
         {
           tab: "collect",

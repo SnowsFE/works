@@ -1472,14 +1472,21 @@ const HeroHighlight = styled.p`
    프로젝트 메타 정보 줄
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-/* Overview 맨 위 — 역할 · 환경 · 규모 3칸, 칸 사이 가는 선 */
+/* Overview 맨 위 — 역할 · 환경 · 규모 · 배경 4칸, 칸 사이 가는 선. 태블릿은 2칸씩 두 줄 */
 const MetaStrip = styled.div`
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-bottom: 2.4rem;
   text-align: center;
   & > div + div {
     border-left: 1px solid ${C.border};
+  }
+  @media (max-width: 1024px) and (min-width: 769px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 1.2rem;
+    & > div:nth-child(odd) {
+      border-left: none;
+    }
   }
   @media (max-width: 768px) {
     grid-template-columns: minmax(0, 1fr);
@@ -1507,6 +1514,8 @@ const MetaStripValue = styled.div`
   line-height: 1.6;
   color: ${C.text};
   word-break: keep-all;
+  /* 4칸이라 두 줄이 되기 쉬워 줄 길이를 고르게 */
+  text-wrap: balance;
 `;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -3118,47 +3127,9 @@ const ShotGallery = ({ group, onImgClick }) => {
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    섹션 — Overview
-   대표 화면 → 배경 → 내가 한 일 TOP 3 → 성과 → 배운 점
+   역할 · 환경 · 규모 · 배경 → 내가 한 일 TOP 3 → 성과 → 배운 점
    TOP 3 카드는 누르면 해당 탭으로 이동한다.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-
-/* 배경 — 라벨 + 문장 줄. 읽기 편한 폭으로 가운데 */
-const BgList = styled.div`
-  max-width: 56rem;
-  margin: 0 auto;
-  text-align: left;
-`;
-
-const BgRow = styled.div`
-  display: grid;
-  grid-template-columns: 4.5rem 1fr;
-  gap: 1rem;
-  padding: 1.1rem 0;
-  border-bottom: 1px solid ${C.border};
-  &:first-child {
-    border-top: 1px solid ${C.border};
-  }
-  @media (max-width: 600px) {
-    grid-template-columns: 1fr;
-    gap: 0.35rem;
-  }
-`;
-
-const BgLabel = styled.div`
-  padding-top: 0.15rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: ${C.greenDim};
-`;
-
-const BgText = styled.div`
-  font-size: 0.96rem;
-  line-height: 1.8;
-  color: rgba(255, 255, 255, 0.78);
-  text-wrap: pretty;
-  word-break: keep-all;
-  overflow-wrap: break-word;
-`;
 
 const TopWorkGrid = styled.div`
   display: grid;
@@ -3277,10 +3248,10 @@ const SectionLessons = ({ items }) => (
   </LessonsWrap>
 );
 
-/* Overview — 역할 · 환경 · 규모 → 배경 → 핵심 작업 TOP 3 → 성과 → 대표 화면
+/* Overview — 역할 · 환경 · 규모 · 배경 → 핵심 작업 TOP 3 → 성과 → 대표 화면
    TOP 3 카드는 누르면 해당 탭으로 이동한다 */
 const OverviewSection = ({ project, onImgClick, onSelect }) => {
-  const { overview, metrics, role, environment, scale } = project;
+  const { overview, metrics, role, environment, scale, background } = project;
   const tabLabel = (id) => NAV_ITEMS.find((n) => n.id === id)?.label ?? id;
   return (
     <Section id="metrics">
@@ -3289,28 +3260,19 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
           ["역할", role],
           ["환경", environment],
           ["규모", scale],
-        ].map(([label, value]) => (
-          <MetaStripItem key={label}>
-            <MetaStripLabel>{label}</MetaStripLabel>
-            <MetaStripValue>{typeset(value)}</MetaStripValue>
-          </MetaStripItem>
-        ))}
+          ["배경", background],
+        ]
+          .filter(([, value]) => value)
+          .map(([label, value]) => (
+            <MetaStripItem key={label}>
+              <MetaStripLabel>{label}</MetaStripLabel>
+              <MetaStripValue>{typeset(value)}</MetaStripValue>
+            </MetaStripItem>
+          ))}
       </MetaStrip>
 
       {overview && (
         <>
-          <MainShot>
-            <BlockTitle>배경</BlockTitle>
-            <BgList>
-              {overview.background.map(([label, text]) => (
-                <BgRow key={label}>
-                  <BgLabel>{label}</BgLabel>
-                  <BgText>{typeset(text)}</BgText>
-                </BgRow>
-              ))}
-            </BgList>
-          </MainShot>
-
           <MainShot>
             <BlockTitle>핵심 작업 TOP 3</BlockTitle>
             <TopWorkGrid>
