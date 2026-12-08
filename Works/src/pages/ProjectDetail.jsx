@@ -32,7 +32,7 @@ import {
 
 /* label = 탭 이름 · 큰 제목, desc = 제목 아래 한 줄 설명 */
 const NAV_ITEMS = [
-  { id: "metrics",    label: "Overview",           key: "metrics",       desc: "역할 · 배경 · 핵심 작업 · 성과" },
+  { id: "metrics",    label: "Overview",           key: "metrics", },
   { id: "point",      label: "Point System",       key: "pointSystem",   desc: "받을 때마다 한 건씩 쌓는 포인트 구조" },
   { id: "pointPay",   label: "Point Payment",      key: "pointPayment",  desc: "자격증 결제에 포인트 쓰기" },
   { id: "rollout",    label: "Point Rollout",      key: "pointRollout",  desc: "4개 교육원 동시 오픈" },
