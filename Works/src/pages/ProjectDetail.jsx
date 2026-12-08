@@ -2174,9 +2174,9 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
       <SubLabel>API 호출 현황 — 일 {recruit.apiQuota.dailyLimit}회 한도</SubLabel>
       <StatRow
         items={[
-          { value: String(recruit.apiQuota.dailyLimit), label: "일 제한" },
-          { value: String(recruit.apiQuota.categories), label: "카테고리 수" },
-          { value: String(recruit.apiQuota.maxDailyUsage), label: "최대 사용량 / 일" },
+          { value: String(recruit.apiQuota.dailyLimit), label: "하루 호출 한도" },
+          { value: String(recruit.apiQuota.categories), label: "수집 직무 수" },
+          { value: String(recruit.apiQuota.maxDailyUsage), label: "하루 최대 호출" },
           { value: recruit.apiQuota.efficiency, label: "한도 사용률", highlight: true },
         ]}
       />
