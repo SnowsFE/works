@@ -1302,7 +1302,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         {
           tab: "ai",
           title: "Gemini 등급 분석 큐",
-          desc: "AI 분석이 멈춘 원인 3가지(모델 자동 교체 · 과잉 정지 · 한도 초기화 시각 어긋남)를 고쳐 밀린 517건 전량 복원.",
+          desc: "AI 분석이 멈춘 원인 3가지를 고쳐 밀린 517건 전량 복원 — 모델 자동 교체 · 과잉 정지 · 한도 초기화 시각 어긋남.",
         },
         {
           tab: "systemArch",
@@ -1456,7 +1456,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         ],
         trouble: {
           title: "다국어 동시 송출",
-          cause: "같은 보도자료가 8개 언어로 URL만 달리 올라옴",
+          cause: "영어 원문과 번역본 8개가 URL만 달리 올라옴",
           fix: "언어 감지로 영어 원문 1건만 통과, 실측 9건 → 1건",
         },
       },
@@ -1518,7 +1518,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         {
           badge: "03 · LANG",
           title: "다국어 동시 송출 — 실측 9건 → 1건",
-          desc: "같은 보도자료가 8개 언어로 URL만 달리 올라옴 → 언어 감지로 영어 원문 1건만 통과.",
+          desc: "영어 원문과 번역본 8개가 URL만 달리 올라옴 → 언어 감지로 영어 원문 1건만 통과.",
           accent: "rgba(255,80,80,0.6)",
         },
       ],
@@ -1593,7 +1593,7 @@ if (!(await redis.set('dedup:news:' + url, 1, 'NX', 'EX', WEEK))) return null;
 const storyKey = title.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 120);
 if (!(await redis.set('dedup:story:' + storyKey, 1, 'NX', 'EX', WEEK))) return null;
 
-// 3) 언어: 8개 언어로 뿌린 같은 보도자료 중 영어 원문 1건만 통과
+// 3) 언어: 영어 원문과 번역본 8개 중 원문 1건만 통과
 if (hasNonLatinScript(title)) return null;
 if (await detectLang(title) !== 'en') return null;`,
     },

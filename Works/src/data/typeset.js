@@ -62,18 +62,36 @@ const SOFT_RULES = [
   [new RegExp(`(^|[\\s(])(\\d[\\d,.~]*(?:만|천)?(?:${COUNTER}|${UNIT})) (?=[가-힣])`, "g"), `$1$2${STRONG}`],
   // 세는 대상과 수는 한 덩어리로: "워커 13종", "상태 8종", "티커 541건", "주소 2,772개"
   [new RegExp(`([가-힣]) (?=\\d[\\d,.]*(?:만|천)?(?:${UNIT}|${COUNTER}))`, "g"), `$1${WEAK}`],
+  // 날짜는 뒷말과 함께: "11.27 3개 교육원", "2026.11 오픈"
+  [/(^|[\s(])(\d{1,4}\.\d{1,2}(?:\.\d{1,2})?) (?=[가-힣\d])/g, `$1$2${STRONG}`],
   // 맨 끝 숫자가 홀로 다음 줄로 넘어가지 않게: "오탐 0", "운영비 $0"
   [/([가-힣]) (?=\$?\d[\d,.]*(?:$|[.,·)\u00a0]))/g, `$1${STRONG}`],
   // 영문 이름은 뒤 한글 낱말과 함께: "Redis 장애", "Redis 카운터" — "EventSource 실시간"처럼 길면 그대로 띄운다
-  [/([A-Za-z][A-Za-z0-9.+#]*) (?=[가-힣])/g, `$1${WEAK}`],
+  // 끝이 마침표면 문장 끝이라 묶지 않는다: "ON. 끄지"
+  [/([A-Za-z](?:[A-Za-z0-9.+#]*[A-Za-z0-9+#])?) (?=[가-힣])/g, `$1${WEAK}`],
 ];
 
-// 화면에서 차지하는 폭 어림 — 한글 1, 영문 · 숫자 · 기호 0.55, 붙인 공백 0.3
+// 화면에서 차지하는 폭 어림 — 한글 1, 영문 · 숫자 · 기호 0.55, 공백 0.3
 const widthOf = (s) => {
   let w = 0;
-  for (const c of s) w += /[가-힣]/.test(c) ? 1 : c === WJ ? 0 : c === NB ? 0.3 : 0.55;
+  for (const c of s) w += /[가-힣]/.test(c) ? 1 : c === WJ ? 0 : /\s/.test(c) ? 0.3 : 0.55;
   return w;
 };
+
+// 가운뎃점 목록의 두세 낱말짜리 짧은 항목은 통째로: "중복 지급 · 유니크 인덱스 · 등급 체계"
+// 항목 앞뒤가 분명한 자리(목록 기호 · 문장 부호 · 괄호 · 문장 처음과 끝)만 보고, 가운뎃점에 닿은 항목이나
+// 쉼표 뒤에서 시작해 쉼표 · 마침표 · 문장 끝으로 끝나는 항목만 묶는다: "…, 11.30 자동 공개"
+const WORD = "(?:[^ \\t\\n\\r·,.:;()→—]|[,.](?=\\d))+"; // 숫자 속 쉼표 · 점은 낱말의 일부: "11.30", "1,000P"
+const LIST_ITEM = new RegExp(
+  `(^|${NB}· |[,.:;] |[("'“‘]|${NB}— |→${NB})(${WORD}(?: ${WORD}){1,2})(?=(${NB}·|[,.:;](?:\\s|$)|\\)|${NB}—| →|$))`,
+  "g",
+);
+const glueListItems = (s) =>
+  s.replace(LIST_ITEM, (m, left, item, right) =>
+    (left === `${NB}· ` || right === `${NB}·` || (left === ", " && /^(?:[,.]|$)/.test(right))) && widthOf(item) <= MAX_CHUNK
+      ? left + item.replace(/ /g, NB)
+      : m,
+  );
 
 // 덩어리를 앞에서부터 MAX_CHUNK까지만 잇고, 넘치면 그 자리에서 띄어 쓴다
 const lastSeg = (s) => widthOf(s.slice(s.lastIndexOf(" ") + 1));
@@ -89,7 +107,8 @@ const limitChunks = (s) =>
     .map((chunk, i) => (i % 2 || !/[\ue000\ue001]/.test(chunk) ? chunk : limitChunk(chunk)))
     .join("");
 
-const applyRules = (s) => limitChunks([...HARD_RULES, ...SOFT_RULES].reduce((acc, [re, to]) => acc.replace(re, to), s));
+const run = (rules, s) => rules.reduce((acc, [re, to]) => acc.replace(re, to), s);
+const applyRules = (s) => limitChunks(run(SOFT_RULES, glueListItems(run(HARD_RULES, s))));
 
 /* 문구 하나 — 인라인 코드(`…`) 안은 그대로 둔다 */
 export const typeset = (s) => {

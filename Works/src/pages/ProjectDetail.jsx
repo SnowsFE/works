@@ -973,6 +973,8 @@ const ToggleLabel = styled.span`
   line-height: 1.5;
   word-break: keep-all;
   overflow-wrap: anywhere;
+  /* 두 줄이 되면 줄 길이를 고르게 — 끝줄에 "보안"만 남지 않게 */
+  text-wrap: balance;
 `;
 
 const ToggleChevron = styled.span`
@@ -2161,6 +2163,10 @@ const PartHead = styled.h3`
   }
 `;
 
+/* 취업정보 DB 표 3개의 열 비율 — 열 이름이 짧은 첫째 · 셋째 표는 설명 칸을 넓혀
+   "PK — / 카테고리 / ID"처럼 설명이 세 줄로 갈리지 않게 (가운데 표는 기본 비율) */
+const RECRUIT_TABLE_COLS = ["1fr 0.9fr 1.5fr", undefined, "1.25fr 0.85fr 1.3fr"];
+
 const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
   <Section id="automation">
     <PartHead>
@@ -2197,7 +2203,7 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
       <SubLabel>DB 구조 — 3개 테이블</SubLabel>
       <TwoColGrid cols="1fr 1.6fr 1.2fr" gap="1rem" bp="768px" style={{ marginBottom: "1.5rem" }}>
         {[recruit.tables.group, recruit.tables.result, recruit.tables.visit].map((table, ti) => (
-          <InfoTable key={table.name} {...table} highlight={ti === 1} />
+          <InfoTable key={table.name} {...table} highlight={ti === 1} cols={RECRUIT_TABLE_COLS[ti]} />
         ))}
       </TwoColGrid>
       {recruit.security?.length > 0 && (
@@ -2732,6 +2738,12 @@ const DesignDesc = styled.div`
   color: rgba(255, 255, 255, 0.7);
   white-space: pre-line;
   word-break: keep-all;
+  /* 가운데 정렬이라 두 줄이 되면 줄 길이를 고르게 — 끝줄에 "자동 공개" · "구성"만 남지 않게.
+     문단(줄바꿈)마다 따로 맞추도록 한 줄씩 블록으로 */
+  text-wrap: balance;
+  & > span {
+    display: block;
+  }
 `;
 
 /* 주요 결과 | 트러블슈팅 — 2열, 가운데 세로 구분선. 한쪽만 있으면 1열 */
@@ -2870,7 +2882,13 @@ const CoreBlock = ({ core }) => {
               <DesignItem key={title}>
                 <Icon name={icon} />
                 <DesignTitle>{typeset(title)}</DesignTitle>
-                <DesignDesc>{typeset(desc)}</DesignDesc>
+                <DesignDesc>
+                  {typeset(desc)
+                    .split("\n")
+                    .map((line) => (
+                      <span key={line}>{line}</span>
+                    ))}
+                </DesignDesc>
               </DesignItem>
             ))}
           </DesignGrid>
