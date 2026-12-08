@@ -1502,6 +1502,11 @@ const MetaStrip = styled.div`
 
 const MetaStripItem = styled.div`
   padding: 0 1.2rem;
+  /* 배경 칸이 두 줄이라 키가 커도 나머지 칸 글씨가 위에 붙지 않고 세로 가운데에 오게.
+     칸 자체는 줄 높이만큼 늘어나 있어 사이 구분선은 끝까지 이어진다 */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   /* 배경 칸 — "왜 만들었나"라 옅은 초록 상자 · 초록 라벨로 따로 눈에 띄게 */
   ${MetaStrip} > && {
     ${({ $accent }) =>

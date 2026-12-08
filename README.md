@@ -38,7 +38,7 @@
 
 > 시총 5억 달러 이하 미국 소형주의 뉴스와 SEC 공시를 수집해, 티커빔 · 인수합병 같은 호재 신호를 AI가 등급으로 매기고 실시간으로 보여주는 뉴스매매 서비스
 
-**개인 프로젝트 · 2026.06 — 현재** &nbsp;|&nbsp; 기획 · 백엔드 · 프론트엔드 · 인프라 1인 개발 &nbsp;|&nbsp; [microradar.kr](https://microradar.kr)
+**개인 프로젝트 · 2026.06 — 현재** &nbsp;|&nbsp; 기획 · 풀스택 · 인프라 1인 개발 &nbsp;|&nbsp; [microradar.kr](https://microradar.kr)
 
 | 지표 | 내용 |
 | :-- | :-- |
