@@ -3284,8 +3284,8 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
       <MetaStrip>
         {[
           ["역할", role],
-          ["환경", environment],
-          ["규모", scale],
+          ["기술", environment],
+          ["운영", scale],
           ["배경", background],
         ]
           .filter(([, value]) => value)

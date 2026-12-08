@@ -38,7 +38,7 @@ const projectsData = [
     /* 상단 핵심 성과 한 줄 */
     highlight: "열정 포인트 11월 30일 00시 4개 교육원 동시 오픈 · 기존 수강생 약 1만 명에게 포인트 일괄 지급",
     role: "풀스택 개발 · DB 설계 · 성능 최적화",
-    environment: "Classic ASP · MSSQL · 실서버 운영",
+    environment: "Classic ASP · MSSQL",
     scale: "4개 교육원 · 180개 과정 · 실사용자 대상",
     background: "교육원마다 DB가 따로인 오래된 시스템에, 실제 회원이 쓰는 중에 새 기능 추가",
 
