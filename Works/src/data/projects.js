@@ -1296,7 +1296,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         {
           tab: "ai",
           title: "AI 호재 등급 분석",
-          desc: "구글의 예고 없는 모델 교체 · 한도 초과 시 6시간 정지 · 한도 초기화 시각 착오로 분석이 멈춤. 세 곳을 고쳐 밀린 뉴스 517건 모두 분석.",
+          desc: "무료 AI 한도 때문에 분석이 멈추는 문제 해결. 모델 버전 고정 · 정지 시간 6시간 → 1시간으로 밀린 뉴스 517건 모두 분석.",
         },
         {
           tab: "systemArch",
