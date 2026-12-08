@@ -3551,7 +3551,7 @@ const CollectionSection = ({ data, onImgClick }) => (
       <BadgeCards items={data.dedup} />
     </MoreToggle>
 
-    <MoreToggle label="노이즈 필터 · DB 구조">
+    <MoreToggle label="걸러 내는 기준 · DB 구조">
       <FeatureCards items={data.features} />
       <SubLabel>DB 구조 — 뉴스 · 공시</SubLabel>
       <TwoColGrid gap="1rem" style={{ marginBottom: "1.5rem", alignItems: "start" }}>

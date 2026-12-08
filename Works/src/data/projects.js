@@ -1291,7 +1291,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         {
           tab: "collect",
           title: "1차 보도자료 직수집 파이프라인",
-          desc: "PR 와이어 3곳 · SEC 공시를 직접 수집해 2차 매체보다 먼저 원문 확보. 대형주 · 노이즈 기사는 수집 단계에서 제외.",
+          desc: "보도자료 배포처 3곳 · SEC 공시를 직접 수집해 2차 매체보다 먼저 원문 확보. 대형주 · 매매와 상관없는 기사는 수집 단계에서 제외.",
         },
         {
           tab: "ai",
@@ -1324,7 +1324,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         before: "뉴스 소스가 Benzinga · Yahoo 2차 매체 하나",
         arrow: "2차 매체 → 1차 보도자료",
         value: "30초",
-        desc: "PR 와이어 3곳을 직접 수집해 2차 매체보다 먼저 원문을 30초 주기로 확보",
+        desc: "보도자료 배포처 3곳을 직접 수집해 2차 매체보다 먼저 원문을 30초 주기로 확보",
       },
       {
         before: "AI 분석이 한도 초과(429)로 멈춰 적체",
@@ -1401,7 +1401,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         },
         {
           tier: "EXTERNAL",
-          name: "SEC EDGAR · PR 와이어 · Finnhub · FINRA · Gemini · Telegram",
+          name: "SEC EDGAR · 보도자료 배포처 · Finnhub · FINRA · Gemini · Telegram",
           desc: "전부 무료 티어 — 각 API의 한도가 곧 폴링 주기 설계 제약",
           accent: "rgba(255,80,80,0.6)",
         },
@@ -1431,7 +1431,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       /* 탭 맨 위 핵심 블록 — 기존 파이프라인 · 중복 제거 · 필터 문구에서만 뽑았다 */
       core: {
         flow: [
-          ["download", "수집", "PR 와이어 · SEC · Finnhub"],
+          ["download", "수집", "보도자료 배포처 · SEC · Finnhub"],
           ["copy", "중복 제거", "URL · 같은 사건 · 언어"],
           ["pipeline", "시총 게이트", "$500M 이하"],
           ["database", "저장", "MySQL"],
@@ -1446,7 +1446,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         results: [
           ["1차 보도자료 30초 주기 수집", "2차 매체보다 먼저 원문 확보"],
           ["공시 2종 → 5종", "8-K · S-1 · S-3 · 424B · SC 13D"],
-          ["노이즈는 수집 단계에서 제외", "급등락 목록 · 시황 기사 69건 · 집단소송 광고 12건 · 거래 불가 종목 79건 정리"],
+          ["매매와 상관없는 기사는 수집 단계에서 제외", "급등락 목록 · 시황 기사 69건 · 집단소송 광고 12건 · 거래 불가 종목 79건 정리"],
         ],
         trouble: {
           title: "다국어 동시 송출",
@@ -1459,7 +1459,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         desc: "뉴스 소스가 2차 매체를 모은 Finnhub 하나뿐이라 1차 보도자료를 놓쳤고, 공시도 8-K · S-1 두 종뿐이었다.",
       },
       solution:
-        "PR 와이어 3곳을 직접 수집해 원문을 먼저 잡고, 공시는 5종으로 넓혔다. 늘어난 양은 SEC 본문 다운로드 전에 시총 게이트를 걸어 대형주부터 걸러낸다.",
+        "보도자료 배포처 3곳을 직접 수집해 원문을 먼저 잡고, 공시는 5종으로 넓혔다. 늘어난 양은 SEC 본문 다운로드 전에 시총 기준으로 대형주부터 걸러낸다.",
       sources: [
         {
           key: "PR WIRE ×3",
@@ -1528,7 +1528,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
           accent: "rgba(100,160,255,0.3)",
         },
         {
-          label: "집계성 노이즈 배제",
+          label: "여러 종목을 묶은 기사 제외",
           desc: "급등락 리스트 · 시황 기사는 특정 종목 소식이 아니라 수집 단계에서 제외 — 69건 정리.",
           accent: "rgba(255,160,60,0.3)",
         },
@@ -1994,7 +1994,7 @@ if (await detectLang(title) !== 'en') return null;`,
       {
         date: "2026.07.15",
         content: "1차 보도자료 직수집",
-        detail: "PR 와이어 3곳 추가, 공시에도 시총 게이트 적용, 단일 페이지 통합 · SEO 정비",
+        detail: "보도자료 배포처 3곳 추가, 공시에도 시총 게이트 적용, 단일 페이지 통합 · SEO 정비",
       },
       {
         date: "2026.07.20",
