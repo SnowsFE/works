@@ -1296,7 +1296,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         {
           tab: "ai",
           title: "AI 호재 등급 분석",
-          desc: "무료 AI 한도 때문에 분석이 멈추는 문제 해결. 모델 버전 고정 · 정지 시간 6시간 → 1시간으로 밀린 뉴스 517건 모두 분석.",
+          desc: "뉴스 · 공시가 들어오면 AI가 본문을 읽고 호재 정도를 S~D 등급으로 매김. 무료 한도 안에서 멈추지 않고 분석.",
         },
         {
           tab: "systemArch",
