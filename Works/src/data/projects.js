@@ -509,7 +509,7 @@ const projectsData = [
         {
           badge: "01 · HOLD",
           title: "적용하는 순간 보류",
-          desc: "적용 시 잠금 안에서 잔액을 다시 계산하고 로트에서 미리 차감.\n카드는 30분, 가상계좌는 4일 안에 결제하지 않으면 자동 반환해 포인트 유실 없음.",
+          desc: "적용 시 잠금 안에서 잔액을 다시 계산하고 로트에서 미리 차감.\n카드는 30분, 가상계좌는 4일 안에 결제하지 않으면 자동 반환.",
           accent: "rgba(255,160,60,0.6)",
         },
         {
@@ -1180,7 +1180,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       {
         date: "2024.12",
         content: "입사 · 온보딩",
-        detail: "신규 과정 개설 업무 숙지, Classic ASP 기술 숙련",
+        detail: "신규 과정 개설 업무 숙지",
       },
       {
         date: "2025.02",
@@ -1190,7 +1190,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       {
         date: "2025.04",
         content: "LEI 리뉴얼 착수",
-        detail: "Classic ASP + React 연동 성공, IA 설계, 날씨 API 연동",
+        detail: "Classic ASP + React 연동, IA 설계, 날씨 API 연동",
       },
       {
         date: "2025.07",
@@ -1296,7 +1296,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         {
           tab: "ai",
           title: "AI 호재 등급 분석",
-          desc: "뉴스 · 공시가 들어오면 AI가 본문을 읽고 호재 정도를 S~D 등급으로 매김. 무료 한도 안에서 멈추지 않고 분석.",
+          desc: "뉴스 · 공시가 들어오면 AI가 본문을 읽고 호재 정도를 S~D 등급으로 매김.",
         },
         {
           tab: "systemArch",
@@ -1364,7 +1364,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       },
       issue: {
         label: "1GB 단일 VM · 무료 티어 제약",
-        desc: "1GB 무료 VM 한 대에 API · DB · 캐시 · 워커 13종을 모두 올려야 했다. 메모리 · API 한도 · 서버 노출을 함께 고려해야 하는 상황.",
+        desc: "1GB 무료 VM 한 대에 API · DB · 캐시 · 워커 13종을 모두 올려야 했다.",
       },
       solution:
         "계층별로 역할을 나눴다. Cloudflare가 서버를 가리고, Nginx는 SSE만 버퍼링을 끄고, Node는 API 한도에서 역산한 주기로 워커를 돌리며, Redis는 중복 제거 · 카운터 · 캐시에만 쓴다.",
@@ -1879,7 +1879,7 @@ if (await detectLang(title) !== 'en') return null;`,
     /* Stack 탭 — 할 줄 아는 것 카드: 아이콘 · 한 줄 제목 · 한 줄 기술 */
     capabilities: [
       { icon: "stream", title: "실시간 스트리밍 — 제목 먼저, 등급은 나중에", tech: "SSE · EventSource · Nginx" },
-      { icon: "batch", title: "외부 API 한도 운영 — 무료 한도로 AI 분석 상시 운영", tech: "Gemini API · Redis 카운터 · node-cron" },
+      { icon: "batch", title: "외부 API 한도 운영 — 무료 한도로 하루 AI 호출 330회", tech: "Gemini API · Redis 카운터 · node-cron" },
       { icon: "pipeline", title: "수집 파이프라인 — 1차 보도자료 30초 주기 수집", tech: "RSS · SEC EDGAR · Redis 중복 제거" },
       { icon: "shieldCheck", title: "공개 서비스 보안 — 서버 IP를 알아도 직접 접속 불가", tech: "Cloudflare · iptables · Helmet · Rate Limit" },
     ],
@@ -2029,7 +2029,7 @@ if (await detectLang(title) !== 'en') return null;`,
       {
         date: "2026.12 현재",
         content: "상시 운영",
-        detail: "실시간 피드 무중단 가동, 운영 비용 $0 유지",
+        detail: "운영 비용 $0 유지",
       },
     ],
   },
