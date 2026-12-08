@@ -1270,7 +1270,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     tagline:
       "미국 소형주 뉴스 · 공시 수집부터 AI 호재 분석 · 실시간 알림까지, 무료 티어만으로 운영하는 뉴스매매용 실서비스",
     /* 상단 핵심 성과 한 줄 */
-    highlight: "1차 보도자료 30초 주기 수집 · 밀린 AI 분석 517건 전량 복원 · 월 운영비 $0",
+    highlight: "보도자료 원문을 30초마다 수집해 2차 매체보다 먼저 호재 노출 · 월 운영비 $0",
     role: "1인 개발 · 기획 · 백엔드 · 프론트엔드 · 인프라",
     environment: "Node.js · React · MySQL · Redis · OCI",
     scale: "실서비스 운영 중 · microradar.kr",
