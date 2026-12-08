@@ -32,7 +32,7 @@ import {
 
 /* label = 탭 이름 · 큰 제목, desc = 제목 아래 한 줄 설명 */
 const NAV_ITEMS = [
-  { id: "metrics",    label: "Overview",           key: "metrics", },
+  { id: "metrics",    label: "Overview",           key: "overview", },
   { id: "point",      label: "Point System",       key: "pointSystem",   desc: "받을 때마다 한 건씩 쌓는 포인트 구조" },
   { id: "pointPay",   label: "Point Payment",      key: "pointPayment",  desc: "자격증 결제에 포인트 쓰기" },
   { id: "rollout",    label: "Point Rollout",      key: "pointRollout",  desc: "4개 교육원 동시 오픈" },
@@ -1715,54 +1715,6 @@ const CodeBlock = ({ lang, label, code, highlightAs }) => (
 );
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   섹션 — 핵심 지표
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-
-const MetricsGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(${({ $count }) => ($count === 4 ? 2 : 3)}, minmax(0, 1fr));
-  gap: 1rem;
-  @media (max-width: 768px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-`;
-
-const MetricCard = styled.div`
-  padding: 1.6rem 1.6rem 1.5rem;
-  background: ${C.bgCard};
-  border: 1px solid ${C.border};
-  border-radius: 16px;
-`;
-
-const MetricBefore = styled.div`
-  margin-bottom: 0.4rem;
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.5);
-  word-break: keep-all;
-`;
-const MetricArrow = styled.div`
-  margin-bottom: 0.9rem;
-  font-size: 0.8rem;
-  color: ${C.greenDim};
-`;
-const MetricValue = styled.div`
-  margin-bottom: 0.8rem;
-  font-size: ${({ $long }) => ($long ? "1.8rem" : "2.6rem")};
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.5px;
-  /* 카드 세 장이 한 줄에 서는 가장 좁은 폭(769px 부근)에서 "288회/일"이 두 줄로 갈라졌다 → 큰 숫자는 한 줄로 */
-  white-space: nowrap;
-  color: ${C.green};
-`;
-const MetricDesc = styled.div`
-  font-size: 0.92rem;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.7);
-  word-break: keep-all;
-`;
-
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    섹션 — 아키텍처
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
@@ -3153,10 +3105,13 @@ const ShotGallery = ({ group, onImgClick }) => {
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    섹션 — Overview
-   역할 · 환경 · 규모 · 배경 → 내가 한 일 TOP 3 → 성과 → 배운 점
+   역할 · 기술 · 운영 · 배경 → 핵심 작업 TOP 3(한 일 + 결과 숫자) → 대표 화면
    TOP 3 카드는 누르면 해당 탭으로 이동한다.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
+/* 카드 안 줄(번호 · 숫자 · 숫자 설명 · 제목+설명 · 링크)을 subgrid로 옆 카드와 맞춘다
+   — 숫자 설명이 한 카드만 두 줄이 돼도 제목 시작 · 링크 높이가 어긋나지 않게.
+   제목과 설명은 한 칸으로 묶어, 한 카드 제목만 두 줄일 때 옆 카드 설명 위에 빈칸이 생기지 않게 */
 const TopWorkGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3167,9 +3122,10 @@ const TopWorkGrid = styled.div`
 `;
 
 const TopWorkCard = styled.button`
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  row-gap: 0;
   padding: 1.5rem 1.5rem 1.3rem;
   text-align: left;
   font: inherit;
@@ -3189,12 +3145,35 @@ const TopWorkCard = styled.button`
 `;
 
 const TopWorkNum = styled.div`
+  margin-bottom: 0.9rem;
   font-size: 0.8rem;
   font-weight: 600;
   color: ${C.greenDim};
 `;
 
+const TopWorkValue = styled.div`
+  margin-bottom: 0.6rem;
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.5px;
+  /* 카드가 가장 좁을 때도 "288회/일" · "약 1만 명"이 두 줄로 갈라지지 않게 */
+  white-space: nowrap;
+  color: ${C.green};
+`;
+
+const TopWorkValueLabel = styled.div`
+  padding-bottom: 1.1rem;
+  margin-bottom: 1.1rem;
+  border-bottom: 1px solid ${C.border};
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.55);
+  word-break: keep-all;
+`;
+
 const TopWorkTitle = styled.div`
+  margin-bottom: 0.6rem;
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.5;
@@ -3203,7 +3182,7 @@ const TopWorkTitle = styled.div`
 `;
 
 const TopWorkDesc = styled.div`
-  flex: 1;
+  margin-bottom: 0.9rem;
   font-size: 0.92rem;
   line-height: 1.75;
   color: rgba(255, 255, 255, 0.7);
@@ -3212,6 +3191,7 @@ const TopWorkDesc = styled.div`
 `;
 
 const TopWorkLink = styled.div`
+  align-self: end;
   font-size: 0.8rem;
   color: rgba(255, 255, 255, 0.6);
   transition: color 0.2s;
@@ -3274,10 +3254,10 @@ const SectionLessons = ({ items }) => (
   </LessonsWrap>
 );
 
-/* Overview — 역할 · 환경 · 규모 · 배경 → 핵심 작업 TOP 3 → 성과 → 대표 화면
+/* Overview — 역할 · 기술 · 운영 · 배경 → 핵심 작업 TOP 3(한 일 + 결과 숫자) → 대표 화면
    TOP 3 카드는 누르면 해당 탭으로 이동한다 */
 const OverviewSection = ({ project, onImgClick, onSelect }) => {
-  const { overview, metrics, role, environment, scale, background } = project;
+  const { overview, role, environment, scale, background } = project;
   const tabLabel = (id) => NAV_ITEMS.find((n) => n.id === id)?.label ?? id;
   return (
     <Section id="metrics">
@@ -3305,8 +3285,12 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
               {overview.topWorks.map((w, i) => (
                 <TopWorkCard key={w.tab} type="button" onClick={() => onSelect(w.tab)}>
                   <TopWorkNum>{String(i + 1).padStart(2, "0")}</TopWorkNum>
-                  <TopWorkTitle>{typeset(w.title)}</TopWorkTitle>
-                  <TopWorkDesc>{typeset(w.desc)}</TopWorkDesc>
+                  <TopWorkValue>{w.value}</TopWorkValue>
+                  <TopWorkValueLabel>{typeset(w.valueLabel)}</TopWorkValueLabel>
+                  <div>
+                    <TopWorkTitle>{typeset(w.title)}</TopWorkTitle>
+                    <TopWorkDesc>{typeset(w.desc)}</TopWorkDesc>
+                  </div>
                   <TopWorkLink>{tabLabel(w.tab)} 탭에서 자세히 보기 →</TopWorkLink>
                 </TopWorkCard>
               ))}
@@ -3314,20 +3298,6 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
           </MainShot>
         </>
       )}
-
-      <MainShot>
-        <BlockTitle>성과</BlockTitle>
-        <MetricsGrid $count={metrics.length}>
-          {metrics.map((m) => (
-            <MetricCard key={m.value}>
-              <MetricBefore>{typeset(m.before)}</MetricBefore>
-              <MetricArrow>{m.arrow}</MetricArrow>
-              <MetricValue $long={m.value.length > 6}>{m.value}</MetricValue>
-              <MetricDesc>{typeset(m.desc)}</MetricDesc>
-            </MetricCard>
-          ))}
-        </MetricsGrid>
-      </MainShot>
 
       {overview?.cover && (
         <MainShot>
