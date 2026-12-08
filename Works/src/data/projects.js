@@ -1268,13 +1268,13 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     period: "2026.06 — 현재",
     heroNote: "개인 프로젝트",
     tagline:
-      "미국 소형주 뉴스 · 공시를 수집 · AI 호재 분석 · 실시간 전송까지 혼자 만들고, 무료 티어만으로 운영하는 뉴스매매용 실서비스",
+      "미국 소형주 뉴스 · 공시를 수집 · AI 호재 분석 · 실시간 전송까지 만들고, 무료 티어만으로 운영하는 뉴스매매용 실서비스",
     /* 상단 핵심 성과 한 줄 */
     highlight: "1차 보도자료 30초 주기 수집 · 밀린 AI 분석 517건 전량 복원 · 월 운영비 $0",
     role: "1인 개발 · 기획 · 백엔드 · 프론트엔드 · 인프라",
     environment: "Node.js · React · MySQL · Redis · OCI",
     scale: "실서비스 운영 중 · microradar.kr",
-    background: "소형주 호재 뉴스가 2차 매체를 거쳐 늦게 뜨는 문제를, 혼자 고정비 0으로 해결",
+    background: "소형주 호재 뉴스가 2차 매체를 거쳐 늦게 뜨는 문제를, 고정비 0으로 해결",
 
     /* Overview 탭 — 대표 화면 · 내가 한 일 TOP 3 · 배운 점 (배경은 맨 위 역할 · 환경 · 규모 옆 한 줄) */
     overview: {
