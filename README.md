@@ -30,7 +30,7 @@
 
 **주요 작업** &nbsp;열정 포인트 · 1:1 게시판 리뉴얼 · 취업정보센터 · 팝업 관리 · 답변 템플릿
 
-`Classic ASP` `MSSQL` `사람인 REST API` `Windows Scheduler` `JavaScript`
+`JavaScript` `HTML5` `CSS3` `반응형 웹` `Classic ASP` `MSSQL`
 
 <br />
 
@@ -46,7 +46,7 @@
 | **30초** | 보도자료 배포처 3곳 · SEC 공시를 직접 수집하는 주기 — 2차 매체보다 먼저 원문 확보 |
 | **517건** | 구글의 모델 교체로 AI 분석이 멈춘 사이 밀린 뉴스 — 모델 버전 고정 · 쉬는 시간 6시간 → 1시간으로 모두 분석 |
 
-`Node.js` `React` `MySQL` `Redis` `SSE` `Gemini API`
+`React` `TypeScript` `SSE` `Node.js` `MySQL` `Redis`
 
 <br />
 

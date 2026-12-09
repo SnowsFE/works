@@ -26,9 +26,9 @@ const projectsData = [
     /* 메인 카드 2줄 요약 */
     cardPoints: [
       "포인트 시스템 설계 · 4개 교육원 동시 오픈 · 수강생 약 1만 명 포인트 지급",
-      "게시판 목록 7~8초 → 1~2초 · 채용 공고 API 배치 자동화",
+      "게시판 목록 7~8초 → 1~2초 · Lighthouse SEO 100점",
     ],
-    stack: ["Classic ASP", "MSSQL", "사람인 REST API", "Windows Scheduler", "JavaScript"],
+    stack: ["JavaScript", "HTML5", "CSS3", "반응형 웹", "Classic ASP", "MSSQL"],
 
     /* 상세 뷰 필드 */
     title: "한국교육평가원",
@@ -38,7 +38,7 @@ const projectsData = [
     /* 상단 핵심 성과 한 줄 */
     highlight: "학습 리워드 '열정 포인트' 11월\u00a030일\u00a000시 4개 교육원 동시 오픈 · 기존 수강생 약 1만 명에게 포인트 일괄 지급",
     role: "풀스택 개발 · DB 설계 · 성능 최적화",
-    environment: "Classic ASP · MSSQL",
+    environment: "JavaScript · Classic ASP · MSSQL",
     scale: "4개 교육원 · 180개 과정 · 실사용자 대상",
     background: "교육원마다 DB가 따로인 오래된 시스템에, 실제 회원이 쓰는 중에 새 기능 추가",
 
@@ -433,7 +433,7 @@ const projectsData = [
           ["shieldCheck", "금액은 서버가 다시 계산", "화면에서 온 금액은 쓰지 않고 다시 조회\n하나라도 어긋나면 전부 되돌림"],
         ],
         results: [
-          ["부분 환불까지 정확히 되돌림", "차감 내역이 과정 단위로 남음"],
+          ["환불 복구는 설정 스위치로 켜고 끔", "차감 내역이 과정 단위로 남아 부분 환불도 계산 가능"],
           ["결제 실패 · 이탈에도 포인트 유실 없음", "나가면 바로 반환 · 반환\u00a0요청이\u00a0빠져도 30분 뒤 자동 반환"],
           ["포인트 없는 결제도 같은 상태값으로 관리", "8가지 상태로 포인트 · 일반 결제 흐름 통합"],
         ],
@@ -444,7 +444,7 @@ const projectsData = [
         },
       },
       solution:
-        "결제를 미리 차감하는 HOLD, 승인 뒤 확정하는 CONFIRMED, 실패 시 반환하는 RELEASED 3단계로 나눴다. 회원 잠금 안에서 잔액을 다시 확인하고, 과정별로 먼저 받은 적립\u00a0건부터 차감한다. 차감 내역이 적립\u00a0건 · 과정 단위로 남아 부분 환불도 정확히 되돌린다. 가상계좌는 기존 입금 통보 코드를 건드리지 않고, 매분 크론이 입금 완료된 주문은 확정 · 적립하고 기한 + 2시간이 지난 미입금 주문은 반환한다. 결제 없이 30분이 지난 보류도 같은 크론이 반환한다.",
+        "결제를 미리 차감하는 HOLD, 승인 뒤 확정하는 CONFIRMED, 실패 시 반환하는 RELEASED 3단계로 나눴다. 회원 잠금 안에서 잔액을 다시 확인하고, 과정별로 먼저 받은 적립\u00a0건부터 차감한다. 차감 내역이 적립\u00a0건 · 과정 단위로 남아, 환불 복구를 켜면 부분 환불도 정확히 되돌린다. 가상계좌는 기존 입금 통보 코드를 건드리지 않고, 매분 크론이 입금 완료된 주문은 확정 · 적립하고 기한 + 2시간이 지난 미입금 주문은 반환한다. 결제 없이 30분이 지난 보류도 같은 크론이 반환한다.",
       stats: [
         { value: "8", label: "결제 상태값" },
         { value: "1분 이내", label: "가상계좌 입금 후 포인트 확정" },
@@ -1092,7 +1092,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     /* Stack 탭 — 할 줄 아는 것 카드: 아이콘 · 한 줄 제목 · 한 줄 기술 */
     capabilities: [
       { icon: "lock", title: "동시성 제어 - 이중 결제 · 중복 지급 차단", tech: "트랜잭션 잠금 · 유니크 인덱스 · CHECK 제약" },
-      { icon: "migrate", title: "레거시 무중단 이식 - 4개 교육원 같은 시각 오픈", tech: "Classic ASP · EUC-KR · UTF-8 · 날짜 조건 공개" },
+      { icon: "migrate", title: "레거시 이식 - 4개 교육원 같은 시각 오픈", tech: "Classic ASP · EUC-KR · UTF-8 · 날짜 조건 공개" },
       { icon: "batch", title: "외부 API 배치 - 채용 공고 1시간마다 자동 수집", tech: "사람인 REST API · Windows Task Scheduler" },
       { icon: "speed", title: "쿼리 최적화 - 게시판 목록 7~8초 → 1~2초", tech: "CTE · UNION ALL · ROW_NUMBER() 페이징 · 복합 인덱스" },
     ],
@@ -1121,7 +1121,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
           "ADODB.Command",
           "파라미터화 쿼리",
           "Session 인증",
-          "adminLevel 권한",
+          "관리자 등급별 권한",
           "SQL Injection 방어",
           "서버 간 환불 연동 API",
           "결제 금액 서버 검증",
@@ -1252,7 +1252,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       "새 뉴스는 새로고침 없이 바로 표시",
       "수집부터 배포까지 1인 개발 · 월 운영비 $0",
     ],
-    stack: ["Node.js", "React", "MySQL", "Redis", "SSE", "Gemini API"],
+    stack: ["React", "TypeScript", "SSE", "Node.js", "MySQL", "Redis"],
 
     /* 상세 뷰 필드 */
     title: "마이크로레이더",
@@ -1263,7 +1263,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     /* 상단 핵심 성과 한 줄 */
     highlight: "보도자료 원문을 30초마다 수집해 2차 매체보다 먼저 호재 노출 · 월 운영비 $0",
     role: "1인 개발 · 기획 · 풀스택 · 인프라",
-    environment: "Node.js · React · MySQL · Redis · OCI",
+    environment: "React · TypeScript · Node.js · MySQL · Redis",
     scale: "실서비스 운영 중 · microradar.kr",
     background: "국내\u00a0뉴스\u00a0서비스는 유료\u00a0·\u00a0광고가\u00a0많고 사이트마다 올라오는\u00a0기사도\u00a0달라서, 소형주\u00a0급등\u00a0호재만\u00a0보려고 직접\u00a0개발",
 
@@ -1281,13 +1281,6 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       /* 핵심 작업 TOP 3 — 한 일과 그 결과 숫자를 카드 한 장에 */
       topWorks: [
         {
-          tab: "systemArch",
-          value: "$0",
-          valueLabel: "서버 · 데이터 · AI 월 운영비",
-          title: "메모리 1GB 무료 서버 한 대로 운영",
-          desc: "DB · 캐시에 수집 · 알림 등 프로그램\u00a013종까지 서버 한 대에 올림. 무료 API 한도에 맞춰 수집 주기를 정함.",
-        },
-        {
           tab: "collect",
           value: "30초",
           valueLabel: "보도자료 원문 수집 주기",
@@ -1299,7 +1292,14 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
           value: "517건",
           valueLabel: "분석이 멈춘 사이 밀린 뉴스 모두 분석",
           title: "AI 호재 등급 분석",
-          desc: "뉴스 · 공시가 들어오면 AI가 본문을 읽고 호재 정도를 S~D 등급으로 매김.\n밀린 517건은 장이 쉬는 주말에 몰아서 분석 · 모델 2개로 하루\u00a0500\u00a0+\u00a0500회.",
+          desc: "뉴스 · 공시가 들어오면 AI가 본문을 읽고 호재 정도를 S~D 등급으로 매김.\n밀린 517건은 장이 쉬는 주말에 몰아서 분석 · 모델 2개로 하루\u00a0최대\u00a0500\u00a0+\u00a0500회.",
+        },
+        {
+          tab: "realtime",
+          value: "즉시",
+          valueLabel: "새 뉴스 표시 · 전에는 AI 분석 수십 초 뒤",
+          title: "실시간 스트리밍 - 제목\u00a0먼저, 등급은 나중에",
+          desc: "수집 즉시 제목 · 원문 링크를 보내고, 분석이 끝나면 같은 뉴스에 등급 · 요약만 덧씌움. 화면 복귀 · 네트워크 복구 때 연결이 끊겨 있으면 강제 재연결.",
         },
       ],
     },
@@ -1307,7 +1307,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     /* 배운 점 — 탭 id별로 해당 탭 맨 아래에 표시 */
     lessons: {
       systemArch: [
-        "무료 API만 쓰다 보니 한도에 걸려 분석이 자주 멈췄다. 한도를 피해 가는 방법을 찾기보다, 하루에 쓸 수 있는 호출 수에서 거꾸로 수집 주기를 계산해 처음부터 한도 안에서 돌게 만드는 게 답이었다.",
+        "무료 API만 쓰다 보니 한도에 걸려 분석이 자주 멈췄다. 하루에 쓸 수 있는 호출 수에서 거꾸로 수집 주기를 계산해 처음부터 한도 안에서 돌게 만드는 게 답이었다.",
       ],
       ai: [
         "AI 모델을 \"최신 버전\" 별칭으로 지정해 뒀다가, 구글이 예고 없이 그 별칭을 다른 모델로 바꾸면서 분석이 멈췄다. 내 코드는 그대로여도 외부 서비스 때문에 멈출 수 있다는 걸 알았고, 지금은 버전을 꼭 고정해서 쓴다.",
@@ -1360,13 +1360,13 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         },
         {
           tier: "WEB",
-          name: "Nginx :443",
+          name: "Nginx",
           desc: "/api 리버스 프록시, SSE 경로만 버퍼링 해제, SPA 폴백",
           accent: "rgba(0,242,96,0.6)",
         },
         {
           tier: "APP",
-          name: "Node.js + Express · PM2 :4000",
+          name: "Node.js + Express · PM2",
           desc: "REST · SSE · 수집 · AI 큐 · 텔레그램 봇 등 워커 13종, 내부 바인딩으로 Nginx만 접근",
           accent: "rgba(0,242,96,0.6)",
         },
@@ -1721,11 +1721,11 @@ if (await detectLang(title) !== 'en') return null;`,
         ],
         design: [
           ["split", "노출 2단계", "수집 즉시 제목 · 원문 링크 송출\n분석이 끝나면 같은 뉴스에 등급 · 요약만 덧씌움"],
-          ["stream", "스트림 1개로 통합", "브라우저 연결 제한 도메인당 6개\n뉴스 · 공시를 연결 하나로 전송"],
+          ["stream", "스트림 1개로 통합", "HTTP/1.1 브라우저 연결 제한 도메인당 6개\n뉴스 · 공시를 연결 하나로 전송"],
           ["pipeline", "들어온 항목도 필터 재검사", "지금 보는 필터에 맞는 것만 추가\n걸러졌던 항목에 등급이 붙으면 다시 받아 삽입"],
         ],
         results: [
-          ["새로고침 없이 속보 즉시 노출", "처리 시간은 같아도 훨씬 빠르게 체감"],
+          ["새로고침 없이 속보 즉시 노출", "AI 분석 수십 초를 기다리지 않고 제목 먼저 표시"],
           ["다른 브라우저 탭에 있어도 새 글 수 표시", "탭 제목에 (3)처럼 · 마지막으로 본 뒤 발행된 것만 집계"],
         ],
         trouble: {
@@ -1778,7 +1778,7 @@ if (await detectLang(title) !== 'en') return null;`,
         },
         {
           label: "스트림 1개로 통합",
-          desc: "도메인당 6개인 브라우저 SSE 연결 제한 때문에 뉴스 · 공시를 한 스트림으로 통합.",
+          desc: "HTTP/1.1에서는 브라우저 연결이 도메인당 6개로 제한돼 뉴스 · 공시를 한 스트림으로 통합.",
           accent: "rgba(190,120,255,0.3)",
         },
       ],
@@ -1954,7 +1954,7 @@ if (await detectLang(title) !== 'en') return null;`,
         detail: "아키텍처 · DB 스키마 · API 명세 · AI 파이프라인을 코드보다 먼저 문서화, 모노레포 구조 확정",
       },
       {
-        date: "2026.07 초",
+        date: "2026.07",
         content: "백엔드 MVP",
         detail: "SEC · Finnhub 수집, Gemini 분석 큐, REST API + SSE 스트림 완성",
       },
@@ -2004,7 +2004,7 @@ if (await detectLang(title) !== 'en') return null;`,
         detail: "크롤러용 사전 렌더링 · 검색엔진용 사이트맵 주소 2,772개, 밀린\u00a0뉴스\u00a0473건 주말 일괄 분석, 실적 · 어닝콜 탭",
       },
       {
-        date: "2026.12 현재",
+        date: "2026.12",
         content: "상시 운영",
         detail: "운영 비용 $0 유지",
       },
