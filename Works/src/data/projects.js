@@ -1306,7 +1306,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     /* 배운 점 — 탭 id별로 해당 탭 맨 아래에 표시 */
     lessons: {
       systemArch: [
-        "무료 API만 쓰다 보니 한도에 걸려 분석이 자주 멈췄다. 하루에 쓸 수 있는 호출 수에서 거꾸로 수집 주기를 계산해 처음부터 한도 안에서 돌게 만드는 게 답이었다.",
+        "무료 AI 한도로는 들어오는 뉴스를 그날 다 분석할 수 없는 날이 있었다. 다 처리하려 하기보다 최신 것부터 분석하고, 밀린 건은 장이 쉬는 주말에 몰아서 처리하는 쪽이 현실적인 답이었다.",
       ],
       ai: [
         "AI 모델을 \"최신 버전\" 별칭으로 지정해 뒀다가, 구글이 예고 없이 그 별칭을 다른 모델로 바꾸면서 분석이 멈췄다. 내 코드는 그대로여도 외부 서비스 때문에 멈출 수 있다는 걸 알았고, 지금은 버전을 꼭 고정해서 쓴다.",
@@ -1323,13 +1323,13 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         flow: [
           ["window", "React 화면", "무한 스크롤 · 실시간 갱신"],
           ["shieldCheck", "Cloudflare", "SSL · DDoS 방어 · 서버 IP 은닉"],
-          ["server", "Nginx", "SSE 경로만 버퍼링 해제"],
+          ["server", "Nginx", "실시간 연결은 바로 전달"],
           ["code", "Node.js", "REST · SSE · 워커 8종"],
           ["database", "MySQL · Redis", "영구 저장 · 중복 제거 · 캐시"],
         ],
         design: [
           ["shieldCheck", "서버는 앞단 뒤에 숨김", "Cloudflare가 SSL · DDoS 방어 · 서버 IP 은닉\n앱 서버는 내부 바인딩으로 Nginx만 접근"],
-          ["stream", "실시간 연결만 따로 처리", "Nginx는 SSE 경로만 버퍼링 해제\n나머지는 API 프록시 · SPA 폴백"],
+          ["stream", "실시간 연결만 따로 처리", "실시간 연결은 중간에 모아 두지 않고 바로 전달\n나머지 요청은 서버로, 없는 주소는 첫 화면으로"],
           ["database", "저장소 역할 분리", "영구 데이터는 MySQL 테이블 12개\nRedis는 중복 제거 · 카운터 · 캐시 전용"],
         ],
         results: [
@@ -1708,8 +1708,8 @@ if (await detectLang(title) !== 'en') return null;`,
           accent: "rgba(0,242,96,0.3)",
         },
         {
-          label: "탭 배지는 발행 시각 기준",
-          desc: "다른 브라우저 탭에 있는 동안 쌓인 건수를 탭 제목에 (3)으로 표시. 마지막으로 본 뒤 발행된 것만 집계.",
+          label: "탭 제목에 새 글 수",
+          desc: "다른 탭에 있는 동안 쌓인 건수를 탭 제목에 (3)처럼 표시.",
           accent: "rgba(100,160,255,0.3)",
         },
         {
@@ -1915,8 +1915,8 @@ if (await detectLang(title) !== 'en') return null;`,
       },
       {
         date: "2026.07.23",
-        content: "AI 큐 정지 사고 해결",
-        detail: "'최신 모델' 대신 정확한 모델명 지정, 밀린 517건은 주말에 일괄 분석, 다국어 중복 차단",
+        content: "AI 분석 안정화",
+        detail: "'최신 모델' 대신 정확한 모델명 지정, 한도에 막혀 밀린 517건은 주말에 일괄 분석, 다국어 중복 차단",
       },
       {
         date: "2026.08.24",
