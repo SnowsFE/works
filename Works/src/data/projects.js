@@ -1256,7 +1256,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     role: "1인 개발 · 기획 · 풀스택 · 인프라",
     environment: "Node.js · React · MySQL · Redis · OCI",
     scale: "실서비스 운영 중 · microradar.kr",
-    background: "Yahoo · Fintel · Seeking\u00a0Alpha 같은 2차 매체엔 호재가 늦게 올라옴 → 보도자료 원문을 직접 받아 먼저 확인",
+    background: "국내\u00a0뉴스\u00a0서비스는 유료\u00a0·\u00a0광고가\u00a0많고 사이트마다 올라오는\u00a0기사도\u00a0달라서, 소형주\u00a0급등\u00a0호재만\u00a0보려고 직접\u00a0개발",
 
     /* Overview 탭 — 대표 화면 · 내가 한 일 TOP 3 · 배운 점 (배경은 맨 위 역할 · 환경 · 규모 옆 한 줄) */
     overview: {
@@ -1283,7 +1283,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
           value: "30초",
           valueLabel: "보도자료 원문 수집 주기",
           title: "보도자료 원문 직접 수집 파이프라인",
-          desc: "보도자료 배포처 3곳 · SEC 공시를 직접 수집해 2차 매체보다 먼저 원문 확보. 대형주 · 매매와 상관없는 기사는 수집 단계에서 제외.",
+          desc: "시가총액 5억 달러 이하 소형주만\n보도자료 · SEC 공시를 직접 수집.\n2차 매체보다 먼저 원문 확보.",
         },
         {
           tab: "ai",
