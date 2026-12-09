@@ -1289,7 +1289,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         {
           tab: "ai",
           value: "517건",
-          valueLabel: "분석이 멈춘 사이 밀린 뉴스 모두 분석",
+          valueLabel: "하루 한도에 막혀 밀린 뉴스 모두 분석",
           title: "AI 호재 등급 분석",
           desc: "뉴스 · 공시가 들어오면 AI가 본문을 읽고 호재 정도를 S~D 등급으로 매김.\n밀린 517건은 장이 쉬는 주말에 몰아서 분석 · 모델 2개로 하루\u00a0최대\u00a0500\u00a0+\u00a0500회.",
         },
@@ -1580,12 +1580,12 @@ if (await detectLang(title) !== 'en') return null;`,
         /* 핵심 설계 세 칸과 같은 순서로 하나씩 이어지는 결과 */
         results: [
           ["새 뉴스는 수십 초 안에 등급 표시", "오래된 뉴스에 밀리지 않고 최신 것부터 분석"],
-          ["분석이 멈춰 밀린 517건 전량 복원", "분석이 멈춘 사이 쌓인 건 · 고친 뒤 모델 2개로 주말에 몰아서 분석"],
-          ["AI 비용 $0", "모델당 무료 500회 중 하루 330회 사용"],
+          ["한도에 막혀 밀린 517건 전량 복원", "모델 2개 하루 1,000회를 다 쓰면 다음 날로 밀림 · 장이 쉬는 주말에 몰아서 분석"],
+          ["AI 비용 $0", "모델당 무료 500회 × 2 안에서만 사용"],
         ],
         trouble: {
           title: "한도 안에서 쓰는데도 멈춘 AI 분석",
-          cause: "구글이 '최신 모델' 이름을 한도가 이미 바닥난 다른 모델로 바꿈 · 한도 500회 중 하루 330회만 썼는데도 한도 초과 오류 · 막히면 6시간씩 쉬어 그사이 뉴스 517건이 밀림",
+          cause: "구글이 '최신 모델' 이름을 한도가 이미 바닥난 다른 모델로 바꿈 · 한도가 남아 있는데도 한도 초과 오류 · 막히면 6시간씩 쉬어 분석이 더 밀림",
           fix: "이름 대신 모델 버전을 고정 · 쉬는 시간 6시간 → 1시간으로 단축",
         },
       },
@@ -1594,7 +1594,7 @@ if (await detectLang(title) !== 'en') return null;`,
       quota: [
         { value: "500", label: "모델당 하루 무료 호출" },
         { value: "0", label: "이슈 탭 추가 AI 호출" },
-        { value: "330", label: "하루 실제 호출" },
+        { value: "2", label: "번갈아 쓰는 무료 모델" },
         { value: "$0", label: "AI 비용", highlight: true },
       ],
       grades: [
@@ -1797,7 +1797,7 @@ if (await detectLang(title) !== 'en') return null;`,
     /* Stack 탭 — 할 줄 아는 것 카드: 아이콘 · 한 줄 제목 · 한 줄 기술 */
     capabilities: [
       { icon: "stream", title: "실시간 표시 - 뉴스\u00a0먼저, AI 등급은 뒤이어", tech: "SSE · EventSource · Nginx" },
-      { icon: "batch", title: "외부 API 한도 운영 - 무료 한도로 하루 AI 호출 330회", tech: "Gemini API · Redis 카운터 · node-cron" },
+      { icon: "batch", title: "외부 API 한도 운영 - 무료 모델 2개로 하루 최대 1,000회", tech: "Gemini API · Redis 카운터 · node-cron" },
       { icon: "pipeline", title: "수집 파이프라인 - 보도자료\u00a0원문 30초마다 수집", tech: "RSS · SEC EDGAR · Redis 중복 제거" },
       { icon: "shieldCheck", title: "공개 서비스 보안 - 서버 IP를 알아도 직접 접속 불가", tech: "Cloudflare · iptables · Helmet · Rate Limit" },
     ],
