@@ -214,10 +214,10 @@ const Thumb = styled.div`
   /* 두 장이 나란히 놓이는 PC에서는 화면 높이에 맞춰 캡처 높이를 줄인다.
      키가 낮은 화면에서도 카드 아래 기술 줄까지 첫 화면에 들어오고, 위쪽 기준으로 잘려 핵심 부분은 남는다 */
   @media (min-width: 901px) {
-    max-height: max(200px, calc(100vh - 515px));
+    max-height: max(180px, calc(100vh - 540px));
   }
   @media (min-width: 901px) and (max-height: 720px) {
-    max-height: max(150px, calc(100vh - 467px));
+    max-height: max(150px, calc(100vh - 492px));
   }
 `;
 
