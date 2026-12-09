@@ -2093,11 +2093,15 @@ const OrgName = styled.div`
 
 const ApiQuotaGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(${({ $cols }) => $cols}, minmax(0, 1fr));
   gap: 1rem;
   margin-bottom: 1.8rem;
   @media (max-width: 768px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* 칸이 홀수면 마지막 칸이 혼자 반쪽에 남지 않게 한 줄 전체로 */
+    & > :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
   }
 `;
 
@@ -3323,7 +3327,7 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
 
 /* 숫자 지표 4칸 */
 const StatRow = ({ items }) => (
-  <ApiQuotaGrid>
+  <ApiQuotaGrid $cols={Math.min(items.length, 4)}>
     {items.map((it, i) => (
       <ApiQuotaItem key={i}>
         <ApiQuotaValue $highlight={it.highlight} $large={it.value.length > 4}>
