@@ -48,7 +48,7 @@ const projectsData = [
         title: "열정 통장 · 2026.11 오픈",
         rows: [
           [
-            { src: "/media/point-wallet-pc.png", size: [1600, 763], caption: "PC 열정 통장 — 내역마다 유효기간과 잔여 포인트, 오른쪽에 사용 조건 · 환불 규정 안내" },
+            { src: "/media/point-wallet-pc.png", size: [1600, 763], caption: "PC 열정 통장 - 내역마다 유효기간과 잔여 포인트, 오른쪽에 사용 조건 · 환불 규정 안내" },
             { src: "/media/point-wallet-mobile.png", size: [356, 797], caption: "모바일 열정 통장" },
           ],
         ],
@@ -59,7 +59,7 @@ const projectsData = [
           tab: "point",
           value: "약 1만 명",
           valueLabel: "기존 수강생 포인트 일괄 지급",
-          title: "열정 포인트 — 설계부터 4개 교육원 동시 오픈까지",
+          title: "열정 포인트 - 설계부터 4개 교육원 동시 오픈까지",
           desc: "잔액 숫자 하나 대신 적립을 1건씩 쌓아 소멸 · 사용 · 회수를 모두 추적. 중복 지급 · 동시 사용은 DB 제약으로 차단.",
         },
         {
@@ -283,13 +283,13 @@ const projectsData = [
          회원 아이디 · 관리자 아이디 · 생년월일은 가렸다 */
       screens: {
         earn: {
-          title: "적립 순간 — 강의 · 시험을 마치면 바로 뜨는 모달",
+          title: "적립 순간 - 강의 · 시험을 마치면 바로 뜨는 모달",
           rows: [
             [
               {
                 src: "/media/point-player-pc.png",
                 size: [1600, 761],
-                caption: "PC 플레이어 · 12강 완료 +19P — 차시마다 관리자가 적은 문구가 함께 뜬다",
+                caption: "PC 플레이어 · 12강 완료 +19P - 차시마다 관리자가 적은 문구가 함께 뜬다",
               },
               {
                 src: "/media/point-player-mobile.png",
@@ -301,24 +301,24 @@ const projectsData = [
               {
                 src: "/media/point-exam-modal-2.png",
                 size: [980, 824],
-                caption: "2급 시험 합격 +300P — 시험 결과 화면 위",
+                caption: "2급 시험 합격 +300P - 시험 결과 화면 위",
               },
               {
                 src: "/media/point-exam-modal-1.png",
                 size: [975, 823],
-                caption: "1급 합격 +400P — 자격증 발급 안내 모달 위에 겹쳐 뜬다",
+                caption: "1급 합격 +400P - 자격증 발급 안내 모달 위에 겹쳐 뜬다",
               },
             ],
           ],
         },
         wallet: {
-          title: "열정 통장 — 학습자가 보는 잔액 · 내역",
+          title: "열정 통장 - 학습자가 보는 잔액 · 내역",
           rows: [
             [
               {
                 src: "/media/point-wallet-pc.png",
                 size: [1600, 763],
-                caption: "PC — 내역마다 유효기간과 잔여 포인트, 오른쪽에 사용 조건 · 유효 기간 · 환불 규정 안내",
+                caption: "PC - 내역마다 유효기간과 잔여 포인트, 오른쪽에 사용 조건 · 유효 기간 · 환불 규정 안내",
               },
               {
                 src: "/media/point-wallet-mobile.png",
@@ -328,35 +328,35 @@ const projectsData = [
               {
                 src: "/media/point-mypage-mobile.png",
                 size: [353, 794],
-                caption: "모바일 마이페이지 — 보유 포인트 · 안 읽은 알림 수",
+                caption: "모바일 마이페이지 - 보유 포인트 · 안 읽은 알림 수",
               },
             ],
           ],
         },
         notify: {
-          title: "앱 푸시 · 알림함 — 발송 상태가 실제로 남는 곳",
+          title: "앱 푸시 · 알림함 - 발송 상태가 실제로 남는 곳",
           rows: [
             [
               {
                 src: "/media/point-push.jpg",
                 size: [900, 1236],
-                caption: "앱 푸시 — 시험 합격 적립",
+                caption: "앱 푸시 - 시험 합격 적립",
               },
               {
                 src: "/media/point-alarm-mobile.png",
                 size: [357, 795],
-                caption: "알림함 — 안 읽은 적립 알림",
+                caption: "알림함 - 안 읽은 적립 알림",
               },
               {
                 src: "/media/point-admin-member-push.png",
                 size: [781, 663],
-                caption: "관리자 회원 알림 — 앱 푸시 발송 완료 · 관리자 회수 건은 보내지 않음 · 알림함 읽음 여부",
+                caption: "관리자 회원 알림 - 앱 푸시 발송 완료 · 관리자 회수 건은 보내지 않음 · 알림함 읽음 여부",
               },
             ],
           ],
         },
         amount: {
-          title: "적립 금액 설정 — 기준값과 맞는지 저장 전에 보여준다",
+          title: "적립 금액 설정 - 기준값과 맞는지 저장 전에 보여준다",
           rows: [
             [
               {
@@ -368,30 +368,30 @@ const projectsData = [
           ],
         },
         recall: {
-          title: "회수 — 사라질 포인트를 먼저 보여주고, 회수한 적립은 내역에 남긴다",
+          title: "회수 - 사라질 포인트를 먼저 보여주고, 회수한 적립은 내역에 남긴다",
           rows: [
             [
               {
                 src: "/media/point-course-change.png",
                 size: [546, 612],
-                caption: "과정 변경 확인 — 이 과정에서 받은 포인트 중 아직 쓰지 않은 800P가 회수된다고 먼저 알린다",
+                caption: "과정 변경 확인 - 이 과정에서 받은 포인트 중 아직 쓰지 않은 800P가 회수된다고 먼저 알린다",
               },
               {
                 src: "/media/point-admin-member.png",
                 size: [780, 661],
-                caption: "관리자 회원 포인트 내역 — 회수한 적립은 지우지 않고 취소선으로 표시",
+                caption: "관리자 회원 포인트 내역 - 회수한 적립은 지우지 않고 취소선으로 표시",
               },
             ],
           ],
         },
         admin: {
-          title: "운영 화면 — 오늘의 적립 현황",
+          title: "운영 화면 - 오늘의 적립 현황",
           rows: [
             [
               {
                 src: "/media/point-admin-live.png",
                 size: [1600, 768],
-                caption: "포인트 현황 — 오늘 적립 건수 · 금액을 유형별로 나누고, 이력은 10초마다 새로고침 · 회원 정보 가림",
+                caption: "포인트 현황 - 오늘 적립 건수 · 금액을 유형별로 나누고, 이력은 10초마다 새로고침 · 회원 정보 가림",
               },
             ],
           ],
@@ -453,7 +453,7 @@ const projectsData = [
       ],
       screens: {
         checkout: {
-          title: "결제 화면 — 적용을 누르는 순간 보류된다",
+          title: "결제 화면 - 적용을 누르는 순간 보류된다",
           max: "780px",
           rows: [
             [
@@ -466,7 +466,7 @@ const projectsData = [
           ],
         },
         admin: {
-          title: "통합 결제 관리 — 오픈 뒤 실제 결제",
+          title: "통합 결제 관리 - 오픈 뒤 실제 결제",
           max: "780px",
           rows: [
             [
@@ -479,7 +479,7 @@ const projectsData = [
           ],
         },
         setting: {
-          title: "포인트 기본 설정 — 결제 규칙은 관리자 설정값",
+          title: "포인트 기본 설정 - 결제 규칙은 관리자 설정값",
           rows: [
             [
               {
@@ -656,14 +656,14 @@ const projectsData = [
       ],
       screens: {
         openBatch: {
-          title: "오픈 일괄 지급 화면 — 실행과 회차 취소",
+          title: "오픈 일괄 지급 화면 - 실행과 회차 취소",
           max: "640px",
           rows: [
             [
               {
                 src: "/media/point-admin-open-batch.png",
                 size: [782, 531],
-                caption: "오픈 일괄 지급 — 교육원 1곳 2,018명, 4곳 합계 약 1만 명. 다시 실행해도 받은 건은 건너뛰고, 회차 단위 취소 가능",
+                caption: "오픈 일괄 지급 - 교육원 1곳 2,018명, 4곳 합계 약 1만 명. 다시 실행해도 받은 건은 건너뛰고, 회차 단위 취소 가능",
               },
             ],
           ],
@@ -707,7 +707,7 @@ const projectsData = [
 
     architecture: {
       screenshot: "/media/course-detail.jpg",
-      screenshotCaption: "과정 상세 페이지 — 강의 · 자격증 · 결제 · 교육원 DB 4개를 한 화면으로",
+      screenshotCaption: "과정 상세 페이지 - 강의 · 자격증 · 결제 · 교육원 DB 4개를 한 화면으로",
       solution:
         "외래키 없는 4개 DB를 Cross DB JOIN으로 묶고, DB마다 다른 과정명 키는 REPLACE로 정규화했다. 스키마 변경 없이 쿼리 하나로 과정 상세를 조합한다.",
       issue: {
@@ -825,11 +825,11 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       screenshots: [
         {
           src: "/media/board-write.png",
-          caption: "새 글 작성 — 리치 에디터 + 글목록 패널",
+          caption: "새 글 작성 - 리치 에디터 + 글목록 패널",
         },
         {
           src: "/media/board-editor.png",
-          caption: "에디터 동작 — 서식·이미지 첨부·글자 수 카운트",
+          caption: "에디터 동작 - 서식·이미지 첨부·글자 수 카운트",
         },
       ],
       editor: [
@@ -838,7 +838,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
           desc: "외부 에디터 없이 contentEditable + execCommand로 구현. 글꼴 · 크기 · 색상 · 정렬 · 표 삽입 지원.",
         },
         {
-          label: "이미지 업로드 파이프라인 — 핵심 신규 기능",
+          label: "이미지 업로드 파이프라인 - 핵심 신규 기능",
           desc: "이미지 첨부는 2MB · 최대 2개로 사전 검증 후 XHR 비동기 업로드.\n드래그앤드롭 · 붙여넣기도 같은 흐름으로 처리.",
         },
       ],
@@ -846,7 +846,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         "구 게시글도 새 화면에서 그대로 열리도록 하위 호환 처리. 신 · 구 글이 한 목록에 함께 보이고, 댓글도 각각 조회.",
       security: [
         {
-          label: "파라미터화 쿼리 — SQL Injection 방어",
+          label: "파라미터화 쿼리 - SQL Injection 방어",
           desc: "모든 INSERT · UPDATE · DELETE를 파라미터 바인딩으로 처리해 SQL 인젝션 차단.",
           accent: "rgba(255, 80, 80, 0.5)",
         },
@@ -903,11 +903,11 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       screenshots: {
         register: {
           src: "/media/popup-register.jpg",
-          caption: "팝업 등록 — PC/모바일 이미지 분리 업로드 + 노출 기간 설정",
+          caption: "팝업 등록 - PC/모바일 이미지 분리 업로드 + 노출 기간 설정",
         },
         edit: {
           src: "/media/popup-edit.jpg",
-          caption: "팝업 수정 — 기존 이미지 미리보기 + 선택적 교체 패턴",
+          caption: "팝업 수정 - 기존 이미지 미리보기 + 선택적 교체 패턴",
         },
       },
     },
@@ -922,15 +922,15 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       screenshots: [
         {
           src: "/media/template-list.png",
-          caption: "기본 상태 — 카테고리 필터 + 템플릿 목록",
+          caption: "기본 상태 - 카테고리 필터 + 템플릿 목록",
         },
         {
           src: "/media/template-edit.png",
-          caption: "인라인 편집 — 클릭 즉시 편집, 편집중 badge 표시",
+          caption: "인라인 편집 - 클릭 즉시 편집, 편집중 badge 표시",
         },
         {
           src: "/media/template-nav.png",
-          caption: "카테고리 네비게이션 — 서브 필터 + 빠른 이동",
+          caption: "카테고리 네비게이션 - 서브 필터 + 빠른 이동",
         },
       ],
       highlights: [
@@ -996,7 +996,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
 
       features: [
         {
-          label: "배치 외부 호출 — 내부 지연 배제",
+          label: "배치 외부 호출 - 내부 지연 배제",
           desc: "스케줄러 → bat → 브라우저로 배치 페이지를 외부 호출해 서버 대기 없이 독립 실행.",
           accent: "rgba(0,242,96,0.3)",
         },
@@ -1006,7 +1006,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
           accent: "rgba(100,160,255,0.3)",
         },
         {
-          label: "API 호출 최적화 — 일 288회",
+          label: "API 호출 최적화 - 일 288회",
           desc: "12개 직무 × 24시간 = 하루 최대 288회로 한도 500회의 57.6%만 사용. 0건 응답 시 기존 데이터 유지.",
           accent: "rgba(255,160,60,0.3)",
         },
@@ -1016,7 +1016,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
           accent: "rgba(255,80,80,0.3)",
         },
         {
-          label: "방문 추적 — IF EXISTS UPSERT",
+          label: "방문 추적 - IF EXISTS UPSERT",
           desc: "회원 · 사이트 · 기기 · 날짜 기준 방문을 UPSERT로 집계, PC · 모바일 자동 판별.",
           accent: "rgba(0,242,96,0.25)",
         },
@@ -1032,7 +1032,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
           name: "tblAPICertGroup",
           role: "직무코드 그룹",
           rows: [
-            ["grp_id", "int", "PK — 카테고리 ID"],
+            ["grp_id", "int", "PK - 카테고리 ID"],
             ["grp_nm", "nvarchar", "UI에 표시할 카테고리명"],
             ["grp_jcd", "nvarchar", "사람인 job_cd"],
           ],
@@ -1068,7 +1068,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
 
       security: [
         {
-          label: "IP 화이트리스트 — 배치 페이지 접근 제한",
+          label: "IP 화이트리스트 - 배치 페이지 접근 제한",
           desc: "허용 IP를 서버에서 검증해, URL이 노출돼도 인가된 서버에서만 실행.",
           accent: "rgba(255, 80, 80, 0.5)",
         },
@@ -1082,10 +1082,10 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
 
     /* Stack 탭 — 할 줄 아는 것 카드: 아이콘 · 한 줄 제목 · 한 줄 기술 */
     capabilities: [
-      { icon: "lock", title: "동시성 제어 — 이중 결제 · 중복 지급 차단", tech: "트랜잭션 잠금 · 유니크 인덱스 · CHECK 제약" },
-      { icon: "migrate", title: "레거시 무중단 이식 — 4개 교육원 같은 시각 오픈", tech: "Classic ASP · EUC-KR · UTF-8 · 날짜 조건 공개" },
-      { icon: "batch", title: "외부 API 배치 — 채용 공고 1시간마다 자동 수집", tech: "사람인 REST API · Windows Task Scheduler" },
-      { icon: "speed", title: "쿼리 최적화 — 게시판 목록 7~8초 → 1~2초", tech: "CTE · UNION ALL · ROW_NUMBER() 페이징 · 복합 인덱스" },
+      { icon: "lock", title: "동시성 제어 - 이중 결제 · 중복 지급 차단", tech: "트랜잭션 잠금 · 유니크 인덱스 · CHECK 제약" },
+      { icon: "migrate", title: "레거시 무중단 이식 - 4개 교육원 같은 시각 오픈", tech: "Classic ASP · EUC-KR · UTF-8 · 날짜 조건 공개" },
+      { icon: "batch", title: "외부 API 배치 - 채용 공고 1시간마다 자동 수집", tech: "사람인 REST API · Windows Task Scheduler" },
+      { icon: "speed", title: "쿼리 최적화 - 게시판 목록 7~8초 → 1~2초", tech: "CTE · UNION ALL · ROW_NUMBER() 페이징 · 복합 인덱스" },
     ],
 
     stackGroups: [
@@ -1256,7 +1256,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     role: "1인 개발 · 기획 · 풀스택 · 인프라",
     environment: "Node.js · React · MySQL · Redis · OCI",
     scale: "실서비스 운영 중 · microradar.kr",
-    background: "소형주 호재 뉴스가 Yahoo\u00a0·\u00a0Fintel\u00a0같은 2차 매체를 거쳐 늦게\u00a0뜨는 문제를, 고정비 0으로 해결",
+    background: "소형주 호재 뉴스가 Yahoo · Fintel · Seeking\u00a0Alpha 같은 2차 매체를 거쳐 늦게\u00a0뜨는 문제를, 고정비 0으로 해결",
 
     /* Overview 탭 — 대표 화면 · 내가 한 일 TOP 3 · 배운 점 (배경은 맨 위 역할 · 환경 · 규모 옆 한 줄) */
     overview: {
@@ -1264,8 +1264,8 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         title: "microradar.kr · 2026.12.03 캡처",
         rows: [
           [
-            { src: "/media/microradar-main-pc.png", size: [1600, 1000], caption: "PC 메인 — 관심종목 · AI 등급 S~D 실시간 피드 · 종목 상세 3열 구성" },
-            { src: "/media/microradar-main-mobile.png", size: [520, 1125], caption: "모바일 — 등급 필터 · 하단 메뉴바" },
+            { src: "/media/microradar-main-pc.png", size: [1600, 1000], caption: "PC 메인 - 관심종목 · AI 등급 S~D 실시간 피드 · 종목 상세 3열 구성" },
+            { src: "/media/microradar-main-mobile.png", size: [520, 1125], caption: "모바일 - 등급 필터 · 하단 메뉴바" },
           ],
         ],
       },
@@ -1424,7 +1424,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       },
       issue: {
         label: "다른 곳엔 있는데 우리 피드엔 없는 뉴스",
-        desc: "뉴스 소스가 Yahoo\u00a0·\u00a0Fintel 같은 2차 매체 기사를 모은 Finnhub 하나뿐이라 보도자료\u00a0원문을 놓쳤고, 공시도 8-K\u00a0·\u00a0S-1 두 종뿐이었다.",
+        desc: "뉴스 소스가 Yahoo · Fintel · Seeking\u00a0Alpha 같은 2차 매체 기사를 모은 Finnhub 하나뿐이라 보도자료\u00a0원문을 놓쳤고, 공시도 8-K\u00a0·\u00a0S-1 두 종뿐이었다.",
       },
       solution:
         "보도자료 배포처 3곳을 직접 수집해 원문을 먼저 잡고, 공시는 5종으로 넓혔다. 늘어난 양은 SEC 본문 다운로드 전에 시총 기준으로 대형주부터 걸러낸다.",
@@ -1462,12 +1462,12 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       screenshot: {
         src: "/media/microradar-stock.png",
         caption:
-          "종목 상세 — 시총 · 섹터 등 기본 정보와 보도자료 · 뉴스 · 공시가 AI 등급 · 한국어 요약과 함께 모인 화면",
+          "종목 상세 - 시총 · 섹터 등 기본 정보와 보도자료 · 뉴스 · 공시가 AI 등급 · 한국어 요약과 함께 모인 화면",
       },
       dedup: [
         {
           badge: "01 · URL",
-          title: "URL 중복 — Redis SET",
+          title: "URL 중복 - Redis SET",
           desc: "같은 링크는 7일간 재수집 안 함. 소스 간 교차 중복도 차단.",
           accent: "rgba(0,242,96,0.6)",
         },
@@ -1479,7 +1479,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         },
         {
           badge: "03 · LANG",
-          title: "다국어 동시 송출 — 실측 9건 → 1건",
+          title: "다국어 동시 송출 - 실측 9건 → 1건",
           desc: "영어 원문과 번역본 8개가 URL만 달리 올라옴 → 언어 감지로 영어 원문 1건만 통과.",
           accent: "rgba(255,80,80,0.6)",
         },
@@ -1524,7 +1524,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
             ["ticker", "varchar(20)", "종목 티커"],
             ["title / titleKo", "varchar(500)", "원문 · 번역 제목"],
             ["content", "text", "AI 입력용 기사 원문"],
-            ["url", "varchar ascii", "UNIQUE — 중복 방지"],
+            ["url", "varchar ascii", "UNIQUE - 중복 방지"],
             ["grade / direction", "char · varchar", "S~D · bullish/bearish"],
             ["summary / reason", "varchar", "AI 요약 · 등급 근거"],
             ["marketCap", "bigint", "천달러 단위"],
@@ -1547,7 +1547,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         },
       },
       codeLang: "js",
-      codeBlock: `// 3단 중복 제거 — 단계마다 걸러내는 중복이 다르다
+      codeBlock: `// 3단 중복 제거 - 단계마다 걸러내는 중복이 다르다
 // 1) URL: 같은 링크는 7일간 다시 수집하지 않는다
 if (!(await redis.set('dedup:news:' + url, 1, 'NX', 'EX', WEEK))) return null;
 
@@ -1567,7 +1567,7 @@ if (await detectLang(title) !== 'en') return null;`,
         flow: [
           ["database", "뉴스 · 공시 저장"],
           ["layers", "발행 최신순 대기"],
-          ["ai", "72초마다 Gemini 분석"],
+          ["ai", "Gemini 분석"],
           ["tag", "주가 영향 등급 · 한국어 요약"],
           ["bell", "S\u00a0·\u00a0A 등급 텔레그램 알림"],
         ],
@@ -1616,11 +1616,11 @@ if (await detectLang(title) !== 'en') return null;`,
         { value: "$0", label: "AI 비용", highlight: true },
       ],
       grades: [
-        { grade: "S", color: "#8B5CF6", desc: "주가 급등락 가능 — FDA 승인·거절, 대형 계약, 기관 대량매수" },
-        { grade: "A", color: "#10B981", desc: "명확한 호재/악재 — 실적 개선, 파트너십, 내부자 대량매수" },
+        { grade: "S", color: "#8B5CF6", desc: "주가 급등락 가능 - FDA 승인·거절, 대형 계약, 기관 대량매수" },
+        { grade: "A", color: "#10B981", desc: "명확한 호재/악재 - 실적 개선, 파트너십, 내부자 대량매수" },
         { grade: "B", color: "#6B7280", desc: "약한 호재/악재 또는 중립" },
         { grade: "C", color: "#F59E0B", desc: "약한 악재" },
-        { grade: "D", color: "#EF4444", desc: "주가 급락 가능 — 상장폐지 경고, 대형 소송, 실적 쇼크" },
+        { grade: "D", color: "#EF4444", desc: "주가 급락 가능 - 상장폐지 경고, 대형 소송, 실적 쇼크" },
       ],
       features: [
         {
@@ -1655,11 +1655,11 @@ if (await detectLang(title) !== 'en') return null;`,
         },
       ],
       reuse: {
-        label: "AI 추가 호출 없는 재활용 — 이슈 탭",
+        label: "AI 추가 호출 없는 재활용 - 이슈 탭",
         desc: "기존 등급 · 분류를 종목별로 묶어 주식 병합 · 인수합병 · 티커 변경 · 실적 탭 구성. 규칙 추출은 단위 테스트 123건으로 검증, 티커 변경은 42건\u00a0중\u00a041건에서\u00a0새\u00a0티커\u00a0추출 · 오탐 0.",
         screenshot: {
           src: "/media/microradar-issues.png",
-          caption: "이슈 탭 — 주식 병합 · 인수합병 · 티커 변경 · 실적 · 어닝콜 · D-day · 비율 · 원문 근거",
+          caption: "이슈 탭 - 주식 병합 · 인수합병 · 티커 변경 · 실적 · 어닝콜 · D-day · 비율 · 원문 근거",
           h: "480px",
         },
       },
@@ -1742,12 +1742,12 @@ if (await detectLang(title) !== 'en') return null;`,
         {
           src: "/media/microradar-feed.png",
           caption:
-            "실시간 피드 — 좌 관심종목, 중앙 타임라인 피드, 우 종목 상세",
+            "실시간 피드 - 좌 관심종목, 중앙 타임라인 피드, 우 종목 상세",
           h: "470px",
         },
         {
           src: "/media/microradar-mobile.png",
-          caption: "모바일 — 피드 · 이슈 · 관심 · 가이드 · 알림 하단 메뉴바 · 더보기 접기",
+          caption: "모바일 - 피드 · 이슈 · 관심 · 가이드 · 알림 하단 메뉴바 · 더보기 접기",
           h: "470px",
         },
       ],
@@ -1832,7 +1832,7 @@ if (await detectLang(title) !== 'en') return null;`,
       ],
       items: [
         {
-          label: "관리자 인증 — 고정 시간 비교",
+          label: "관리자 인증 - 고정 시간 비교",
           desc: "키 비교는 timingSafeEqual로 처리해 응답 속도 차이로 키를 알아내는 공격 차단, 로그에 남았을 수 있는 키는 즉시 교체.",
           accent: "rgba(255, 80, 80, 0.5)",
         },
@@ -1846,10 +1846,10 @@ if (await detectLang(title) !== 'en') return null;`,
 
     /* Stack 탭 — 할 줄 아는 것 카드: 아이콘 · 한 줄 제목 · 한 줄 기술 */
     capabilities: [
-      { icon: "stream", title: "실시간 스트리밍 — 제목 먼저, 등급은 나중에", tech: "SSE · EventSource · Nginx" },
-      { icon: "batch", title: "외부 API 한도 운영 — 무료 한도로 하루 AI 호출 330회", tech: "Gemini API · Redis 카운터 · node-cron" },
-      { icon: "pipeline", title: "수집 파이프라인 — 보도자료 원문 30초마다 수집", tech: "RSS · SEC EDGAR · Redis 중복 제거" },
-      { icon: "shieldCheck", title: "공개 서비스 보안 — 서버 IP를 알아도 직접 접속 불가", tech: "Cloudflare · iptables · Helmet · Rate Limit" },
+      { icon: "stream", title: "실시간 스트리밍 - 제목\u00a0먼저, 등급은 나중에", tech: "SSE · EventSource · Nginx" },
+      { icon: "batch", title: "외부 API 한도 운영 - 무료 한도로 하루 AI 호출 330회", tech: "Gemini API · Redis 카운터 · node-cron" },
+      { icon: "pipeline", title: "수집 파이프라인 - 보도자료\u00a0원문 30초마다 수집", tech: "RSS · SEC EDGAR · Redis 중복 제거" },
+      { icon: "shieldCheck", title: "공개 서비스 보안 - 서버 IP를 알아도 직접 접속 불가", tech: "Cloudflare · iptables · Helmet · Rate Limit" },
     ],
 
     stackGroups: [
