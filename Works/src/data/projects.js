@@ -1248,8 +1248,8 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     cardIntro: "미국 소형주 호재 · 급등 신호를 실시간으로 잡는 뉴스매매 서비스",
     /* 메인 카드 요약 2줄 — 처음 보는 사람에게 필요한 것만. 1인 개발은 위 "개인 프로젝트"와 겹쳐 뺌 */
     cardPoints: [
-      "보도자료 원문을 30초마다\u00a0수집 · AI 등급 분석",
-      "월 운영비 $0",
+      "2차 매체보다 먼저 보도자료 원문을 30초마다\u00a0수집",
+      "AI 등급 분석 · 무료 서버 한 대로 월 운영비 $0",
     ],
     stack: ["React", "TypeScript", "SSE", "Node.js", "MySQL", "Redis"],
 
