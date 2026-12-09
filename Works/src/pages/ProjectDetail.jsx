@@ -3439,6 +3439,10 @@ const SourceGrid = styled.div`
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
   margin-bottom: 1.8rem;
+  /* 카드 수가 홀수면 마지막 카드를 한 줄 전체로 — 빈칸이 남지 않게 */
+  & > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
   @media (max-width: 900px) {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -3519,9 +3523,9 @@ const CollectionSection = ({ data, onImgClick }) => (
       highlightAs={data.codeLang}
     />
 
-    <MoreToggle label="문제 · 해결 · 수집 소스 4계열 · 중복 제거 3단">
+    <MoreToggle label="문제 · 해결 · 수집 소스 3계열 · 중복 제거 3단">
       <IssueSolution issue={data.issue} solution={data.solution} />
-      <SubLabel>수집 소스 4계열 - 곳마다 티커 확보 방법이 다르다</SubLabel>
+      <SubLabel>수집 소스 3계열 - 곳마다 티커 확보 방법이 다르다</SubLabel>
       <SourceGrid>
         {data.sources.map((s) => (
           <SourceCard key={s.key}>
