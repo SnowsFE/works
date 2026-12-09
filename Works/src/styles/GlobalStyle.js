@@ -25,6 +25,12 @@ const GlobalStyle = createGlobalStyle`
     text-size-adjust: 100%;
   }
 
+  /* 제목 · 가운데 정렬 글은 줄 길이를 고르게(balance) — 본문 문단은 위의 pretty 그대로.
+     balance를 넓은 문단에 주면 오른쪽이 크게 비고 문장 중간에서 끊겨, 제목 · 가운데 덩어리 · 짧은 카드 글에만 쓴다 */
+  h1, h2, h3, h4, h5, h6 {
+    text-wrap: balance;
+  }
+
   a {
     text-decoration: none;
     color: inherit;

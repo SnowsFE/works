@@ -96,6 +96,7 @@ const SectionHeader = styled.div`
 `;
 
 const Title = styled.h2`
+  text-wrap: balance;
   position: relative;
   font-size: 3.5rem;
   font-weight: 900;
@@ -247,6 +248,7 @@ const CardMeta = styled.p`
 `;
 
 const CardTitle = styled.h3`
+  text-wrap: balance;
   margin: 0;
   font-size: 1.55rem;
   font-weight: 700;

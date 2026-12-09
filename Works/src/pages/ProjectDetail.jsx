@@ -1245,11 +1245,13 @@ const PageSideNav = ({ activeSection, onSelect, items, navRef }) => {
 
 /* 탭 맨 위 큰 제목 — 가운데 정렬, 아래 한 줄 설명 */
 const HeadWrap = styled.header`
+  text-wrap: balance;
   text-align: center;
   margin-bottom: 2.6rem;
 `;
 
 const HeadTitle = styled.h2`
+  text-wrap: balance;
   margin: 0;
   font-size: clamp(1.7rem, 3.2vw, 2.2rem);
   font-weight: 600;
@@ -1342,6 +1344,7 @@ const HeroCard = styled.div`
 `;
 
 const HeroIntro = styled.div`
+  text-wrap: balance;
   text-align: center;
 `;
 
@@ -1356,6 +1359,7 @@ const HeroMeta = styled.div`
 `;
 
 const HeroTitle = styled.h1`
+  text-wrap: balance;
   margin: 0;
   font-size: clamp(2rem, 3.6vw, 2.7rem);
   font-weight: 600;
@@ -1475,6 +1479,7 @@ const HeroHighlight = styled.p`
 /* Overview 맨 위 — 역할 · 환경 · 규모 · 배경 4칸, 칸 사이 가는 선. 태블릿은 2칸씩 두 줄
    배경은 문장이라 칸을 넓게 */
 const MetaStrip = styled.div`
+  text-wrap: balance;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr);
   margin-bottom: 2.4rem;
@@ -1999,6 +2004,7 @@ const FlowStrip = ({ steps }) => (
 );
 
 const FeatureCardTitle = styled.div`
+  text-wrap: balance;
   margin-bottom: 0.4rem;
   font-size: 0.92rem;
   font-weight: 600;
@@ -2007,6 +2013,7 @@ const FeatureCardTitle = styled.div`
   word-break: keep-all;
 `;
 const FeatureCardDesc = styled.div`
+  text-wrap: balance;
   font-size: 0.88rem;
   line-height: 1.75;
   color: rgba(255, 255, 255, 0.68);
@@ -2073,6 +2080,7 @@ const OrgKey = styled.div`
 `;
 
 const OrgName = styled.div`
+  text-wrap: balance;
   font-size: 0.9rem;
   font-weight: 600;
   color: ${C.text};
@@ -2094,6 +2102,7 @@ const ApiQuotaGrid = styled.div`
 `;
 
 const ApiQuotaItem = styled.div`
+  text-wrap: balance;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2603,6 +2612,7 @@ const Icon = ({ name, size = 24 }) => (
 );
 
 const CoreWrap = styled.div`
+  text-wrap: balance;
   text-align: center;
 `;
 
@@ -2926,6 +2936,7 @@ const CoreBlock = ({ core }) => {
 
 /* 핵심 블록 아래 덩어리 제목 — 대표 화면 · 배경 · 할 줄 아는 것 등 */
 const BlockTitle = styled(CoreTitle)`
+  text-wrap: balance;
   margin-bottom: 1.4rem;
   text-align: center;
 `;
@@ -3371,6 +3382,7 @@ const LayerDesc = styled.div`
 `;
 
 const LayerLink = styled.div`
+  text-wrap: balance;
   padding: 0.3rem 0;
   text-align: center;
   font-size: 0.8rem;
@@ -3656,6 +3668,7 @@ const SampleReason = styled.div`
 `;
 
 const DisclaimerNote = styled.div`
+  text-wrap: balance;
   margin-top: 1rem;
   font-size: 0.8rem;
   line-height: 1.7;
@@ -3944,6 +3957,7 @@ const StateChip = styled.span`
 
 /* 전이 조건 — 데스크톱은 글자 아래 →, 휴대폰은 ↓ 옆에 글자 */
 const StateEdge = styled.span`
+  text-wrap: balance;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -4477,6 +4491,7 @@ const NextLabel = styled.div`
 `;
 
 const NextTitle = styled.div`
+  text-wrap: balance;
   display: flex;
   align-items: center;
   gap: 0.8rem;

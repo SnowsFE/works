@@ -299,6 +299,7 @@ const TextGreen = styled.span`
 /** 메인 정보 카드 — 0.8s 딜레이 후 낙하 애니메이션 재생
  *  배경이 97% 불투명이라 뒤 흐림(backdrop-filter)은 보이지 않아 뺐다 */
 const Card = styled.div`
+  text-wrap: balance;
   background: rgba(10, 10, 10, 0.97);
   width: 100%;
   max-width: 420px;
