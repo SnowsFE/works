@@ -3188,6 +3188,7 @@ const TopWorkDesc = styled.div`
   color: rgba(255, 255, 255, 0.7);
   text-wrap: pretty;
   word-break: keep-all;
+  white-space: pre-line;
 `;
 
 const TopWorkLink = styled.div`
