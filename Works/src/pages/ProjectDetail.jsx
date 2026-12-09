@@ -1871,7 +1871,7 @@ const BoardWithQuerySection = ({ board, qe, arch, onImgClick }) => (
       </TwoColGrid>
     </MainShot>
 
-    <CodeToggle lang="SQL" label="게시판 목록 쿼리 핵심 — 합치기 · 페이징 · 건수를 한 번에">
+    <CodeToggle lang="SQL" label="게시판 목록 쿼리 핵심 · 합치기 · 페이징 · 건수를 한 번에">
       <CodeBlockBody
         dangerouslySetInnerHTML={{ __html: cachedHighlight(qe.codeBlock, "sql") }}
       />
@@ -1903,7 +1903,7 @@ const BoardWithQuerySection = ({ board, qe, arch, onImgClick }) => (
         </>
       )}
       {board.security?.length > 0 && (
-        <SecurityInlineBlock items={board.security} title="보안 — 게시판" />
+        <SecurityInlineBlock items={board.security} title="보안 · 게시판" />
       )}
       <div style={{ height: "1.2rem" }} />
     </MoreToggle>
@@ -2176,7 +2176,7 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
       <ProseText m="0 0 1.5rem" size="0.88rem">
         {recruit.solution}
       </ProseText>
-      <SubLabel>4개 교육원 — 접속 도메인으로 테마 분기</SubLabel>
+      <SubLabel>4개 교육원 · 접속 도메인으로 테마 분기</SubLabel>
       <OrgThemeGrid>
         {recruit.orgThemes.map((org) => (
           <OrgThemeCard key={org.key}>
@@ -2185,7 +2185,7 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
           </OrgThemeCard>
         ))}
       </OrgThemeGrid>
-      <SubLabel>API 호출 현황 — 일 {recruit.apiQuota.dailyLimit}회 한도</SubLabel>
+      <SubLabel>API 호출 현황 · 일 {recruit.apiQuota.dailyLimit}회 한도</SubLabel>
       <StatRow
         items={[
           { value: String(recruit.apiQuota.dailyLimit), label: "하루 호출 한도" },
@@ -2196,21 +2196,21 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
       />
       <SubLabel>주요 기능</SubLabel>
       <FeatureCards items={recruit.features} />
-      <SubLabel>DB 구조 — 3개 테이블</SubLabel>
+      <SubLabel>DB 구조 · 3개 테이블</SubLabel>
       <TwoColGrid cols="1fr 1.6fr 1.2fr" gap="1rem" bp="768px" style={{ marginBottom: "1.5rem" }}>
         {[recruit.tables.group, recruit.tables.result, recruit.tables.visit].map((table, ti) => (
           <InfoTable key={table.name} {...table} highlight={ti === 1} cols={RECRUIT_TABLE_COLS[ti]} />
         ))}
       </TwoColGrid>
       {recruit.security?.length > 0 && (
-        <SecurityInlineBlock items={recruit.security} title="보안 — 취업정보센터" />
+        <SecurityInlineBlock items={recruit.security} title="보안 · 취업정보센터" />
       )}
       <div style={{ height: "1.2rem" }} />
     </MoreToggle>
 
     <PartHead style={{ marginTop: "4.5rem" }}>
       <span>
-        <b>02</b>운영 관리 화면 — 기간 예약 팝업 · 답변 템플릿
+        <b>02</b>운영 관리 화면 · 기간 예약 팝업 · 답변 템플릿
       </span>
     </PartHead>
     <CoreBlock core={popup.core} />
@@ -3414,11 +3414,11 @@ const SystemArchSection = ({ data }) => (
 
     <MoreToggle label="문제 · 해결 · 워커 구성 · Redis 용도">
       <IssueSolution issue={data.issue} solution={data.solution} />
-      <SubLabel>워커 구성 — 주기는 외부 API 한도에서 역산</SubLabel>
+      <SubLabel>워커 구성 · 주기는 외부 API 한도에서 역산</SubLabel>
       <div style={{ marginBottom: "1.8rem" }}>
         <InfoTable name="workers" role="폴링 · 배치" rows={data.workers} highlight />
       </div>
-      <SubLabel>Redis — 중복 제거 · 카운터 · 캐시 전용</SubLabel>
+      <SubLabel>Redis · 중복 제거 · 카운터 · 캐시 전용</SubLabel>
       <div style={{ marginBottom: "1.2rem" }}>
         <InfoTable name="redis keys" role="key · 용도 · TTL" rows={data.cache} />
       </div>
@@ -3510,14 +3510,14 @@ const CollectionSection = ({ data, onImgClick }) => (
 
     <CodeBlock
       lang="JavaScript"
-      label="중복 제거 3단 — URL · 같은 사건 · 다국어"
+      label="중복 제거 3단 · URL · 같은 사건 · 다국어"
       code={data.codeBlock}
       highlightAs={data.codeLang}
     />
 
     <MoreToggle label="문제 · 해결 · 수집 소스 4계열 · 중복 제거 3단">
       <IssueSolution issue={data.issue} solution={data.solution} />
-      <SubLabel>수집 소스 4계열 — 와이어마다 티커 확보 방법이 다르다</SubLabel>
+      <SubLabel>수집 소스 4계열 · 와이어마다 티커 확보 방법이 다르다</SubLabel>
       <SourceGrid>
         {data.sources.map((s) => (
           <SourceCard key={s.key}>
@@ -3530,13 +3530,13 @@ const CollectionSection = ({ data, onImgClick }) => (
           </SourceCard>
         ))}
       </SourceGrid>
-      <SubLabel>중복 제거 3단 — 단계마다 걸러내는 중복이 다르다</SubLabel>
+      <SubLabel>중복 제거 3단 · 단계마다 걸러내는 중복이 다르다</SubLabel>
       <BadgeCards items={data.dedup} />
     </MoreToggle>
 
     <MoreToggle label="걸러 내는 기준 · DB 구조">
       <FeatureCards items={data.features} />
-      <SubLabel>DB 구조 — 뉴스 · 공시</SubLabel>
+      <SubLabel>DB 구조 · 뉴스 · 공시</SubLabel>
       <TwoColGrid gap="1rem" style={{ marginBottom: "1.5rem", alignItems: "start" }}>
         <InfoTable {...data.tables.news} highlight />
         <InfoTable {...data.tables.filings} />
@@ -3706,11 +3706,11 @@ const AiPipelineSection = ({ data, onImgClick }) => (
       <ProseText m="0 0 1.5rem" size="0.88rem">
         {data.solution}
       </ProseText>
-      <SubLabel>원인 분해 — 429 하나에 원인이 셋 있었다</SubLabel>
+      <SubLabel>원인 분해 · 429 하나에 원인이 셋 있었다</SubLabel>
       <BadgeCards items={data.rootCauses} />
       <SubLabel>한도 운영 현황</SubLabel>
       <StatRow items={data.quota} />
-      <SubLabel>등급 체계 — S ~ D</SubLabel>
+      <SubLabel>등급 체계 · S ~ D</SubLabel>
       <GradeList>
         {data.grades.map((g) => (
           <GradeRow key={g.grade}>
@@ -3757,7 +3757,7 @@ const RealtimeSection = ({ data, onImgClick }) => (
 
     <MoreToggle label="문제 · 해결 · 이벤트 종류 · 실제로 어려웠던 지점">
       <IssueSolution issue={data.issue} solution={data.solution} />
-      <SubLabel>이벤트 종류 — 통합 스트림 1개</SubLabel>
+      <SubLabel>이벤트 종류 · 통합 스트림 1개</SubLabel>
       <div style={{ marginBottom: "1.8rem" }}>
         <InfoTable name="통합 스트림" role="event · 발생 시점 · payload" rows={data.events} highlight />
       </div>
@@ -3857,7 +3857,7 @@ const PointSystemSection = ({ data, onImgClick }) => {
           <InfoTable {...data.tables.lot} highlight />
           <InfoTable {...data.tables.list} />
         </TwoColGrid>
-        <SubLabel>지급 기록 — 결과 코드 · 앱 푸시 상태</SubLabel>
+        <SubLabel>지급 기록 · 결과 코드 · 앱 푸시 상태</SubLabel>
         <TwoColGrid
           gap="1rem"
           style={{ marginBottom: "1.8rem", alignItems: "start" }}
@@ -3867,7 +3867,7 @@ const PointSystemSection = ({ data, onImgClick }) => {
         </TwoColGrid>
         <SecurityInlineBlock
           items={data.security}
-          title="보안 — 관리자 · 적립 기준 · 제외 회원"
+          title="보안 · 관리자 · 적립 기준 · 제외 회원"
         />
         <div style={{ height: "1.2rem" }} />
       </MoreToggle>
@@ -4303,9 +4303,9 @@ const PointPaymentSection = ({ data, onImgClick }) => (
         {data.solution}
       </ProseText>
       <StatRow items={data.stats} />
-      <SubLabel>보류 후 확정 — 결제창을 사이에 둔 3단계</SubLabel>
+      <SubLabel>보류 후 확정 · 결제창을 사이에 둔 3단계</SubLabel>
       <BadgeCards items={data.phases} />
-      <SubLabel>먼저 받은 포인트부터 — 과정별로 나눈 뒤 차감</SubLabel>
+      <SubLabel>먼저 받은 포인트부터 · 과정별로 나눈 뒤 차감</SubLabel>
       <ProseText m="0 0 1rem" size="0.84rem">
         {data.fifo.intro}
       </ProseText>
@@ -4320,7 +4320,7 @@ const PointPaymentSection = ({ data, onImgClick }) => (
       </ProseText>
       <PayStateMap lanes={data.states.lanes} legend={data.states.legend} />
       <ShotGallery group={data.screens?.setting} onImgClick={onImgClick} />
-      <SecurityInlineBlock items={data.security} title="보안 — 결제 금액 · 차감 · 환불" />
+      <SecurityInlineBlock items={data.security} title="보안 · 결제 금액 · 차감 · 환불" />
       <div style={{ height: "1.2rem" }} />
     </MoreToggle>
   </Section>
@@ -4350,7 +4350,7 @@ const PointRolloutSection = ({ data, onImgClick }) => (
       <StatRow items={data.stats} />
       <SubLabel>진행 순서</SubLabel>
       <FlowStrip steps={data.flowSteps} />
-      <SubLabel>이식 순서 — 한 곳에서 만들고 세 곳으로 옮겼다</SubLabel>
+      <SubLabel>이식 순서 · 한 곳에서 만들고 세 곳으로 옮겼다</SubLabel>
       <OrgThemeGrid>
         {data.sites.map((site) => (
           <OrgThemeCard key={site.domain}>
