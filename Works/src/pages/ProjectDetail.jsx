@@ -43,7 +43,7 @@ const NAV_ITEMS = [
   { id: "security",   label: "Security & Ops",     key: "security",      desc: "인증 없는 공개 서비스를 지키는 방법" },
   { id: "board",      label: "Query · Board",      key: "boardSystem",   desc: "게시판 목록 7~8초 → 1~2초" },
   { id: "automation", label: "Automation · Admin", key: "recruitCenter", desc: "채용 공고 자동 수집 · 운영 관리 화면" },
-  { id: "stack",      label: "Stack · Timeline",   key: "stackGroups",   desc: "할 줄 아는 것 · 진행 기록" },
+  { id: "stack",      label: "Stack · Timeline",   key: "stackGroups",   desc: "구현 역량 · 진행 기록" },
 ];
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -2247,10 +2247,10 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    섹션 — Stack · Timeline
-   할 줄 아는 것 카드 → 진행 기록 → 접힌 전체 기술 목록
+   구현 역량 카드 → 진행 기록 → 접힌 전체 기술 목록
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-/* 할 줄 아는 것 카드 — 아이콘 · 한 줄 제목 · 한 줄 기술 */
+/* 구현 역량 카드 — 아이콘 · 한 줄 제목 · 한 줄 기술 */
 const CapGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2368,7 +2368,7 @@ const StackTimelineSection = ({ capabilities, stackGroups, timeline }) => (
   <Section id="stack">
     {capabilities?.length > 0 && (
       <MainShot>
-        <BlockTitle>할 줄 아는 것</BlockTitle>
+        <BlockTitle>구현 역량</BlockTitle>
         <CapGrid>
           {capabilities.map((cap) => (
             <CapCard key={cap.title}>
@@ -2422,7 +2422,7 @@ const StackTimelineSection = ({ capabilities, stackGroups, timeline }) => (
    참고 사이트 프로젝트 상세처럼 아이콘 + 짧은 문구로 한눈에
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-/* 선 아이콘 24px — 핵심 블록 · 할 줄 아는 것 카드 공용 */
+/* 선 아이콘 24px — 핵심 블록 · 구현 역량 카드 공용 */
 const ICONS = {
   lock: (
     <>
@@ -2938,7 +2938,7 @@ const CoreBlock = ({ core }) => {
   );
 };
 
-/* 핵심 블록 아래 덩어리 제목 — 대표 화면 · 배경 · 할 줄 아는 것 등 */
+/* 핵심 블록 아래 덩어리 제목 — 대표 화면 · 배경 · 구현 역량 등 */
 const BlockTitle = styled(CoreTitle)`
   text-wrap: balance;
   margin-bottom: 1.4rem;

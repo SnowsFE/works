@@ -1089,7 +1089,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       ],
     },
 
-    /* Stack 탭 — 할 줄 아는 것 카드: 아이콘 · 한 줄 제목 · 한 줄 기술 */
+    /* Stack 탭 — 구현 역량 카드: 아이콘 · 한 줄 제목 · 한 줄 기술 */
     capabilities: [
       { icon: "lock", title: "동시성 제어 - 이중 결제 · 중복 지급 차단", tech: "트랜잭션 잠금 · 유니크 인덱스 · CHECK 제약" },
       { icon: "migrate", title: "레거시 이식 - 4개 교육원 같은 시각 오픈", tech: "Classic ASP · EUC-KR · UTF-8 · 날짜 조건 공개" },
@@ -1789,7 +1789,7 @@ if (await detectLang(title) !== 'en') return null;`,
       ],
     },
 
-    /* Stack 탭 — 할 줄 아는 것 카드: 아이콘 · 한 줄 제목 · 한 줄 기술 */
+    /* Stack 탭 — 구현 역량 카드: 아이콘 · 한 줄 제목 · 한 줄 기술 */
     capabilities: [
       { icon: "stream", title: "실시간 표시 - 뉴스\u00a0먼저, AI 등급은 뒤이어", tech: "SSE · EventSource · Nginx" },
       { icon: "batch", title: "외부 API 한도 운영 - 무료 모델 2개로 하루 최대 1,000회", tech: "Gemini API · Redis 카운터 · node-cron" },
