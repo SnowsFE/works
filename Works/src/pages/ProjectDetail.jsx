@@ -3002,7 +3002,7 @@ const FeatureCards = ({ items, mb = "2rem" }) => (
   </TwoColGrid>
 );
 
-/* 배지 3열 카드 — 결제 단계 · 원인 분해 · 중복 제거 단계 */
+/* 배지 3열 카드 — 결제 단계 · 중복 제거 단계 */
 const BadgeCards = ({ items }) => (
   <PopupArchGrid>
     {items.map((card) => (
@@ -3710,12 +3710,10 @@ const AiPipelineSection = ({ data, onImgClick }) => (
       </MainShot>
     )}
 
-    <MoreToggle label="원인 분해 · 한도 운영 · 등급 체계 · 운영 규칙">
+    <MoreToggle label="한도 운영 · 등급 체계 · 운영 규칙">
       <ProseText m="0 0 1.5rem" size="0.88rem">
         {data.solution}
       </ProseText>
-      <SubLabel>원인 분해 - 429 하나에 원인이 셋 있었다</SubLabel>
-      <BadgeCards items={data.rootCauses} />
       <SubLabel>한도 운영 현황</SubLabel>
       <StatRow items={data.quota} />
       <SubLabel>등급 체계 - S ~ D</SubLabel>
