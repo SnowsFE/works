@@ -1296,9 +1296,9 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         {
           tab: "realtime",
           value: "즉시",
-          valueLabel: "새 뉴스 표시 · 전에는 AI 분석 수십 초 뒤",
-          title: "실시간 스트리밍 - 제목\u00a0먼저, 등급은 나중에",
-          desc: "수집 즉시 제목 · 원문 링크를 보내고, 분석이 끝나면 같은 뉴스에 등급 · 요약만 덧씌움. 화면 복귀 · 네트워크 복구 때 연결이 끊겨 있으면 강제 재연결.",
+          valueLabel: "새 뉴스가 화면에 뜨는 때 · 전에는 수십 초 뒤",
+          title: "실시간 표시 - 뉴스\u00a0먼저, AI 등급은 뒤이어",
+          desc: "새 뉴스가 들어오면 제목 · 원문 링크부터 화면에 띄움. AI 분석이 끝나면 같은 뉴스에 등급 · 요약이 채워짐. 연결이 끊겨도 자동으로 다시 이음.",
         },
       ],
     },
@@ -1854,7 +1854,7 @@ if (await detectLang(title) !== 'en') return null;`,
 
     /* Stack 탭 — 할 줄 아는 것 카드: 아이콘 · 한 줄 제목 · 한 줄 기술 */
     capabilities: [
-      { icon: "stream", title: "실시간 스트리밍 - 제목\u00a0먼저, 등급은 나중에", tech: "SSE · EventSource · Nginx" },
+      { icon: "stream", title: "실시간 표시 - 뉴스\u00a0먼저, AI 등급은 뒤이어", tech: "SSE · EventSource · Nginx" },
       { icon: "batch", title: "외부 API 한도 운영 - 무료 한도로 하루 AI 호출 330회", tech: "Gemini API · Redis 카운터 · node-cron" },
       { icon: "pipeline", title: "수집 파이프라인 - 보도자료\u00a0원문 30초마다 수집", tech: "RSS · SEC EDGAR · Redis 중복 제거" },
       { icon: "shieldCheck", title: "공개 서비스 보안 - 서버 IP를 알아도 직접 접속 불가", tech: "Cloudflare · iptables · Helmet · Rate Limit" },
