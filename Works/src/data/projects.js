@@ -1256,7 +1256,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     role: "1인 개발 · 기획 · 풀스택 · 인프라",
     environment: "Node.js · React · MySQL · Redis · OCI",
     scale: "실서비스 운영 중 · microradar.kr",
-    background: "소형주 호재는 보도자료로 먼저\u00a0나오고, Yahoo · Fintel · Seeking\u00a0Alpha 같은 2차 매체엔 늦게 올라옴",
+    background: "Yahoo · Fintel · Seeking\u00a0Alpha 같은 2차 매체엔 호재가 늦게 올라옴 → 보도자료 원문을 직접 받아 먼저 확인",
 
     /* Overview 탭 — 대표 화면 · 내가 한 일 TOP 3 · 배운 점 (배경은 맨 위 역할 · 환경 · 규모 옆 한 줄) */
     overview: {
