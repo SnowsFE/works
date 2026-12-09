@@ -3710,7 +3710,7 @@ const AiPipelineSection = ({ data, onImgClick }) => (
       </MainShot>
     )}
 
-    <MoreToggle label="한도 운영 · 등급 체계 · 운영 규칙">
+    <MoreToggle label="한도 운영 · 등급 체계">
       <ProseText m="0 0 1.5rem" size="0.88rem">
         {data.solution}
       </ProseText>
@@ -3725,8 +3725,6 @@ const AiPipelineSection = ({ data, onImgClick }) => (
           </GradeRow>
         ))}
       </GradeList>
-      <SubLabel>운영에서 얻은 규칙</SubLabel>
-      <FeatureCards items={data.features} />
     </MoreToggle>
 
     {data.reuse && (
