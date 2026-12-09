@@ -1296,7 +1296,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         {
           tab: "realtime",
           value: "즉시",
-          valueLabel: "새 뉴스가 화면에 뜨는 때 · 전에는 수십 초 뒤",
+          valueLabel: "AI 분석을 기다리지 않고 바로 뜨는 새 뉴스",
           title: "실시간 표시 - 뉴스\u00a0먼저, AI 등급은 뒤이어",
           desc: "새 뉴스가 들어오면 제목 · 원문 링크부터 화면에 띄움. AI 분석이 끝나면 같은 뉴스에 등급 · 요약이 채워짐. 연결이 끊겨도 자동으로 다시 이음.",
         },
