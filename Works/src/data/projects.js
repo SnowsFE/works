@@ -28,7 +28,7 @@ const projectsData = [
       "포인트 시스템 설계 · 4개 교육원 동시 오픈 · 수강생 약 1만 명 포인트 지급",
       "게시판 목록 7~8초 → 1~2초 · Lighthouse SEO 100점",
     ],
-    stack: ["JavaScript", "HTML5", "CSS3", "반응형 웹", "Classic ASP", "MSSQL"],
+    stack: ["Classic ASP", "MSSQL", "JavaScript"],
 
     /* 상세 뷰 필드 */
     title: "한국교육평가원",
