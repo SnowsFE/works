@@ -40,7 +40,7 @@ const projectsData = [
     role: "풀스택 개발 · DB 설계 · 성능 최적화",
     environment: "JavaScript · Classic ASP · MSSQL",
     scale: "4개 교육원 · 180개 과정 · 실사용자 대상",
-    background: "수강을 이어 가게 할 보상이 없고, 게시판은 느리고, 채용 공고는 수작업으로 갱신하던 상황",
+    background: "자격증 교육 기관의 교육원 4곳이 각자 DB를 쓰는 레거시 ASP 시스템, 회원이 쓰는 중이라 멈추지 않고 개선",
 
     /* Overview 탭 — 대표 화면 · 내가 한 일 TOP 3 · 배운 점 (배경은 맨 위 역할 · 환경 · 규모 옆 한 줄) */
     overview: {
