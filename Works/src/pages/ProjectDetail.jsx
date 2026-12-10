@@ -3008,16 +3008,26 @@ const IssueSolution = ({ issue, solution }) => (
   </IssueRow>
 );
 
-/* 제목 + 설명 카드 2열 */
-const FeatureCards = ({ items, mb = "2rem" }) => (
-  <TwoColGrid style={{ marginBottom: mb }}>
+/* 제목 + 설명 카드 2열 — spanOdd면 홀수 개일 때 마지막 카드를 한 줄 전체로 펼쳐 빈칸을 없앤다 */
+const FeatureGrid = styled(TwoColGrid)`
+  ${({ $spanOdd }) =>
+    $spanOdd &&
+    css`
+      & > :last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+    `}
+`;
+
+const FeatureCards = ({ items, mb = "2rem", spanOdd }) => (
+  <FeatureGrid $spanOdd={spanOdd} style={{ marginBottom: mb }}>
     {items.map((feat, i) => (
       <BorderCard key={i} p="1.1rem 1.3rem">
         <FeatureCardTitle>{withCode(typeset(feat.label))}</FeatureCardTitle>
         <FeatureCardDesc>{withCode(typeset(feat.desc))}</FeatureCardDesc>
       </BorderCard>
     ))}
-  </TwoColGrid>
+  </FeatureGrid>
 );
 
 /* 배지 3열 카드 — 결제 단계 · 중복 제거 단계 */
@@ -3827,7 +3837,10 @@ const PointSystemSection = ({ data, onImgClick }) => {
 
       <MoreToggle label="문제 · 해결 · 설계 자세히 · 기획 협의로 바꾼 것">
         <IssueSolution issue={data.issue} solution={data.solution} />
+        <SubLabel>핵심 설계 자세히</SubLabel>
         <FeatureCards items={data.design} mb="1.5rem" />
+        <SubLabel>동시에 몰려도 틀리지 않게</SubLabel>
+        <FeatureCards items={data.concurrency} mb="1.5rem" spanOdd />
         <SubLabel>기획 협의로 바꾼 것</SubLabel>
         <div style={{ marginBottom: "1.4rem" }}>
           <InfoTable
@@ -3869,8 +3882,6 @@ const PointSystemSection = ({ data, onImgClick }) => {
       </MoreToggle>
 
       <MoreToggle label="DB 구조 · 지급 기록 · 보안">
-        <StatRow items={data.stats} />
-        <FeatureCards items={data.designMore} />
         <SubLabel>DB 구조</SubLabel>
         <TwoColGrid
           gap="1rem"
