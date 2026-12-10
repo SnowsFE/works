@@ -38,11 +38,10 @@ const projectsData = [
     /* 상단 핵심 성과 한 줄 */
     highlight: "학습 리워드 '열정 포인트' 11월\u00a030일\u00a000시 4개 교육원 동시 오픈 · 기존 수강생 약 1만 명에게 포인트 일괄 지급",
     role: "풀스택 개발 · DB 설계 · 성능 최적화",
-    environment: "JavaScript · Classic ASP · MSSQL",
     scale: "4개 교육원 · 180개 과정 · 실사용자 대상",
-    background: "10년 넘게 운영된 레거시 시스템 · 교육원별 DB\u00a04개 + 결제 공용\u00a0DB · 테스트\u00a0서버\u00a0없이 개발자\u00a01명이\u00a0개선",
+    background: "10년 넘게 운영된 레거시 시스템 · 교육원별 DB\u00a04개\u00a0+ 결제 공용\u00a0DB · 테스트\u00a0서버\u00a0없이 개발자\u00a01명이\u00a0개선",
 
-    /* Overview 탭 — 대표 화면 · 내가 한 일 TOP 3 · 배운 점 (배경은 맨 위 역할 · 환경 · 규모 옆 한 줄) */
+    /* Overview 탭 — 대표 화면 · 내가 한 일 TOP 3 · 배운 점. 배경은 맨 위 역할 · 운영 옆 칸 */
     overview: {
       /* 맨 위 브라우저 창 이미지 · 카드 → 상세 전환에 쓰는 원본. Overview 아래 "대표 화면" 블록으로는 보여 주지 않는다 */
       cover: {
@@ -428,9 +427,9 @@ const projectsData = [
           ["shieldCheck", "결제 금액은 서버가 다시 계산", "화면에서 보낸 금액은 믿지 않고 다시 조회\n하나라도 다르면 전부 되돌림"],
         ],
         results: [
-          ["결제하다 나가도 포인트는 그대로", "나가는 순간 돌려주고, 그때\u00a0놓친\u00a0포인트도 30분 뒤 자동 반환"],
-          ["환불 때 포인트 복구는 스위치로 켜고 끔", "과정별로 쓴 내역이 남아 부분 환불도 계산 가능"],
-          ["포인트 없는 결제도 같은 방식으로", "8가지 결제 상태를 포인트 · 일반 결제가 함께 사용"],
+          ["결제가 어떻게 끝나도 포인트는 확정 아니면 반환", "카드는 승인 즉시, 가상계좌는 입금 후 1분 안에 확정"],
+          ["과정 하나만 환불돼도 돌려줄 포인트 계산 가능", "과정별로 어느 포인트를 썼는지 남음 · 복구는 설정으로 켜고 끔"],
+          ["화면 금액을 바꿔도 그 금액으로는 결제 불가", "금액 · 결제 수단이 다르면 승인 직전에 취소"],
         ],
         trouble: {
           title: "뒤로가기를 누르면 포인트가 묶이던 문제",
@@ -440,11 +439,6 @@ const projectsData = [
       },
       solution:
         "결제를 미리 차감하는 HOLD, 승인 뒤 확정하는 CONFIRMED, 실패 시 반환하는 RELEASED 3단계로 나눴다. 회원 잠금 안에서 잔액을 다시 확인하고, 과정별로 먼저 받은 적립\u00a0건부터 차감한다. 차감 내역이 적립\u00a0건 · 과정 단위로 남아, 환불 복구를 켜면 부분 환불도 정확히 되돌린다. 가상계좌는 기존 입금 통보 코드를 건드리지 않고, 매분 크론이 입금 완료된 주문은 확정 · 적립하고 기한 + 2시간이 지난 미입금 주문은 반환한다. 결제 없이 30분이 지난 보류도 같은 크론이 반환한다.",
-      stats: [
-        { value: "8", label: "결제 상태값" },
-        { value: "1분 이내", label: "가상계좌 입금 후 포인트 확정" },
-        { value: "즉시", label: "결제 없이 나가면 포인트 반환", highlight: true },
-      ],
       screens: {
         checkout: {
           title: "결제 화면 - 적용을 누르는 순간 보류된다",
@@ -574,7 +568,7 @@ const projectsData = [
       security: [
         {
           label: "결제 금액은 서버가 다시 계산",
-          desc: "화면에서 온 금액은 쓰지 않고 DB에서 다시 조회. 승인 직전 금액 · 결제 수단이 다르면 승인 취소(망취소).",
+          desc: "화면에서 온 금액은 쓰지 않고 DB에서 다시 조회. 승인 직전 금액 · 결제 수단이 다르면 승인 취소.",
           accent: "rgba(255, 80, 80, 0.5)",
         },
         {
@@ -607,14 +601,14 @@ const projectsData = [
 
     /* ── 열정 포인트: 4개 교육원 이식 · 오픈 ── */
     pointRollout: {
-      /* 탭 맨 위 핵심 블록 — 기존 진행 순서 · 오픈 방식 · 막혔던 것 문구에서만 뽑았다 */
+      /* 탭 맨 위 핵심 블록 — 흐름은 실제 진행 날짜, 설계 · 결과 · 트러블은 아래 접힌 칸 문구에서만 뽑았다 */
       core: {
         flow: [
           ["calendar", "설계 확정", "10.23"],
           ["code", "기준 교육원 1곳 먼저 구현 · 테스트", "10.29 ~ 11.26"],
           ["migrate", "나머지 3개 교육원에 적용", "11.27"],
           ["batch", "4곳 동시 공개", "11.30 00:00"],
-          ["users", "기존 수강생 약 1만 명 포인트 지급", "오픈일"],
+          ["users", "기존 수강생 포인트 일괄 지급", "오픈일"],
         ],
         design: [
           ["calendar", "정해진 날짜에 저절로 공개", "테스트 계정 1개 → 3개 → 전체 공개\n사이트마다 파일 14개에 날짜 조건을 넣어 둠"],
@@ -623,8 +617,8 @@ const projectsData = [
         ],
         results: [
           ["11월\u00a030일\u00a000시 4개 교육원 동시 오픈", "올리는 즉시 반영되는 서버에서 공개 시각을 미리 예약"],
-          ["나머지 3개 교육원 적용 하루 만에 완료", "기존 데이터는 건드리지 않고 없는 것만 추가"],
           ["기존 수강생 약 1만 명에게 포인트 지급", "오픈 전에 듣고 합격한\u00a0만큼 오픈일에 한 번에 지급"],
+          ["나머지 3개 교육원 적용 하루 만에 완료", "기존 데이터는 건드리지 않고 없는 것만 추가"],
         ],
         trouble: {
           title: "파일을 옮기다 한글이 깨지던 문제",
@@ -637,21 +631,7 @@ const projectsData = [
         desc: "교육원마다 DB · 원본 파일 · 관리자 폴더가 조금씩 다르고, 인코딩도 EUC-KR · UTF-8이 섞여 있음. 이 상태로 4곳을 동시에 오픈해야 했다.",
       },
       solution:
-        "기준 교육원(국제자격검정원)에서 먼저 만들고 검증한 뒤 나머지 3곳으로 옮겼다. 파일을 올리는 즉시 실서비스에 반영되는 환경이라 날짜 조건으로 공개 시점을 미리 걸어, 11월\u00a030일\u00a000시에 4곳이 동시에 열렸다.",
-      stats: [
-        { value: "4", label: "교육원 동시 오픈" },
-        { value: "1일", label: "3개 교육원 이식 기간" },
-        { value: "3단계", label: "테스트 계정부터 단계별 자동 공개" },
-        { value: "약 1만 명", label: "기존 수강생 포인트 일괄 지급", highlight: true },
-      ],
-      flowSteps: [
-        { label: "10.23", text: "설계 확정" },
-        { label: "10.29 ~ 11.26", text: "기준 교육원 1곳 먼저 구현 · 테스트" },
-        { label: "11.26", text: "이식 준비 · 단계 공개" },
-        { label: "11.27", text: "나머지 3개 교육원 이식" },
-        { label: "11.30 00:00", text: "4개 교육원 동시 공개" },
-        { label: "12.01 ~", text: "운영 보완" },
-      ],
+        "기준 교육원인 국제자격검정원에서 먼저 만들고 검증한 뒤 나머지 3곳으로 옮겼다. 파일을 올리는 즉시 실서비스에 반영되는 환경이라 날짜 조건으로 공개 시점을 미리 걸어, 11월\u00a030일\u00a000시에 4곳이 동시에 열렸다.",
       sites: [
         { name: "국제자격검정원", color: "#5577d4", note: "기준 사이트 · 먼저 구현" },
         { name: "한국능률교육평가원", color: "#d95f6e", note: "11.27 첫 번째 이식" },
@@ -680,14 +660,14 @@ const projectsData = [
           accent: "rgba(0,242,96,0.3)",
         },
         {
-          label: "여러 번 실행해도 안전한 설치 SQL",
-          desc: "테이블 · 데이터는 IF NOT EXISTS로 없을 때만 생성, DROP · DELETE 미사용.\n이식 후 구조 대조 SQL로 4개 교육원 DB 스키마 일치 확인.",
-          accent: "rgba(255,160,60,0.3)",
-        },
-        {
           label: "오픈 일괄 지급과 회차 단위 취소",
           desc: "오픈 전 수강 · 합격분을 정규 수강생 약 1만 명에게 20명씩 일괄 지급, 푸시는 미발송.\n회차 취소는 쓰지 않은 적립\u00a0건만 삭제하고, 재실행 가능.",
           accent: "rgba(255,80,80,0.3)",
+        },
+        {
+          label: "여러 번 실행해도 안전한 설치 SQL",
+          desc: "테이블 · 데이터는 IF NOT EXISTS로 없을 때만 생성, DROP · DELETE 미사용.\n이식 후 구조 대조 SQL로 4개 교육원 DB 스키마 일치 확인.",
+          accent: "rgba(255,160,60,0.3)",
         },
       ],
       troubles: [
@@ -709,54 +689,10 @@ const projectsData = [
       ],
     },
 
-    architecture: {
-      screenshot: "/media/course-detail.jpg",
-      screenshotCaption: "과정 상세 페이지 - 강의 · 자격증 · 결제 · 교육원 DB 4개를 한 화면으로",
-      solution:
-        "외래키 없는 4개 DB를 Cross DB JOIN으로 묶고, DB마다 다른 과정명 키는 REPLACE로 정규화했다. 스키마 변경 없이 쿼리 하나로 과정 상세를 조합한다.",
-      issue: {
-        label: "4개 DB 분산 구조",
-        desc: "강의 · 자격증 · 결제 · 교육원 DB가 분리된 외래키 없는 레거시",
-      },
-      tables: [
-        {
-          name: "GtblLectureInfo",
-          role: "강의 기본 정보",
-          fields: ["lec_lecName", "lec_lecIntro", "lec_tutorName"],
-          isMain: true,
-          section: "개요 / 교수소개",
-        },
-        {
-          name: "tblnumber",
-          role: "누적 수강생",
-          fields: ["lnum"],
-          join: "LEFT JOIN",
-          joinKey: "lec_lecName",
-          section: "과정 헤더",
-        },
-        {
-          name: "GtblLicenseInfo",
-          role: "협회 · 자격증 정보",
-          fields: ["li_manage", "li_manageNum", "li_profit"],
-          join: "LEFT JOIN",
-          joinKey: "license DB 크로스",
-          section: "과정정보",
-        },
-        {
-          name: "tblTeacherQnA",
-          role: "강사 Q&A",
-          fields: ["tqa_q1~10", "tqa_a1~10"],
-          join: "LEFT JOIN",
-          joinKey: "lei DB 크로스",
-          section: "과정 Q&A",
-        },
-      ],
-    },
-
     queryEngineering: {
       issue: {
         label: "게시판 응답 7~8초",
-        desc: "구 · 신 게시판 이원화 + COUNT 쿼리 분리로 목록 7~8초, 검색 15초 이상.",
+        desc: "구 · 신 게시판이 나뉘어 있고 COUNT 쿼리도 따로 돌아 목록 7~8초, 검색 15초 이상.",
       },
       solution:
         "두 게시판을 CTE + UNION ALL로 합치고, ROW_NUMBER · COUNT(*) OVER()로 데이터와 건수를 한 번에 가져왔다. '오후 8:50:20'처럼 글자로 저장된 VARCHAR 날짜는 24시간 형식으로 파싱해 정렬했다. 목록 7~8초 → 1~2초.",
@@ -801,22 +737,15 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     boardSystem: {
       /* 탭 맨 위 핵심 블록 — 기존 쿼리 기법 · 게시판 · 보안 문구에서만 뽑았다 */
       core: {
-        flow: [
-          ["layers", "옛 글 · 새 글 한 번에 불러오기"],
-          ["calendar", "제각각인 날짜 형식 맞추기"],
-          ["search", "최신순 정렬 · 페이지 나누기"],
-          ["database", "전체 글 수도 함께 계산"],
-          ["speed", "목록 1~2초"],
-        ],
         design: [
           ["layers", "두 번 불러오던 목록을 한 번에", "옛 게시판 · 새 게시판 글을 한 번에 불러오고\n전체 글 수도 같이 계산"],
           ["calendar", "글자로 저장된 날짜도 순서대로", "\"오후 8:50:20\"을 24시간 형식으로 바꿔 정렬\n오래된 DB에서도 동작하는 페이지 나누기"],
-          ["lock", "내 글은 나만 보기", "남의 글 주소를 직접 입력해도 열리지 않음\n답변이 달린 글은 수정 · 삭제 불가"],
+          ["lock", "내 글은 나만 보기", "글쓴이와 로그인 정보를 서버에서 비교\n답변이 달리면 서버에서 수정 · 삭제를 막음"],
         ],
         results: [
-          ["목록 7~8초 → 1~2초", "두 번 불러오던 목록을 한 번에"],
-          ["검색 15초 이상 → 1~2초", "검색 조건에 맞춘 인덱스 2개 추가"],
-          ["옛 글도 새 화면에서 그대로", "옛 글 · 새 글을 한 목록에 함께 표시"],
+          ["목록 7~8초 → 1~2초", "검색도 15초 이상 → 1~2초 · 인덱스 2개 추가"],
+          ["옛 글 · 새 글이 한 목록에 날짜순으로", "옛 글도 새 화면에서 그대로 열림"],
+          ["남의 문의는 주소를 알아도 열 수 없음", "답변 달린 글은 수정 · 삭제 버튼도 숨김"],
         ],
         trouble: {
           title: "외부 에디터를 쓸 수 없던 문제",
@@ -825,25 +754,25 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         },
       },
       background:
-        "텍스트만 되던 1:1 게시판을 화면 · 관리자 · 쿼리까지 다시 만들었다. 외부 에디터는 레거시 ASP와 충돌해 contentEditable + XHR로 에디터 · 이미지 업로드를 직접 구현했다.",
+        "텍스트만 되던 1:1 게시판을 화면 · 관리자 · 쿼리까지 다시 만들었다. 외부 에디터는 레거시 ASP와 충돌해 contentEditable · XHR로 에디터 · 이미지 업로드를 직접 구현했다.",
       screenshots: [
         {
           src: "/media/board-write.png",
-          caption: "새 글 작성 - 리치 에디터 + 글목록 패널",
+          caption: "새 글 작성 - 서식 에디터와 오른쪽 글 목록",
         },
         {
           src: "/media/board-editor.png",
-          caption: "에디터 동작 - 서식·이미지 첨부·글자 수 카운트",
+          caption: "에디터 동작 - 서식 · 사진 첨부 · 글자 수 표시",
         },
       ],
       editor: [
         {
-          label: "라이브러리 없는 리치 에디터",
-          desc: "외부 에디터 없이 contentEditable + execCommand로 구현. 글꼴 · 크기 · 색상 · 정렬 · 표 삽입 지원.",
+          label: "라이브러리 없이 만든 에디터",
+          desc: "외부 에디터 없이 contentEditable · execCommand로 구현. 글꼴 · 크기 · 색상 · 정렬 · 표 삽입 지원.",
         },
         {
-          label: "이미지 업로드 파이프라인 - 핵심 신규 기능",
-          desc: "이미지 첨부는 2MB · 최대 2개로 사전 검증 후 XHR 비동기 업로드.\n드래그앤드롭 · 붙여넣기도 같은 흐름으로 처리.",
+          label: "사진 첨부 - 버튼 · 끌어다 놓기 · 붙여넣기",
+          desc: "사진은 2MB · 최대 2개로 먼저 검사한 뒤 XHR로 비동기 업로드.\n세 방법 모두 같은 흐름으로 처리.",
         },
       ],
       legacyIntegration:
@@ -860,7 +789,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
           accent: "rgba(255, 80, 80, 0.4)",
         },
         {
-          label: "답변 존재 시 수정·삭제 잠금",
+          label: "답변 달린 글은 수정 · 삭제 잠금",
           desc: "관리자 답변이 달린 글은 서버에서 수정 · 삭제 차단, 화면에서도 버튼 숨김.",
           accent: "rgba(255, 150, 50, 0.4)",
         },
@@ -879,11 +808,6 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
           ["코드 수정 없이 팝업 등록 · 교체", "PC · 모바일 이미지를 따로 올리고 노출 기간 설정"],
           ["담당자마다 다르던 답변 문구 통일", "권한 있는 사람만 목록에서 바로 수정, 지워도 기록은 남김"],
         ],
-        trouble: {
-          title: "팝업 하나 바꾸려면 코드를 고쳐야 했던 문제",
-          cause: "새 과정이 나올 때마다 HTML을 직접 고쳤고, 노출 기간도 클릭 수도 관리할 수 없었음",
-          fix: "코드 수정 없이 관리 화면에서 등록 · 노출 기간 · 켜고 끄기",
-        },
       },
       solution:
         "팝업을 DB 기반 관리 화면으로 바꿔 코드 수정 없이 등록 · 노출 기간 · 활성화를 관리한다. 클릭은 로그 테이블에 따로 쌓아 기간별 집계가 가능하다.",
@@ -899,19 +823,19 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
           accent: "rgba(255,80,80,0.3)",
         },
         {
-          label: "AJAX 상태 토글",
-          desc: "XHR로 새로고침 없이 활성/비활성 즉시 반영.",
+          label: "새로고침 없는 켜고 끄기",
+          desc: "XHR로 활성 · 비활성을 즉시 반영.",
           accent: "rgba(0,242,96,0.3)",
         },
       ],
       screenshots: {
         register: {
           src: "/media/popup-register.jpg",
-          caption: "팝업 등록 - PC/모바일 이미지 분리 업로드 + 노출 기간 설정",
+          caption: "팝업 등록 - PC용 · 모바일용 이미지와 노출 기간 입력",
         },
         edit: {
           src: "/media/popup-edit.jpg",
-          caption: "팝업 수정 - 기존 이미지 미리보기 + 선택적 교체 패턴",
+          caption: "팝업 수정 - 기존 이미지를 보면서 필요한 것만 교체 · 링크 주소 가림",
         },
       },
     },
@@ -926,15 +850,15 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       screenshots: [
         {
           src: "/media/template-list.png",
-          caption: "기본 상태 - 카테고리 필터 + 템플릿 목록",
+          caption: "기본 화면 - 분류 필터와 답변 목록",
         },
         {
           src: "/media/template-edit.png",
-          caption: "인라인 편집 - 클릭 즉시 편집, 편집중 badge 표시",
+          caption: "바로 편집 - 클릭하면 그 자리에서 수정 · 편집 중 표시",
         },
         {
           src: "/media/template-nav.png",
-          caption: "카테고리 네비게이션 - 서브 필터 + 빠른 이동",
+          caption: "분류 이동 - 하위 필터와 빠른 이동",
         },
       ],
       highlights: [
@@ -989,16 +913,6 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         { key: "org4", name: "국제자격검정원", color: "#5577d4" },
       ],
 
-      apiQuota: {
-        dailyLimit: 500,
-        categories: 12,
-        perCall: 100,
-        intervalHours: 1,
-        maxDailyUsage: 288,
-        efficiency: "57.6%",
-        desc: "12개 분야 × 1시간 간격 24회 = 하루 288회 · 일 한도 500회의 57.6%만 사용",
-      },
-
       /* 2026.12 배치 개선 — [이전 판, 개선 판, 달라진 점] */
       batchUpgrade: [
         ["분야 12개 순차 호출", "5개씩 동시 요청", "앞 분야 응답을 기다리지 않음"],
@@ -1020,7 +934,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         },
         {
           label: "분야 묶음 호출 - 5개씩 동시 요청",
-          desc: "분야마다 사람인 직무코드 여러 개를 묶어 한 번에 조회 (심리 · 상담 분야는 13개). 12개 분야는 5개씩 동시에 요청.",
+          desc: "분야마다 사람인 직무코드 여러 개를 묶어 한 번에 조회, 심리 · 상담 분야는 코드 13개. 12개 분야는 5개씩 동시에 요청.",
           accent: "rgba(255,160,60,0.3)",
         },
         {
@@ -1099,6 +1013,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       { icon: "migrate", title: "레거시 이식 - 4개 교육원 같은 시각 오픈", tech: "Classic ASP · EUC-KR · UTF-8 · 날짜 조건 공개" },
       { icon: "batch", title: "외부 API 배치 - 채용 공고 1시간마다 자동 수집", tech: "사람인 REST API · Windows Task Scheduler" },
       { icon: "speed", title: "쿼리 최적화 - 게시판 목록 7~8초 → 1~2초", tech: "CTE · UNION ALL · ROW_NUMBER() 페이징 · 복합 인덱스" },
+      { icon: "window", title: "화면 개발 - 라이브러리 없이 만든 에디터 · 반응형 리뉴얼", tech: "contentEditable · XHR 업로드 · 반응형 웹 · Lighthouse SEO 100" },
     ],
 
     stackGroups: [
@@ -1183,8 +1098,8 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       },
       {
         date: "2025.04",
-        content: "사회교육중앙회(LEI) 리뉴얼 착수",
-        detail: "Classic ASP + React 연동, IA 설계, 날씨 API 연동",
+        content: "사회교육중앙회 리뉴얼 착수",
+        detail: "Classic ASP에 React 연동, IA 설계, 날씨 API 연동",
       },
       {
         date: "2025.07",
@@ -1193,13 +1108,13 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       },
       {
         date: "2025.09",
-        content: "한국능률교육평가원(KPCP) 리뉴얼",
+        content: "한국능률교육평가원 리뉴얼",
         detail: "메인 · 자격증 상세 전면 리뉴얼, 보안 강화는 4개 교육원 모두 적용",
       },
       {
         date: "2025.11",
         content: "쿼리 최적화 · 팝업 시스템",
-        detail: "1:1 게시판 성능 5배 향상, 결제 페이지 리뉴얼",
+        detail: "1:1 게시판 성능 5배 향상, 팝업 관리 화면 구축, 결제 페이지 리뉴얼",
       },
       {
         date: "2026.02",
@@ -1213,13 +1128,13 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       },
       {
         date: "2026.07",
-        content: "국제자격검정원(ILI) 리뉴얼",
+        content: "국제자격검정원 리뉴얼",
         detail: "메인 · 자격증 안내 · 자격증 상세 PC · 모바일 반응형 리뉴얼, 과정 목록 DB 연동",
       },
       {
         date: "2026.08",
         content: "나의강의실 리뉴얼",
-        detail: "한국심리교육협회(KPEI) · LEI · KPCP 순차 적용, 시험 합격 후 자격증 신청 · 1급 바로 응시 동선 추가",
+        detail: "한국심리교육협회 · 사회교육중앙회 · 한국능률교육평가원 순차 적용, 시험 합격 후 자격증 신청 · 1급 바로 응시 동선 추가",
       },
       {
         date: "2026.10",
@@ -1266,11 +1181,10 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     /* 상단 핵심 성과 한 줄 */
     highlight: "보도자료 원문을 30초마다 수집해 2차 매체보다 먼저 호재 노출 · 월 운영비 $0",
     role: "1인 개발 · 기획 · 풀스택 · 인프라",
-    environment: "React · TypeScript · Node.js · MySQL · Redis",
     scale: "실서비스 운영 중 · microradar.kr",
     background: "국내\u00a0뉴스\u00a0서비스는 유료\u00a0·\u00a0광고가\u00a0많고 사이트마다 올라오는\u00a0기사도\u00a0달라서, 소형주\u00a0급등\u00a0호재만\u00a0보려고 직접\u00a0개발",
 
-    /* Overview 탭 — 대표 화면 · 내가 한 일 TOP 3 · 배운 점 (배경은 맨 위 역할 · 환경 · 규모 옆 한 줄) */
+    /* Overview 탭 — 대표 화면 · 내가 한 일 TOP 3 · 배운 점. 배경은 맨 위 역할 · 운영 옆 칸 */
     overview: {
       cover: {
         title: "microradar.kr · 2026.12.03 캡처",

@@ -34,15 +34,15 @@ import {
 const NAV_ITEMS = [
   { id: "metrics",    label: "Overview",           key: "overview", },
   { id: "point",      label: "Point System",       key: "pointSystem",   desc: "무료 수강을 첫 결제로 이어 주는 학습 포인트" },
-  { id: "pointPay",   label: "Point Payment",      key: "pointPayment",  desc: "자격증 결제에 포인트 쓰기" },
-  { id: "rollout",    label: "Point Rollout",      key: "pointRollout",  desc: "4개 교육원 동시 오픈" },
+  { id: "pointPay",   label: "Point Payment",      key: "pointPayment",  desc: "포인트가 묶이거나 두 번 쓰이지 않는 결제" },
+  { id: "rollout",    label: "Point Rollout",      key: "pointRollout",  desc: "테스트 서버 없는 4개 교육원 동시 오픈" },
   { id: "systemArch", label: "System Design",      key: "systemArch",    desc: "무료 티어 위에 올린 실서비스" },
   { id: "collect",    label: "Data Collection",    key: "collect",       desc: "보도자료 원문을 직접 받는 수집" },
   { id: "ai",         label: "AI Pipeline",        key: "ai",            desc: "무료 한도 안에서 매일 돌리는 등급 분석" },
   { id: "realtime",   label: "Realtime SSE",       key: "realtime",      desc: "등급을 기다리지 않는 2단계 노출" },
   { id: "security",   label: "Security & Ops",     key: "security",      desc: "인증 없는 공개 서비스를 지키는 방법" },
-  { id: "board",      label: "Query · Board",      key: "boardSystem",   desc: "게시판 목록 7~8초 → 1~2초" },
-  { id: "automation", label: "Automation · Admin", key: "recruitCenter", desc: "채용 공고 자동 수집 · 운영 관리 화면" },
+  { id: "board",      label: "Query · Board",      key: "boardSystem",   desc: "느리고 글자만 되던 1:1 문의 게시판 재설계" },
+  { id: "automation", label: "Automation · Admin", key: "recruitCenter", desc: "손으로 하던 채용 공고 갱신 · 팝업 교체를 자동으로" },
   { id: "stack",      label: "Stack · Timeline",   key: "stackGroups",   desc: "구현 역량 · 진행 기록" },
 ];
 
@@ -255,11 +255,11 @@ const IssueText = styled.p`
   overflow-wrap: break-word;
 `;
 
-/* 보안 항목 — 소제목 + 기능 카드와 같은 모양 */
-const SecurityInlineBlock = ({ items, title }) => (
+/* 보안 항목 — 소제목 + 기능 카드와 같은 모양. spanOdd도 기능 카드와 같다 */
+const SecurityInlineBlock = ({ items, title, spanOdd }) => (
   <div style={{ marginTop: "2rem" }}>
     <SubLabel>{title}</SubLabel>
-    <FeatureCards items={items} mb="0" />
+    <FeatureCards items={items} mb="0" spanOdd={spanOdd} />
   </div>
 );
 
@@ -501,38 +501,6 @@ const DBTypeText = styled.div`
   color: rgba(130, 170, 255, 0.7);
   overflow-wrap: anywhere;
   text-wrap: balance;
-`;
-
-const FieldTag = styled.span`
-  font-size: 0.66rem;
-  padding: 0.15rem 0.5rem;
-  background: rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.5);
-  border-radius: 6px;
-  font-family: ${C.mono};
-`;
-
-const SectionTag = styled.span`
-  font-size: 0.66rem;
-  padding: 0.15rem 0.5rem;
-  background: rgba(0, 242, 96, 0.08);
-  border: 1px solid rgba(0, 242, 96, 0.15);
-  color: rgba(0, 242, 96, 0.7);
-  border-radius: 6px;
-  margin-left: auto;
-  flex-shrink: 0;
-  align-self: center;
-`;
-
-const JoinBadge = styled.span`
-  font-size: 0.66rem;
-  padding: 0.1rem 0.45rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.6);
-  border-radius: 6px;
-  font-family: ${C.mono};
 `;
 
 /* 단계 줄 — 단계 이름 위 작은 꼬리표, 단계 사이 화살표 */
@@ -1476,12 +1444,12 @@ const HeroHighlight = styled.p`
    프로젝트 메타 정보 줄
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-/* Overview 맨 위 — 역할 · 환경 · 규모 · 배경 4칸, 칸 사이 가는 선. 태블릿은 2칸씩 두 줄
+/* Overview 맨 위 — 역할 · 운영 · 배경 3칸, 칸 사이 가는 선. 태블릿은 역할 · 운영 한 줄, 배경은 아래 한 줄 전체
    배경은 문장이라 칸을 넓게 */
 const MetaStrip = styled.div`
   text-wrap: balance;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.6fr);
   margin-bottom: 2.4rem;
   text-align: center;
   & > div + div {
@@ -1492,6 +1460,9 @@ const MetaStrip = styled.div`
     row-gap: 1.2rem;
     & > div:nth-child(odd) {
       border-left: none;
+    }
+    & > div:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
     }
   }
   @media (max-width: 768px) {
@@ -1526,8 +1497,10 @@ const MetaStripItem = styled.div`
         color: ${C.green};
         font-weight: 600;
       }
-      @media (max-width: 768px) {
+      @media (max-width: 1024px) {
         margin-left: 0;
+      }
+      @media (max-width: 768px) {
         padding: 1rem 1.2rem;
       }
     `}
@@ -1720,144 +1693,19 @@ const CodeBlock = ({ lang, label, code, highlightAs }) => (
 );
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   섹션 — 아키텍처
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-
-const DiagramMain = styled.div`
-  background: rgba(0, 242, 96, 0.06);
-  border: 1px solid rgba(0, 242, 96, 0.3);
-  border-radius: 12px;
-  padding: 1rem 1.4rem;
-  margin-bottom: 0.8rem;
-`;
-const DiagramMainLabel = styled.div`
-  font-size: 0.58rem;
-  color: ${C.green};
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  margin-bottom: 0.3rem;
-  opacity: 0.7;
-`;
-const DiagramMainName = styled.div`
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #fff;
-  font-family: ${C.mono};
-  margin-bottom: 0.5rem;
-`;
-const FieldRow = styled.div`
-  display: flex;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-`;
-const DiagramChildRow = styled.div`
-  display: flex;
-  gap: 0.8rem;
-  align-items: stretch;
-  margin-bottom: 0.6rem;
-`;
-const DiagramConnector = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-left: 1rem;
-  min-width: 24px;
-`;
-const ConnectLine = styled.div`
-  width: 1px;
-  flex: 1;
-  background: rgba(0, 242, 96, 0.2);
-`;
-const ConnectDot = styled.div`
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  border: 1px solid rgba(0, 242, 96, 0.4);
-  flex-shrink: 0;
-`;
-const DiagramChildCard = styled(BorderCard)`
-  flex: 1;
-`;
-
-const DiagramChildHeader = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.4rem;
-`;
-const DiagramChildName = styled.span`
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: ${C.text};
-  font-family: ${C.mono};
-`;
-const DiagramChildRole = styled.div`
-  font-size: 0.7rem;
-  color: ${C.textDim};
-  margin-bottom: 0.4rem;
-`;
-
-/* Query · Board 탭 안 접힌 내용 — 4개 DB 통합 쿼리 */
-const ArchitectureBlock = ({ arch, onImgClick }) => (
-  <>
-    {arch.issue && <IssueSolution issue={arch.issue} solution={arch.solution} />}
-    <TwoColGrid gap="2rem" style={{ marginBottom: "1.5rem", alignItems: "start" }}>
-      <ScreenshotBox>
-        <ScrollBox h="420px">
-          <ImgClickWrap onClick={(e) => onImgClick(arch.screenshot, arch.screenshotCaption, e.currentTarget)}>
-            <ScreenshotImg src={arch.screenshot} alt="과정 상세 페이지" />
-          </ImgClickWrap>
-        </ScrollBox>
-        <ScreenshotCaption p="0.75rem 1rem">{arch.screenshotCaption}</ScreenshotCaption>
-      </ScreenshotBox>
-
-      <div>
-        <DiagramMain>
-          <DiagramMainLabel>MAIN TABLE</DiagramMainLabel>
-          <DiagramMainName>{arch.tables[0].name}</DiagramMainName>
-          <FieldRow>
-            {arch.tables[0].fields.map((f) => (
-              <FieldTag key={f}>{f}</FieldTag>
-            ))}
-            <SectionTag>{arch.tables[0].section}</SectionTag>
-          </FieldRow>
-        </DiagramMain>
-
-        {arch.tables.slice(1).map((table, i) => (
-          <DiagramChildRow key={i}>
-            <DiagramConnector>
-              <ConnectLine />
-              <ConnectDot />
-              <ConnectLine style={{ flex: "none", height: "8px" }} />
-            </DiagramConnector>
-            <DiagramChildCard>
-              <DiagramChildHeader>
-                <DiagramChildName>{table.name}</DiagramChildName>
-                <JoinBadge>{table.join}</JoinBadge>
-              </DiagramChildHeader>
-              <DiagramChildRole>
-                {table.role} · {table.joinKey}
-              </DiagramChildRole>
-              <FieldRow>
-                {table.fields.map((f) => (
-                  <FieldTag key={f}>{f}</FieldTag>
-                ))}
-                <SectionTag>{table.section}</SectionTag>
-              </FieldRow>
-            </DiagramChildCard>
-          </DiagramChildRow>
-        ))}
-      </div>
-    </TwoColGrid>
-  </>
-);
-
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    섹션 — Query · Board
-   핵심 블록 → 게시판 화면 → 핵심 쿼리 1개 → 접힌 상세
+   핵심 블록 → 게시판 화면 → 접힌 쿼리 · 게시판 상세
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-const BoardWithQuerySection = ({ board, qe, arch, onImgClick }) => (
+/* 접힌 칸 안의 코드 — 한 번 더 접지 않고 얇은 테두리 상자에 바로 보여 준다 */
+const CodeBox = styled.div`
+  margin-bottom: 1.2rem;
+  border: 1px solid ${C.border};
+  border-radius: 12px;
+  overflow: hidden;
+`;
+
+const BoardWithQuerySection = ({ board, qe, onImgClick }) => (
   <Section id="board">
     <CoreBlock core={board.core} />
 
@@ -1871,22 +1719,16 @@ const BoardWithQuerySection = ({ board, qe, arch, onImgClick }) => (
       </TwoColGrid>
     </MainShot>
 
-    <CodeToggle lang="SQL" label="게시판 목록 쿼리 핵심 - 합치기 · 페이징 · 건수를 한 번에">
-      <CodeBlockBody
-        dangerouslySetInnerHTML={{ __html: cachedHighlight(qe.codeBlock, "sql") }}
-      />
-    </CodeToggle>
-
-    <MoreToggle label="쿼리를 어떻게 바꿨나 · 적용한 기법">
+    <MoreToggle label="쿼리를 어떻게 바꿨나 · 적용한 기법 · 핵심 SQL">
       <IssueSolution issue={qe.issue} solution={qe.solution} />
-      <FeatureCards items={qe.techniques} mb="1.2rem" />
+      <FeatureCards items={qe.techniques} mb="1.6rem" spanOdd />
+      <SubLabel>핵심 SQL - 합치기 · 페이징 · 건수를 한 번에</SubLabel>
+      <CodeBox>
+        <CodeBlockBody
+          dangerouslySetInnerHTML={{ __html: cachedHighlight(qe.codeBlock, "sql") }}
+        />
+      </CodeBox>
     </MoreToggle>
-
-    {arch && (
-      <MoreToggle label="강의 · 자격증 · 결제 · 교육원 DB 4개를 쿼리 하나로 묶은 과정 상세">
-        <ArchitectureBlock arch={arch} onImgClick={onImgClick} />
-      </MoreToggle>
-    )}
 
     <MoreToggle label="게시판 리뉴얼 · 에디터 · 구 게시글 호환 · 보안">
       <ProseText m="0 0 1.5rem" size="0.88rem">
@@ -1903,7 +1745,7 @@ const BoardWithQuerySection = ({ board, qe, arch, onImgClick }) => (
         </>
       )}
       {board.security?.length > 0 && (
-        <SecurityInlineBlock items={board.security} title="보안 - 게시판" />
+        <SecurityInlineBlock items={board.security} title="보안 - 게시판" spanOdd />
       )}
       <div style={{ height: "1.2rem" }} />
     </MoreToggle>
@@ -2176,7 +2018,7 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
     </PartHead>
     <CoreBlock core={recruit.core} />
 
-    <MoreToggle label="적용 교육원 · API 사용량 · 배치 개선 · 주요 기능 · DB 구조 · 보안">
+    <MoreToggle label="적용 교육원 · 배치 개선 · 주요 기능 · DB 구조 · 보안">
       <ProseText m="0 0 1.5rem" size="0.88rem">
         {recruit.solution}
       </ProseText>
@@ -2189,15 +2031,6 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
           </OrgThemeCard>
         ))}
       </OrgThemeGrid>
-      <SubLabel>API 호출 현황 - 일 {recruit.apiQuota.dailyLimit}회 한도</SubLabel>
-      <StatRow
-        items={[
-          { value: String(recruit.apiQuota.dailyLimit), label: "하루 호출 한도" },
-          { value: String(recruit.apiQuota.categories), label: "수집 분야 수" },
-          { value: String(recruit.apiQuota.maxDailyUsage), label: "하루 최대 호출" },
-          { value: recruit.apiQuota.efficiency, label: "한도 사용률", highlight: true },
-        ]}
-      />
       <SubLabel>배치 개선 - 2026.12</SubLabel>
       <div style={{ marginBottom: "1.8rem" }}>
         <InfoTable
@@ -2241,7 +2074,7 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
       <ProseText m="0 0 1.5rem" size="0.88rem">
         {popup.solution}
       </ProseText>
-      <FeatureCards items={popup.features} />
+      <FeatureCards items={popup.features} spanOdd />
       <SubLabel>답변 템플릿</SubLabel>
       <IssueSolution issue={tpl.issue} solution={tpl.solution} />
       <TwoColGrid cols="repeat(3, 1fr)" gap="1rem" bp="768px" style={{ marginBottom: "1.2rem" }}>
@@ -2259,11 +2092,14 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
    구현 역량 카드 → 진행 기록 → 접힌 전체 기술 목록
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-/* 구현 역량 카드 — 아이콘 · 한 줄 제목 · 한 줄 기술 */
+/* 구현 역량 카드 — 아이콘 · 한 줄 제목 · 한 줄 기술. 홀수면 마지막 카드를 한 줄 전체로 */
 const CapGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
+  & > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
   @media (max-width: 768px) {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -3298,17 +3134,16 @@ const SectionLessons = ({ items }) => (
   </LessonsWrap>
 );
 
-/* Overview — 역할 · 기술 · 운영 · 배경 → 핵심 작업 TOP 3(한 일 + 결과 숫자) → 대표 화면
-   TOP 3 카드는 누르면 해당 탭으로 이동한다 */
+/* Overview — 역할 · 운영 · 배경 → 핵심 작업 TOP 3(한 일 + 결과 숫자) → 대표 화면
+   기술은 바로 위 기술 칩과 겹쳐 여기에는 두지 않는다. TOP 3 카드는 누르면 해당 탭으로 이동한다 */
 const OverviewSection = ({ project, onImgClick, onSelect }) => {
-  const { overview, role, environment, scale, background } = project;
+  const { overview, role, scale, background } = project;
   const tabLabel = (id) => NAV_ITEMS.find((n) => n.id === id)?.label ?? id;
   return (
     <Section id="metrics">
       <MetaStrip>
         {[
           ["역할", role],
-          ["기술", environment],
           ["운영", scale],
           ["배경", background],
         ]
@@ -3901,6 +3736,7 @@ const PointSystemSection = ({ data, onImgClick }) => {
         <SecurityInlineBlock
           items={data.security}
           title="보안 - 관리자 · 적립 기준 · 제외 회원"
+          spanOdd
         />
         <div style={{ height: "1.2rem" }} />
       </MoreToggle>
@@ -4335,7 +4171,6 @@ const PointPaymentSection = ({ data, onImgClick }) => (
       <ProseText m="0 0 1.5rem" size="0.88rem">
         {data.solution}
       </ProseText>
-      <StatRow items={data.stats} />
       <SubLabel>보류 후 확정 - 결제창을 사이에 둔 3단계</SubLabel>
       <BadgeCards items={data.phases} />
       <SubLabel>먼저 받은 포인트부터 - 과정별로 나눈 뒤 차감</SubLabel>
@@ -4378,11 +4213,8 @@ const PointRolloutSection = ({ data, onImgClick }) => (
       <ShotGallery group={data.screens?.openBatch} onImgClick={onImgClick} />
     </MainShot>
 
-    <MoreToggle label="문제 · 해결 · 진행 순서 · 이식 순서 · 오픈 방식">
+    <MoreToggle label="문제 · 해결 · 이식 순서 · 설계 자세히">
       <IssueSolution issue={data.issue} solution={data.solution} />
-      <StatRow items={data.stats} />
-      <SubLabel>진행 순서</SubLabel>
-      <FlowStrip steps={data.flowSteps} />
       <SubLabel>이식 순서 - 한 곳에서 만들고 세 곳으로 옮겼다</SubLabel>
       <OrgThemeGrid>
         {data.sites.map((site) => (
@@ -4393,12 +4225,12 @@ const PointRolloutSection = ({ data, onImgClick }) => (
           </OrgThemeCard>
         ))}
       </OrgThemeGrid>
-      <SubLabel>오픈 방식</SubLabel>
-      <FeatureCards items={data.strategy} mb="1.2rem" />
+      <SubLabel>핵심 설계 자세히</SubLabel>
+      <FeatureCards items={data.strategy} mb="1.2rem" spanOdd />
     </MoreToggle>
 
     <MoreToggle label="레거시 환경에서 실제로 막혔던 것">
-      <FeatureCards items={data.troubles} mb="1.2rem" />
+      <FeatureCards items={data.troubles} mb="1.2rem" spanOdd />
     </MoreToggle>
   </Section>
 );
@@ -4466,7 +4298,6 @@ const SectionContent = ({ sectionId, project, openLightbox, onSelect }) => {
         <BoardWithQuerySection
           board={project.boardSystem}
           qe={project.queryEngineering}
-          arch={project.architecture}
           onImgClick={openLightbox}
         />
       );
