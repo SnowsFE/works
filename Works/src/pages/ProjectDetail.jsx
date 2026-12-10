@@ -3324,7 +3324,7 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
         </>
       )}
 
-      {overview?.cover && (
+      {overview?.cover && !overview.cover.hideInOverview && (
         <MainShot>
           <BlockTitle>대표 화면</BlockTitle>
           <ShotGallery group={overview.cover} onImgClick={onImgClick} />
