@@ -33,7 +33,7 @@ import {
 /* label = 탭 이름 · 큰 제목, desc = 제목 아래 한 줄 설명 */
 const NAV_ITEMS = [
   { id: "metrics",    label: "Overview",           key: "overview", },
-  { id: "point",      label: "Point System",       key: "pointSystem",   desc: "받을 때마다 한 건씩 쌓는 포인트 구조" },
+  { id: "point",      label: "Point System",       key: "pointSystem",   desc: "무료 수강을 첫 결제로 이어 주는 학습 포인트" },
   { id: "pointPay",   label: "Point Payment",      key: "pointPayment",  desc: "자격증 결제에 포인트 쓰기" },
   { id: "rollout",    label: "Point Rollout",      key: "pointRollout",  desc: "4개 교육원 동시 오픈" },
   { id: "systemArch", label: "System Design",      key: "systemArch",    desc: "무료 티어 위에 올린 실서비스" },
@@ -2592,6 +2592,15 @@ const ICONS = {
     </>
   ),
   download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
+  /* 설정값 — 가로줄 3개에 조절 손잡이 */
+  sliders: (
+    <>
+      <path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2" />
+      <circle cx="14" cy="6" r="2" />
+      <circle cx="8" cy="12" r="2" />
+      <circle cx="16" cy="18" r="2" />
+    </>
+  ),
   send: (
     <>
       <path d="M21 3L10 14" />
