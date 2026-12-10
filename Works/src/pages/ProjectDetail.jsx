@@ -2039,7 +2039,7 @@ const AdminShot = ({ shot, h, onImgClick }) => (
    채용 공고 자동 수집 + 운영 관리 화면(팝업 · 답변 템플릿)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-/* 교육원 4곳 — 교육원 색은 도메인 앞 작은 점으로만 */
+/* 교육원 4곳 — 테마 색은 작은 점 + 색 코드로만 (실제 도메인은 공개하지 않는다) */
 const OrgThemeGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2176,7 +2176,7 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
     </PartHead>
     <CoreBlock core={recruit.core} />
 
-    <MoreToggle label="적용 교육원 · API 사용량 · 주요 기능 · DB 구조 · 보안">
+    <MoreToggle label="적용 교육원 · API 사용량 · 배치 개선 · 주요 기능 · DB 구조 · 보안">
       <ProseText m="0 0 1.5rem" size="0.88rem">
         {recruit.solution}
       </ProseText>
@@ -2184,7 +2184,7 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
       <OrgThemeGrid>
         {recruit.orgThemes.map((org) => (
           <OrgThemeCard key={org.key}>
-            <OrgKey $color={org.color}>{org.domain}</OrgKey>
+            <OrgKey $color={org.color}>{org.color}</OrgKey>
             <OrgName>{org.name}</OrgName>
           </OrgThemeCard>
         ))}
@@ -2193,14 +2193,23 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
       <StatRow
         items={[
           { value: String(recruit.apiQuota.dailyLimit), label: "하루 호출 한도" },
-          { value: String(recruit.apiQuota.categories), label: "수집 직무 수" },
+          { value: String(recruit.apiQuota.categories), label: "수집 분야 수" },
           { value: String(recruit.apiQuota.maxDailyUsage), label: "하루 최대 호출" },
           { value: recruit.apiQuota.efficiency, label: "한도 사용률", highlight: true },
         ]}
       />
+      <SubLabel>배치 개선 - 2026.12</SubLabel>
+      <div style={{ marginBottom: "1.8rem" }}>
+        <InfoTable
+          name="upgrade"
+          role="이전 판 · 개선 판 · 달라진 점"
+          rows={recruit.batchUpgrade}
+          cols="1fr 1.15fr 1.25fr"
+        />
+      </div>
       <SubLabel>주요 기능</SubLabel>
       <FeatureCards items={recruit.features} />
-      <SubLabel>DB 구조 - 3개 테이블</SubLabel>
+      <SubLabel>DB 구조 - 공용 DB 한 벌</SubLabel>
       <TwoColGrid cols="1fr 1.6fr 1.2fr" gap="1rem" bp="768px" style={{ marginBottom: "1.5rem" }}>
         {[recruit.tables.group, recruit.tables.result, recruit.tables.visit].map((table, ti) => (
           <InfoTable key={table.name} {...table} highlight={ti === 1} cols={RECRUIT_TABLE_COLS[ti]} />
@@ -4357,8 +4366,8 @@ const PointRolloutSection = ({ data, onImgClick }) => (
       <SubLabel>이식 순서 - 한 곳에서 만들고 세 곳으로 옮겼다</SubLabel>
       <OrgThemeGrid>
         {data.sites.map((site) => (
-          <OrgThemeCard key={site.domain}>
-            <OrgKey $color={site.color}>{site.domain}</OrgKey>
+          <OrgThemeCard key={site.name}>
+            <OrgKey $color={site.color}>{site.color}</OrgKey>
             <OrgName>{site.name}</OrgName>
             <OrgNote>{site.note}</OrgNote>
           </OrgThemeCard>
