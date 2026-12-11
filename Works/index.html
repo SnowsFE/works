@@ -5,6 +5,14 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Snoer Works</title>
+    <!-- 배경색은 스크립트가 받아져 실행된 뒤에야 칠해진다. 그 전에는 브라우저 기본 흰 화면이 비쳐
+         느린 회선에서 하얗게 번쩍였다 → 첫 화면부터 사이트 배경색으로 -->
+    <style>
+      html,
+      body {
+        background-color: #0a0a0a;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

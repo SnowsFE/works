@@ -4550,6 +4550,17 @@ const ProjectDetailView = ({ id, warm = false }) => {
   // 맨 위 브라우저 창 이미지 — 누르면 Overview 대표 화면 원본을 크게 연다
   const heroShot = project?.overview?.cover?.rows?.[0]?.[0];
 
+  // 그 원본은 맨 위 캡처와 다른 파일이라, 누른 뒤에 받기 시작하면 배경만 먼저 까맣게 덮였다가
+  // 이미지가 뒤늦게 튀어나왔다(마우스를 올려 미리 받을 수 없는 휴대폰에서 특히).
+  // 페이지가 자리 잡은 뒤 한가할 때 한 장만 미리 받아 둔다 — 데이터 절약 모드면 받지 않는다
+  useEffect(() => {
+    if (warm || !heroShot?.src || navigator.connection?.saveData) return;
+    const idle = window.requestIdleCallback ?? ((cb) => setTimeout(cb, 1500));
+    const cancel = window.cancelIdleCallback ?? clearTimeout;
+    const handle = idle(() => preloadImage(heroShot.src), { timeout: 4000 });
+    return () => cancel(handle);
+  }, [warm, heroShot?.src]);
+
   const handleSelect = useCallback((sectionId) => {
     setActiveSection(sectionId);
     // 지금 보는 탭을 주소에도 남긴다 — 새로고침 · 링크 공유 때 같은 탭이 열린다 (기록은 쌓지 않음)
@@ -4708,6 +4719,7 @@ const ProjectDetailView = ({ id, warm = false }) => {
                   })
                 }
                 onPointerEnter={() => preloadImage(heroShot.src)}
+                onPointerDown={() => preloadImage(heroShot.src)}
                 onFocus={() => preloadImage(heroShot.src)}
                 aria-label="대표 화면 크게 보기"
               >
