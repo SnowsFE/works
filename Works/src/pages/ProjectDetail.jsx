@@ -2522,10 +2522,10 @@ const FlowItem = styled.li`
   align-items: center;
   gap: 0.65rem;
   padding: 0 0.4rem;
-  /* 마지막 단계는 흐름의 목표라 초록으로 한 번 더 강조 */
+  /* 마지막 단계는 흐름의 목표라 흰색 · 굵게만 — 초록은 아이콘과 합계 띠에만 */
   font-size: ${({ $last }) => ($last ? "1.05rem" : "1rem")};
   line-height: 1.5;
-  color: ${({ $last }) => ($last ? C.green : "rgba(255,255,255,0.82)")};
+  color: ${({ $last }) => ($last ? "#fff" : "rgba(255,255,255,0.82)")};
   font-weight: ${({ $last }) => ($last ? 700 : 500)};
   word-break: keep-all;
   & > svg {
@@ -2620,16 +2620,14 @@ const SumNote = styled.div`
   text-wrap: balance;
 `;
 
-/* 핵심 설계 제목의 *강조* — 별표로 감싼 말만 초록 (제목마다 한 군데) */
+/* 섹션 소개 줄의 *강조* — 별표로 감싼 말만 초록 (섹션마다 한 군데) */
 const Em = styled.em`
   font-style: normal;
   color: ${C.green};
 `;
 
-const withEmph = (s) =>
-  typeof s === "string" && s.includes("*")
-    ? s.split("*").map((part, i) => (i % 2 ? <Em key={i}>{part}</Em> : part))
-    : s;
+/* 핵심 설계 제목은 흰색 · 굵게만 — 초록이 한 화면에 몰리지 않게 별표는 지우고 글만 */
+const withEmph = (s) => (typeof s === "string" ? s.replaceAll("*", "") : s);
 
 const DesignGrid = styled.div`
   display: grid;
@@ -2795,7 +2793,7 @@ const CoreBlock = ({ core }) => {
                 <Icon name={icon} />
                 <div>
                   {typeset(label)}
-                  {sub && <FlowSub>{markNumbers(typeset(sub))}</FlowSub>}
+                  {sub && <FlowSub>{typeset(sub)}</FlowSub>}
                 </div>
               </FlowItem>
             ))}
