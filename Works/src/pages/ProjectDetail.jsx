@@ -34,15 +34,15 @@ import {
 const NAV_ITEMS = [
   { id: "metrics",    label: "Overview",           key: "overview", },
   { id: "point",      label: "Point System",       key: "pointSystem",   desc: "무료로 듣고 모은 포인트로, 첫 자격증 결제 5,000원 할인" },
-  { id: "pointPay",   label: "Point Payment",      key: "pointPayment",  desc: "포인트가 묶이거나 두 번 쓰이지 않는 결제" },
-  { id: "rollout",    label: "Point Rollout",      key: "pointRollout",  desc: "테스트 서버 없는 4개 교육원 동시 오픈" },
+  { id: "pointPay",   label: "Point Payment",      key: "pointPayment",  desc: "창을 닫아도, 동시에\u00a0결제해도 포인트는 *정확하게*" },
+  { id: "rollout",    label: "Point Rollout",      key: "pointRollout",  desc: "테스트 서버 없이 4개 교육원을 11월 30일 00시에 동시 오픈" },
   { id: "systemArch", label: "System Design",      key: "systemArch",    desc: "무료 티어 위에 올린 실서비스" },
   { id: "collect",    label: "Data Collection",    key: "collect",       desc: "보도자료 원문을 직접 받는 수집" },
   { id: "ai",         label: "AI Pipeline",        key: "ai",            desc: "무료 한도 안에서 매일 돌리는 등급 분석" },
   { id: "realtime",   label: "Realtime SSE",       key: "realtime",      desc: "등급을 기다리지 않는 2단계 노출" },
   { id: "security",   label: "Security & Ops",     key: "security",      desc: "인증 없는 공개 서비스를 지키는 방법" },
-  { id: "board",      label: "Query · Board",      key: "boardSystem",   desc: "느리고 글자만 되던 1:1 문의 게시판 재설계" },
-  { id: "automation", label: "Automation · Admin", key: "recruitCenter", desc: "손으로 하던 채용 공고 갱신 · 팝업 교체를 자동으로" },
+  { id: "board",      label: "Query · Board",      key: "boardSystem",   desc: "7~8초 → 1~2초, 사진\u00a0·\u00a0서식까지\u00a0되는 1:1 문의 게시판" },
+  { id: "automation", label: "Automation · Admin", key: "recruitCenter", desc: "손으로 하던 채용\u00a0공고\u00a0갱신\u00a0· 팝업\u00a0교체를 *자동으로*" },
   { id: "stack",      label: "Stack · Timeline",   key: "stackGroups",   desc: "구현 역량 · 진행 기록" },
 ];
 
@@ -1232,15 +1232,17 @@ const HeadTitle = styled.h2`
   }
 `;
 
+/* 탭 제목 아래 한 줄 — 탭 전체를 한 문장으로 미는 자리라 크게, 숫자 · *별표로 감싼 말*은 초록 */
 const HeadDesc = styled.p`
-  margin: 0.7rem 0 0;
-  font-size: 1.1rem;
-  color: rgba(255, 255, 255, 0.85);
-  font-weight: 500;
-  line-height: 1.6;
+  margin: 0.8rem 0 0;
+  font-size: 1.3rem;
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 600;
+  line-height: 1.55;
   text-wrap: balance;
+  word-break: keep-all;
   @media (max-width: 600px) {
-    font-size: 1rem;
+    font-size: 1.1rem;
   }
 `;
 
@@ -1249,7 +1251,13 @@ const SectionHead = ({ title, desc, ref }) => (
     <HeadTitle ref={ref} tabIndex={-1}>
       {title}
     </HeadTitle>
-    {desc && <HeadDesc>{markNumbers(desc)}</HeadDesc>}
+    {desc && (
+      <HeadDesc>
+        {desc.split("*").map((part, i) =>
+          i % 2 ? <Em key={i}>{part}</Em> : <Fragment key={i}>{markNumbers(part)}</Fragment>,
+        )}
+      </HeadDesc>
+    )}
   </HeadWrap>
 );
 
@@ -1434,9 +1442,9 @@ const BrowserShot = styled.img.attrs({ decoding: "async" })`
 const HeroHighlight = styled.p`
   margin: 0.8rem auto 0;
   max-width: 30rem;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   line-height: 1.6;
-  color: ${C.greenDim};
+  color: ${C.green};
   text-wrap: balance;
 `;
 
@@ -1711,7 +1719,7 @@ const BoardWithQuerySection = ({ board, qe, onImgClick }) => (
 
     <MainShot>
       <BlockTitle>대표 화면</BlockTitle>
-      <SubLabel>에디터 · 게시판 화면</SubLabel>
+      <SubLabel>{"직접 만든 에디터\u00a0- 서식\u00a0·\u00a0사진\u00a0첨부\u00a0·\u00a0글자\u00a0수\u00a0표시"}</SubLabel>
       <TwoColGrid>
         {board.screenshots.map((s) => (
           <AdminShot key={s.src} shot={s} h="320px" onImgClick={onImgClick} />
@@ -2056,7 +2064,7 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
 
     <PartHead style={{ marginTop: "4.5rem" }}>
       <span>
-        <b>02</b>운영 관리 화면 - 기간 예약 팝업 · 답변 템플릿
+        <b>02</b>운영 관리 화면 - {"기간\u00a0예약\u00a0팝업 · 답변\u00a0템플릿"}
       </span>
     </PartHead>
     <CoreBlock core={popup.core} />
@@ -2514,10 +2522,11 @@ const FlowItem = styled.li`
   align-items: center;
   gap: 0.65rem;
   padding: 0 0.4rem;
-  font-size: 0.92rem;
+  /* 마지막 단계는 흐름의 목표라 초록으로 한 번 더 강조 */
+  font-size: ${({ $last }) => ($last ? "1.05rem" : "1rem")};
   line-height: 1.5;
-  color: ${({ $last }) => ($last ? "#fff" : "rgba(255,255,255,0.75)")};
-  font-weight: ${({ $last }) => ($last ? 600 : 400)};
+  color: ${({ $last }) => ($last ? C.green : "rgba(255,255,255,0.82)")};
+  font-weight: ${({ $last }) => ($last ? 700 : 500)};
   word-break: keep-all;
   & > svg {
     flex-shrink: 0;
@@ -2532,6 +2541,10 @@ const FlowItem = styled.li`
     right: calc(-50% + 22px);
     height: 1px;
     background: ${C.greenBorder};
+  }
+  /* 태블릿은 다섯 칸이 좁아 글자를 한 단계 줄여 세 줄로 넘치지 않게 */
+  @media (max-width: 900px) and (min-width: 601px) {
+    font-size: ${({ $last }) => ($last ? "0.95rem" : "0.9rem")};
   }
   @media (max-width: 600px) {
     flex-direction: row;
@@ -2552,11 +2565,71 @@ const FlowItem = styled.li`
 
 const FlowSub = styled.small`
   display: block;
-  margin-top: 0.2rem;
-  font-size: 0.78rem;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.6);
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.62);
 `;
+
+/* 핵심 흐름 아래 합계 띠 — 흐름을 다 마치면 얻는 것을 한 줄로. 휴대폰은 화살표를 아래로 돌려 두 줄로 */
+const SumBox = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 44rem;
+  margin: 2.2rem auto 0;
+  padding: 1.25rem 1.6rem;
+  border: 1px solid ${C.greenBorder};
+  border-radius: 14px;
+  background: rgba(0, 242, 96, 0.05);
+  @media (max-width: 600px) {
+    padding: 1.1rem 1rem;
+  }
+`;
+
+const SumMain = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.2rem 0.75rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #fff;
+  word-break: keep-all;
+  @media (max-width: 600px) {
+    flex-direction: column;
+    font-size: 1.2rem;
+  }
+`;
+
+const SumArrow = styled.span`
+  color: ${C.green};
+  @media (max-width: 600px) {
+    transform: rotate(90deg);
+  }
+`;
+
+const SumNote = styled.div`
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.6);
+  word-break: keep-all;
+  text-wrap: balance;
+`;
+
+/* 핵심 설계 제목의 *강조* — 별표로 감싼 말만 초록 (제목마다 한 군데) */
+const Em = styled.em`
+  font-style: normal;
+  color: ${C.green};
+`;
+
+const withEmph = (s) =>
+  typeof s === "string" && s.includes("*")
+    ? s.split("*").map((part, i) => (i % 2 ? <Em key={i}>{part}</Em> : part))
+    : s;
 
 const DesignGrid = styled.div`
   display: grid;
@@ -2578,9 +2651,9 @@ const DesignItem = styled.div`
 `;
 
 const DesignTitle = styled.div`
-  margin-bottom: 0.5rem;
-  font-size: 1rem;
-  font-weight: 600;
+  margin-bottom: 0.55rem;
+  font-size: 1.15rem;
+  font-weight: 700;
   line-height: 1.45;
   color: #fff;
   word-break: keep-all;
@@ -2638,8 +2711,8 @@ const ResultHead = styled.div`
   display: inline-flex;
   align-items: flex-start;
   gap: 0.5rem;
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 1.05rem;
+  font-weight: 700;
   line-height: 1.5;
   color: #fff;
   text-align: left;
@@ -2663,8 +2736,8 @@ const ResultSub = styled.div`
 
 const TroubleName = styled.div`
   margin-bottom: 1.1rem;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.1rem;
+  font-weight: 700;
   color: #fff;
   word-break: keep-all;
 `;
@@ -2675,9 +2748,10 @@ const TroubleCols = styled.div`
   gap: 1.4rem;
   /* 원인 · 해결은 2~3줄이라 가운데 정렬이면 줄마다 시작점이 달라 읽기가 느려진다 → 왼쪽 정렬 */
   text-align: left;
+  /* 원인은 빨간 선 · 해결은 초록 선 — 문제 → 해결 대비 */
   & > div {
     padding-left: 0.9rem;
-    border-left: 2px solid rgba(255, 255, 255, 0.14);
+    border-left: 2px solid rgba(255, 110, 110, 0.45);
   }
   & > div + div {
     border-left-color: ${C.greenFaint};
@@ -2694,7 +2768,7 @@ const TroubleTag = styled.div`
   margin-bottom: 0.45rem;
   font-size: 0.82rem;
   font-weight: 600;
-  color: ${({ $fix }) => ($fix ? C.green : "rgba(255,255,255,0.65)")};
+  color: ${({ $fix }) => ($fix ? C.green : "rgba(255,140,140,0.9)")};
 `;
 
 const TroubleText = styled.div`
@@ -2705,11 +2779,11 @@ const TroubleText = styled.div`
   text-wrap: pretty;
 `;
 
-/* flow: [아이콘, 단계, 작은 설명?] · design: [아이콘, 제목, 설명]
+/* flow: [아이콘, 단계, 작은 설명?] · sum: { from, to, note? } 흐름 아래 합계 띠 · design: [아이콘, 제목, 설명]
    results: [결과, 보충?] · trouble: { title, cause, fix } — 없는 칸은 건너뛴다 */
 const CoreBlock = ({ core }) => {
   if (!core) return null;
-  const { flow, design, results, trouble } = core;
+  const { flow, sum, design, results, trouble } = core;
   return (
     <CoreWrap>
       {flow && (
@@ -2721,11 +2795,21 @@ const CoreBlock = ({ core }) => {
                 <Icon name={icon} />
                 <div>
                   {typeset(label)}
-                  {sub && <FlowSub>{typeset(sub)}</FlowSub>}
+                  {sub && <FlowSub>{markNumbers(typeset(sub))}</FlowSub>}
                 </div>
               </FlowItem>
             ))}
           </FlowLine>
+          {sum && (
+            <SumBox>
+              <SumMain>
+                <span>{markNumbers(typeset(sum.from))}</span>
+                <SumArrow aria-hidden="true">→</SumArrow>
+                <span>{markNumbers(typeset(sum.to))}</span>
+              </SumMain>
+              {sum.note && <SumNote>{typeset(sum.note)}</SumNote>}
+            </SumBox>
+          )}
         </CorePart>
       )}
 
@@ -2736,7 +2820,7 @@ const CoreBlock = ({ core }) => {
             {design.map(([icon, title, desc]) => (
               <DesignItem key={title}>
                 <Icon name={icon} />
-                <DesignTitle>{typeset(title)}</DesignTitle>
+                <DesignTitle>{withEmph(typeset(title))}</DesignTitle>
                 <DesignDesc>
                   {typeset(desc)
                     .split("\n")
@@ -3053,8 +3137,8 @@ const TopWorkValueLabel = styled.div`
 
 const TopWorkTitle = styled.div`
   margin-bottom: 0.6rem;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.1rem;
+  font-weight: 700;
   line-height: 1.5;
   color: #fff;
   word-break: keep-all;
