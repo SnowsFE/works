@@ -33,7 +33,7 @@ import {
 /* label = 탭 이름 · 큰 제목, desc = 제목 아래 한 줄 설명 */
 const NAV_ITEMS = [
   { id: "metrics",    label: "Overview",           key: "overview", },
-  { id: "point",      label: "Point System",       key: "pointSystem",   desc: "무료 수강을 첫 결제로 이어 주는 학습 포인트" },
+  { id: "point",      label: "Point System",       key: "pointSystem",   desc: "무료로 듣고 모은 포인트로, 첫 자격증 결제 5,000원 할인" },
   { id: "pointPay",   label: "Point Payment",      key: "pointPayment",  desc: "포인트가 묶이거나 두 번 쓰이지 않는 결제" },
   { id: "rollout",    label: "Point Rollout",      key: "pointRollout",  desc: "테스트 서버 없는 4개 교육원 동시 오픈" },
   { id: "systemArch", label: "System Design",      key: "systemArch",    desc: "무료 티어 위에 올린 실서비스" },
