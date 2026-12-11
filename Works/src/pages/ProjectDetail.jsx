@@ -3668,6 +3668,7 @@ const PointSystemSection = ({ data, onImgClick }) => {
         <BlockTitle>대표 화면</BlockTitle>
         <SubLabel>{data.screens.earn.title}</SubLabel>
         <ShotRow shots={mainRow} onImgClick={onImgClick} />
+        <ShotGallery group={data.screens.rules} onImgClick={onImgClick} />
       </MainShot>
 
       <MoreToggle label="문제 · 해결 · 설계 자세히 · 기획 협의로 바꾼 것">
@@ -3709,6 +3710,7 @@ const PointSystemSection = ({ data, onImgClick }) => {
             onImgClick={onImgClick}
           />
         )}
+        <ShotGallery group={data.screens?.openGrant} onImgClick={onImgClick} />
         <ShotGallery group={data.screens?.wallet} onImgClick={onImgClick} />
         <ShotGallery group={data.screens?.recall} onImgClick={onImgClick} />
         <ShotGallery group={data.screens?.notify} onImgClick={onImgClick} />
