@@ -4255,7 +4255,7 @@ const PointPaymentSection = ({ data, onImgClick }) => (
       <ProseText m="0 0 1.5rem" size="0.88rem">
         {data.solution}
       </ProseText>
-      <SubLabel>보류 후 확정 - 결제창을 사이에 둔 3단계</SubLabel>
+      <SubLabel>{"잡아 두고, 확정하거나 돌려줌 - 결제\u00a0한\u00a0번의\u00a03단계"}</SubLabel>
       <BadgeCards items={data.phases} />
       <SubLabel>먼저 받은 포인트부터 - 과정별로 나눈 뒤 차감</SubLabel>
       <ProseText m="0 0 1rem" size="0.84rem">
