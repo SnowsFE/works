@@ -1738,20 +1738,12 @@ const BoardWithQuerySection = ({ board, qe, onImgClick }) => (
       </CodeBox>
     </MoreToggle>
 
-    <MoreToggle label="게시판 리뉴얼 · 에디터 · 구 게시글 호환 · 보안">
+    <MoreToggle label="게시판 리뉴얼 · 에디터 · 보안">
       <ProseText m="0 0 1.5rem" size="0.88rem">
         {board.background}
       </ProseText>
-      <SubLabel>에디터 · 이미지 업로드</SubLabel>
+      <SubLabel>에디터 · 사진 첨부</SubLabel>
       <FeatureCards items={board.editor} mb="1.6rem" />
-      {board.legacyIntegration && (
-        <>
-          <SubLabel>구 게시글 호환</SubLabel>
-          <BorderCard p="1.1rem 1.3rem">
-            <FeatureCardDesc>{board.legacyIntegration}</FeatureCardDesc>
-          </BorderCard>
-        </>
-      )}
       {board.security?.length > 0 && (
         <SecurityInlineBlock items={board.security} title="보안 - 게시판" spanOdd />
       )}
@@ -2042,7 +2034,7 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
       <SubLabel>배치 개선 - 2026.12</SubLabel>
       <div style={{ marginBottom: "1.8rem" }}>
         <InfoTable
-          name="upgrade"
+          name="개선 내용"
           role="이전 판 · 개선 판 · 달라진 점"
           rows={recruit.batchUpgrade}
           cols="1fr 1.15fr 1.25fr"
@@ -3762,7 +3754,7 @@ const PointSystemSection = ({ data, onImgClick }) => {
         <SubLabel>기획 협의로 바꾼 것</SubLabel>
         <div style={{ marginBottom: "1.4rem" }}>
           <InfoTable
-            name="changed"
+            name="변경 내용"
             role="기획안 · 바꾼 방식 · 이유"
             rows={data.removed}
             cols="1.3fr 0.8fr 1.7fr"
@@ -4299,11 +4291,11 @@ const PointRolloutSection = ({ data, onImgClick }) => (
 
     <MoreToggle label="문제 · 해결 · 이식 순서 · 설계 자세히">
       <IssueSolution issue={data.issue} solution={data.solution} />
-      <SubLabel>이식 순서 - 한 곳에서 만들고 세 곳으로 옮겼다</SubLabel>
+      <SubLabel>이식 순서 - 한 곳에서 만들어 세 곳으로</SubLabel>
       <OrgThemeGrid>
-        {data.sites.map((site) => (
+        {data.sites.map((site, i) => (
           <OrgThemeCard key={site.name}>
-            <OrgKey $color={site.color}>{site.color}</OrgKey>
+            <OrgKey $color={site.color}>{String(i + 1).padStart(2, "0")}</OrgKey>
             <OrgName>{site.name}</OrgName>
             <OrgNote>{site.note}</OrgNote>
           </OrgThemeCard>
