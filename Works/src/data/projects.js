@@ -761,11 +761,11 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
         trouble: {
           title: "외부 에디터를 쓸 수 없던 문제",
           cause: "가져다 쓴 에디터가 오래된 ASP 환경과 충돌",
-          fix: "에디터 · 사진 올리기를 라이브러리 없이 직접\u00a0만들고, 끌어다 놓기 · 붙여넣기도 지원",
+          fix: "리치\u00a0에디터 · 이미지\u00a0업로드를 라이브러리 없이 직접\u00a0만들고, 끌어다 놓기 · 붙여넣기도 지원",
         },
       },
       background:
-        "글자만 되던 1:1 게시판을 화면 · 관리자 · 쿼리까지 다시 만들었다. 에디터와 사진 올리기는 contentEditable · XHR로 직접 구현했고, 옛 글은 새 화면에서도 댓글까지 그대로 열린다.",
+        "글자만 되던 1:1 게시판을 화면 · 관리자 · 쿼리까지 다시 만들었다. 리치 에디터와 이미지 업로드는 contentEditable · XHR로 직접 구현했고, 옛 글은 새 화면에서도 댓글까지 그대로 열린다.",
       screenshots: [
         {
           src: "/media/board-write.png",
