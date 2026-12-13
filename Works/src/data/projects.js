@@ -698,18 +698,6 @@ const projectsData = [
           accent: "rgba(255,160,60,0.3)",
         },
       ],
-      troubles: [
-        {
-          label: "include 이중 정의 · 오류 처리 범위",
-          desc: "include 중복으로 이름 재정의 오류 → ExecuteGlobal로 한 번만 정의.\ninclude 안의 On Error GoTo 0이 페이지 전체 오류 처리를 끄던 문제는 함수 안으로 한정.",
-          accent: "rgba(255,80,80,0.3)",
-        },
-        {
-          label: "ADO 트랜잭션 대신 SQL 트랜잭션",
-          desc: "ADO BeginTrans 대신 SQL 안의 BEGIN TRAN ~ COMMIT으로 처리하고, 잠금도 그 안에서 획득.",
-          accent: "rgba(190,120,255,0.3)",
-        },
-      ],
     },
 
     queryEngineering: {

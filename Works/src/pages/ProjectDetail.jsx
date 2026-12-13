@@ -41,7 +41,7 @@ const NAV_ITEMS = [
   { id: "ai",         label: "AI Pipeline",        key: "ai",            desc: "무료 한도 안에서 매일 돌리는 등급 분석" },
   { id: "realtime",   label: "Realtime SSE",       key: "realtime",      desc: "등급을 기다리지 않는 2단계 노출" },
   { id: "security",   label: "Security & Ops",     key: "security",      desc: "인증 없는 공개 서비스를 지키는 방법" },
-  { id: "board",      label: "Query · Board",      key: "boardSystem",   desc: "7~8초 → 1~2초, 사진\u00a0·\u00a0서식까지\u00a0되는 1:1 문의 게시판" },
+  { id: "board",      label: "Query · Board",      key: "boardSystem",   desc: "목록 7~8초 → 1~2초, 리치\u00a0에디터까지 직접\u00a0만든 1:1 문의 게시판" },
   { id: "automation", label: "Automation · Admin", key: "recruitCenter", desc: "손으로 하던 채용\u00a0공고\u00a0갱신\u00a0· 팝업\u00a0교체를 *자동으로*" },
   { id: "stack",      label: "Stack · Timeline",   key: "stackGroups",   desc: "구현 역량 · 진행 기록" },
 ];
@@ -4303,10 +4303,6 @@ const PointRolloutSection = ({ data, onImgClick }) => (
       </OrgThemeGrid>
       <SubLabel>핵심 설계 자세히</SubLabel>
       <FeatureCards items={data.strategy} mb="1.2rem" spanOdd />
-    </MoreToggle>
-
-    <MoreToggle label="레거시 환경에서 실제로 막혔던 것">
-      <FeatureCards items={data.troubles} mb="1.2rem" spanOdd />
     </MoreToggle>
   </Section>
 );
