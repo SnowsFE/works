@@ -3743,23 +3743,6 @@ const PointSystemSection = ({ data, onImgClick }) => {
         <ShotGallery group={data.screens.rules} onImgClick={onImgClick} />
       </MainShot>
 
-      <MoreToggle label="문제 · 해결 · 설계 자세히 · 기획 협의로 바꾼 것">
-        <IssueSolution issue={data.issue} solution={data.solution} />
-        <SubLabel>핵심 설계 자세히</SubLabel>
-        <FeatureCards items={data.design} mb="1.5rem" />
-        <SubLabel>동시에 몰려도 틀리지 않게</SubLabel>
-        <FeatureCards items={data.concurrency} mb="1.5rem" spanOdd />
-        <SubLabel>기획 협의로 바꾼 것</SubLabel>
-        <div style={{ marginBottom: "1.4rem" }}>
-          <InfoTable
-            name="변경 내용"
-            role="기획안 · 바꾼 방식 · 이유"
-            rows={data.removed}
-            cols="1.3fr 0.8fr 1.7fr"
-          />
-        </div>
-      </MoreToggle>
-
       <MoreToggle label="기능 범위 · 적립 흐름 · 화면 더 보기">
         <ProseText m="0 0 1.5rem" size="0.86rem">
           {data.intro}
@@ -3788,31 +3771,6 @@ const PointSystemSection = ({ data, onImgClick }) => {
         <ShotGallery group={data.screens?.notify} onImgClick={onImgClick} />
         <ShotGallery group={data.screens?.amount} onImgClick={onImgClick} />
         <ShotGallery group={data.screens?.admin} onImgClick={onImgClick} />
-      </MoreToggle>
-
-      <MoreToggle label="DB 구조 · 지급 기록 · 보안">
-        <SubLabel>DB 구조</SubLabel>
-        <TwoColGrid
-          gap="1rem"
-          style={{ marginBottom: "1.8rem", alignItems: "start" }}
-        >
-          <InfoTable {...data.tables.lot} highlight />
-          <InfoTable {...data.tables.list} />
-        </TwoColGrid>
-        <SubLabel>지급 기록 - 결과 코드 · 앱 푸시 상태</SubLabel>
-        <TwoColGrid
-          gap="1rem"
-          style={{ marginBottom: "1.8rem", alignItems: "start" }}
-        >
-          <InfoTable {...data.logs.result} />
-          <InfoTable {...data.logs.push} />
-        </TwoColGrid>
-        <SecurityInlineBlock
-          items={data.security}
-          title="보안 - 관리자 · 적립 기준 · 제외 회원"
-          spanOdd
-        />
-        <div style={{ height: "1.2rem" }} />
       </MoreToggle>
     </Section>
   );
