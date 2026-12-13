@@ -68,7 +68,7 @@ const projectsData = [
           value: "5배",
           valueLabel: "게시판 목록 7~8초 → 1~2초",
           title: "1:1 문의 게시판 재설계",
-          desc: "옛 글 · 새 글을 두 번 나눠 읽던 목록을 한 번에 읽도록 바꾸고, 검색도 15초\u00a0이상 → 1~2초.\n글자만 되던 게시판에 사진\u00a0첨부와 서식\u00a0에디터를 직접\u00a0구현.",
+          desc: "옛 글 · 새 글을 두 번 나눠 읽던 목록을 한 번에 읽도록 바꾸고, 검색도 15초\u00a0이상 → 1~2초.\n글자만 되던 게시판에 사진\u00a0첨부와 리치\u00a0에디터를 직접\u00a0구현.",
         },
         {
           tab: "automation",
@@ -91,7 +91,7 @@ const projectsData = [
         "위 뒤로가기 문제를 고치면서, 페이지를 떠날 때 보내는 신호 하나로는 다 잡을 수 없다는 걸 알았다. 그래서 결제 화면 재진입 · 30분 뒤 자동 반환까지 반환 경로를 세 겹으로 두었다. 결제가 어떻게 끝나든 포인트는 확정이나 반환 중 하나로 반드시 끝나야 한다.",
       ],
       board: [
-        "게시판 목록이 7~8초씩 걸렸다. DB 실행\u00a0계획을 열어 보니 옛 · 새 게시판 조회와 건수 조회를 따로 하고 있었고, 검색 필터에 맞는 인덱스도 없었다. 조회를 하나로 합치고 복합 인덱스 2개를 추가해 1~2초로 줄였다. 느릴 때는 짐작으로 고치기 전에 실행\u00a0계획부터 본다.",
+        "목록이 느릴 때 짐작으로 쿼리를 고치지 않고 DB 실행\u00a0계획부터 열었다. 조회가 두 번으로 나뉘어 있고 검색 인덱스가 없다는\u00a0걸 거기서 바로 찾았다. 느릴 때는 실행\u00a0계획부터 본다.",
         "외부 에디터가 레거시 ASP와 충돌해 에디터를 직접 만들었는데, 기능 추가보다 되돌리기 · 다시 실행에서 버그가 가장 많았다. 직접 만들 때는 라이브러리가 당연히 해 주던 기본 동작에 드는 시간부터 셈한다.",
       ],
       automation: [
@@ -706,7 +706,7 @@ const projectsData = [
         desc: "옛 · 새 게시판이 나뉘어 있고 COUNT 쿼리도 따로 돌아 목록 7~8초, 검색 15초 이상.",
       },
       solution:
-        "두 게시판을 CTE + UNION ALL로 합치고, ROW_NUMBER · COUNT(*) OVER()로 데이터와 건수를 한 번에 가져왔다. '오후 8:50:20'처럼 글자로 저장된 VARCHAR 날짜는 24시간 형식으로 파싱해 정렬했다. 검색 조건에 맞춘 복합 인덱스 2개도 더해 목록 · 검색 모두 1~2초.",
+        "두 게시판 글을 한 번에 읽고 전체 글 수도 같이 가져오도록 조회를 하나로 합쳤다. 글자로 저장된 날짜는 24시간 형식으로 바꿔 정렬하고, 검색 조건에 맞춘 복합 인덱스 2개를 더해 목록 · 검색 모두 1~2초로 줄였다.",
       techniques: [
         {
           label: "CTE + UNION ALL",
@@ -714,11 +714,11 @@ const projectsData = [
         },
         {
           label: "VARCHAR DateTime 파싱",
-          desc: "\"오후 8:50:20\" 형식의 VARCHAR 날짜를 CASE WHEN + CHARINDEX + SUBSTRING으로 24시간 포맷 변환해 정렬.",
+          desc: "\"오후 8:50:20\" 형식의 VARCHAR 날짜를 CASE WHEN + CHARINDEX + SUBSTRING으로 24시간 형식으로 바꿔 정렬.",
         },
         {
           label: "ROW_NUMBER() 페이징",
-          desc: "ROW_NUMBER()로 페이징 · OFFSET-FETCH 없는 레거시에서도 동작.",
+          desc: "ROW_NUMBER()로 페이지를 나눠, OFFSET-FETCH가 없는 옛 DB에서도 동작.",
         },
         {
           label: "COUNT(*) OVER() 인라인 집계",
@@ -769,21 +769,21 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       screenshots: [
         {
           src: "/media/board-write.png",
-          caption: "새 글 작성 - 서식 에디터와 오른쪽 글 목록",
+          caption: "새 글 작성 - 리치\u00a0에디터와 오른쪽 글 목록",
         },
         {
           src: "/media/board-editor.png",
-          caption: "에디터 동작 - 서식을 넣고 사진을 첨부한 화면",
+          caption: "작성 중인 글 - 서식과 첨부한 사진",
         },
       ],
       editor: [
         {
           label: "라이브러리 없이 만든 에디터",
-          desc: "외부 에디터 없이 contentEditable · execCommand로 구현. 글꼴 · 크기 · 색상 · 정렬 · 표 삽입 지원.",
+          desc: "contentEditable · execCommand로 글꼴 · 크기 · 색상 · 정렬 · 표 삽입 지원.",
         },
         {
           label: "사진 첨부 - 버튼 · 끌어다 놓기 · 붙여넣기",
-          desc: "사진은 2MB · 최대 2개로 먼저 검사한 뒤 XHR로 비동기 업로드.\n세 방법 모두 같은 흐름으로 처리.",
+          desc: "2MB · 최대 2장인지 먼저 확인하고 XHR로 업로드.\n세 방법 모두 같은 흐름.",
         },
       ],
       security: [
@@ -791,16 +791,6 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
           label: "파라미터화 쿼리 - SQL 인젝션 방어",
           desc: "모든 INSERT · UPDATE · DELETE를 파라미터 바인딩으로 처리해 SQL 인젝션 차단.",
           accent: "rgba(255, 80, 80, 0.5)",
-        },
-        {
-          label: "작성자 전용 접근 제어",
-          desc: "작성자와 세션을 서버에서 비교해 남의 글 URL 직접 접근 차단.",
-          accent: "rgba(255, 80, 80, 0.4)",
-        },
-        {
-          label: "답변 달린 글은 수정 · 삭제 잠금",
-          desc: "답변이 달린 글은 서버에서 수정 · 삭제 차단, 화면에서도 버튼 숨김.",
-          accent: "rgba(255, 150, 50, 0.4)",
         },
       ],
     },

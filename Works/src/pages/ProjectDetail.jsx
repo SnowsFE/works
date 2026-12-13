@@ -3155,10 +3155,8 @@ const TopWorkLink = styled.div`
 `;
 
 /* 배운 점 — 번호 목록, 읽기 편한 폭으로 가운데 */
-const LessonsWrap = styled.div`
-  padding-top: 2.4rem;
-  border-top: 1px solid ${C.border};
-`;
+/* 바로 위 접힌 칸의 아래 선이 구분선 역할을 해서, 따로 선을 긋지 않는다 */
+const LessonsWrap = styled.div``;
 
 const LessonList = styled.ol`
   list-style: none;
