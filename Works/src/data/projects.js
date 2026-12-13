@@ -649,14 +649,14 @@ const projectsData = [
           ["나머지 3개 교육원 적용 하루 만에 완료", "1곳에서 검증한 그대로 3곳에 옮김"],
         ],
         trouble: {
-          title: "파일을 옮기다 한글이 깨지던 문제",
-          cause: "옮기면서 글자\u00a0저장\u00a0방식이 EUC-KR\u00a0→\u00a0UTF-8로 바뀌어 한글이\u00a0깨짐",
-          fix: "원래\u00a0저장\u00a0방식으로\u00a0되돌리고, UTF-8로\u00a0둘\u00a0파일만 목록으로\u00a0따로\u00a0관리",
+          title: "포인트 지급에 트랜잭션이 걸리지 않던 문제",
+          cause: "Classic\u00a0ASP에서 ADO로 트랜잭션을 시작하면 트랜잭션\u00a0모드\u00a0오류\u00a0발생",
+          fix: "트랜잭션을 SQL\u00a0안에서 열고, 회원\u00a0잠금도 같은\u00a0트랜잭션\u00a0안에서 획득",
         },
       },
       issue: {
         label: "같은 기능을 서로 다른 4개 사이트에",
-        desc: "교육원마다 DB · 원본 파일 · 관리자 폴더가 조금씩 다르고, 인코딩도 EUC-KR · UTF-8이 섞인\u00a0상태에서 4곳 동시 오픈.",
+        desc: "교육원마다 DB · 원본 파일 · 관리자 폴더가 조금씩 다른\u00a0상태에서 4곳 동시 오픈.",
       },
       solution:
         "기준 교육원인 국제자격검정원에서 먼저 만들고 검증한 뒤 나머지 3곳으로 옮겼다. 파일을 올리는 즉시 실서비스에 반영되는 환경이라 날짜 조건으로 공개 시점을 미리 걸어, 11월\u00a030일\u00a000시에 4곳이 동시에 열렸다.",
@@ -700,18 +700,13 @@ const projectsData = [
       ],
       troubles: [
         {
-          label: "EUC-KR · UTF-8 혼재",
-          desc: "깨진 파일은 원래 인코딩으로 되돌림.\n인코딩이 다른 include는 Server.Execute로 분리 실행.",
-          accent: "rgba(0,242,96,0.3)",
-        },
-        {
           label: "include 이중 정의 · 오류 처리 범위",
           desc: "include 중복으로 이름 재정의 오류 → ExecuteGlobal로 한 번만 정의.\ninclude 안의 On Error GoTo 0이 페이지 전체 오류 처리를 끄던 문제는 함수 안으로 한정.",
           accent: "rgba(255,80,80,0.3)",
         },
         {
           label: "ADO 트랜잭션 대신 SQL 트랜잭션",
-          desc: "ADO BeginTrans가 Classic ASP에서 트랜잭션 모드 오류 발생.\nSQL 안의 BEGIN TRAN ~ COMMIT으로 옮기고 잠금도 같은 트랜잭션에서 획득.",
+          desc: "ADO BeginTrans 대신 SQL 안의 BEGIN TRAN ~ COMMIT으로 처리하고, 잠금도 그 안에서 획득.",
           accent: "rgba(190,120,255,0.3)",
         },
       ],
@@ -1035,7 +1030,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     /* Stack 탭 — 구현 역량 카드: 아이콘 · 한 줄 제목 · 한 줄 기술 */
     capabilities: [
       { icon: "lock", title: "동시성 제어 - 이중 결제 · 중복 지급 차단", tech: "트랜잭션 잠금 · 유니크 인덱스 · CHECK 제약" },
-      { icon: "migrate", title: "레거시 이식 - 4개 교육원 같은 시각 오픈", tech: "Classic ASP · EUC-KR · UTF-8 · 날짜 조건 공개" },
+      { icon: "migrate", title: "레거시 이식 - 4개 교육원 같은 시각 오픈", tech: "Classic ASP · 날짜 조건 공개 · SQL 트랜잭션" },
       { icon: "batch", title: "외부 API 배치 - 채용 공고 1시간마다 자동 수집", tech: "사람인 REST API · Windows Task Scheduler" },
       { icon: "speed", title: "쿼리 최적화 - 게시판 목록 7~8초 → 1~2초", tech: "CTE · UNION ALL · ROW_NUMBER() 페이징 · 복합 인덱스" },
       { icon: "window", title: "화면 개발 - 라이브러리 없이 만든 에디터 · 반응형 리뉴얼", tech: "contentEditable · XHR 업로드 · 반응형 웹 · Lighthouse SEO 100" },
