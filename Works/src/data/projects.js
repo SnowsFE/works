@@ -703,10 +703,10 @@ const projectsData = [
     queryEngineering: {
       issue: {
         label: "게시판 응답 7~8초",
-        desc: "옛 · 새 게시판이 나뉘어 있고 COUNT 쿼리도 따로 돌아 목록 7~8초, 검색 15초 이상.",
+        desc: "옛 · 새 게시판이 나뉘어 있고 날짜 저장 형식도 다름. COUNT 쿼리까지 따로 돌아 목록 7~8초, 검색 15초 이상.",
       },
       solution:
-        "두 게시판 글을 한 번에 읽고 전체 글 수도 같이 가져오도록 조회를 하나로 합쳤다. 글자로 저장된 날짜는 24시간 형식으로 바꿔 정렬하고, 검색 조건에 맞춘 복합 인덱스 2개를 더해 목록 · 검색 모두 1~2초로 줄였다.",
+        "두 게시판 글을 한 번에 읽고 전체 글 수도 같이 가져오도록 조회를 하나로 합쳤다. 글자로 저장된 옛 게시판 날짜는 24시간 형식으로 바꿔 새 게시판 날짜와 함께 정렬하고, 검색 조건에 맞춘 복합 인덱스 2개를 더해 목록 · 검색 모두 1~2초로 줄였다.",
       techniques: [
         {
           label: "CTE + UNION ALL",
@@ -714,7 +714,7 @@ const projectsData = [
         },
         {
           label: "VARCHAR DateTime 파싱",
-          desc: "\"오후 8:50:20\" 형식의 VARCHAR 날짜를 CASE WHEN + CHARINDEX + SUBSTRING으로 24시간 형식으로 바꿔 정렬.",
+          desc: "옛 게시판의 \"오후 8:50:20\" 형식 VARCHAR 날짜를 CASE WHEN + CHARINDEX + SUBSTRING으로 24시간 형식으로 바꿔, 새 게시판 DATETIME과 함께 정렬.",
         },
         {
           label: "ROW_NUMBER() 페이징",
@@ -731,10 +731,10 @@ const projectsData = [
       ],
       codeBlock: `-- 옛 · 새 게시판을 하나로 합친 뒤 목록과 전체 건수를 한 번에 가져온다
 WITH BoardCTE AS (
-  SELECT idx, title, write_date FROM old_board WITH(NOLOCK)
+  SELECT idx, title, parsed_date AS write_date  -- VARCHAR '오후 8:50:20' → 24시간 형식
+  FROM old_board WITH(NOLOCK)
   UNION ALL
-  SELECT idx, title, parsed_date AS write_date  -- '오후 8:50:20' → 24시간 형식
-  FROM new_board WITH(NOLOCK)
+  SELECT idx, title, write_date FROM new_board WITH(NOLOCK)  -- DATETIME
 ),
 Paged AS (
   SELECT *,
@@ -750,7 +750,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       core: {
         design: [
           ["layers", "두 번 불러오던 목록을 *한 번에*", "옛 게시판 · 새 게시판 글을 한 번에 불러오고\n전체 글 수도 같이 계산"],
-          ["calendar", "글자로 저장된 날짜도 *순서대로*", "\"오후 8:50:20\"을 24시간 형식으로 바꿔 정렬\n그 순서로 페이지 나누기, 오래된 DB에서도 동작"],
+          ["calendar", "저장 형식이 다른 날짜도 *순서대로*", "옛 글은 \"오후 8:50:20\" 같은 글자, 새 글은 날짜\n글자를 24시간 형식으로 바꿔 함께 정렬"],
           ["lock", "내 글은 *나만* 보고, 답변 뒤엔 잠금", "글쓴이와 로그인 정보를 서버에서 비교\n답변이 달리면 서버에서 수정 · 삭제를 막음"],
         ],
         results: [
