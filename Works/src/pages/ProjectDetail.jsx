@@ -42,7 +42,7 @@ const NAV_ITEMS = [
   { id: "realtime",   label: "Realtime SSE",       key: "realtime",      desc: "등급을 기다리지 않는 2단계 노출" },
   { id: "security",   label: "Security & Ops",     key: "security",      desc: "인증 없는 공개 서비스를 지키는 방법" },
   { id: "board",      label: "Query · Board",      key: "boardSystem",   desc: "목록 7~8초 → 1~2초, 리치\u00a0에디터까지 직접\u00a0만든 1:1 문의 게시판" },
-  { id: "automation", label: "Automation · Admin", key: "recruitCenter", desc: "손으로 하던 채용\u00a0공고\u00a0갱신\u00a0· 팝업\u00a0교체를 *자동으로*" },
+  { id: "automation", label: "Automation · Admin", key: "recruitCenter", desc: "손으로 하던 채용\u00a0공고\u00a0갱신은 *자동으로*, 자주 쓰는 답변은 클릭\u00a0한\u00a0번에\u00a0복사" },
   { id: "stack",      label: "Stack · Timeline",   key: "stackGroups",   desc: "구현 역량 · 진행 기록" },
 ];
 
@@ -1878,7 +1878,7 @@ const AdminShot = ({ shot, h, onImgClick }) => (
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    섹션 — Automation · Admin
-   채용 공고 자동 수집 + 운영 관리 화면(팝업 · 답변 템플릿)
+   채용 공고 자동 수집 + 운영 관리 화면(답변 템플릿)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 /* 교육원 4곳 — 테마 색은 작은 점 + 색 코드로만 (실제 도메인은 공개하지 않는다) */
@@ -2009,7 +2009,7 @@ const PartHead = styled.h3`
    "PK — / 카테고리 / ID"처럼 설명이 세 줄로 갈리지 않게 (가운데 표는 기본 비율) */
 const RECRUIT_TABLE_COLS = ["1fr 0.9fr 1.5fr", undefined, "1.25fr 0.85fr 1.3fr"];
 
-const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
+const AutomationAdminSection = ({ recruit, tpl, onImgClick }) => (
   <Section id="automation">
     <PartHead>
       <span>
@@ -2056,32 +2056,22 @@ const AutomationAdminSection = ({ recruit, popup, tpl, onImgClick }) => (
 
     <PartHead style={{ marginTop: "4.5rem" }}>
       <span>
-        <b>02</b>운영 관리 화면 - {"기간\u00a0예약\u00a0팝업 · 답변\u00a0템플릿"}
+        <b>02</b>운영 관리 화면 - {"답변\u00a0템플릿"}
       </span>
     </PartHead>
-    <CoreBlock core={popup.core} />
+    <CoreBlock core={tpl.core} />
 
     <MainShot>
       <BlockTitle>대표 화면</BlockTitle>
-      <TwoColGrid>
-        {[popup.screenshots.register, popup.screenshots.edit].map((shot) => (
-          <AdminShot key={shot.src} shot={shot} h="420px" onImgClick={onImgClick} />
+      <TwoColGrid cols="repeat(3, 1fr)" gap="1rem" bp="768px">
+        {tpl.screenshots.map((shot) => (
+          <AdminShot key={shot.src} shot={shot} h="320px" onImgClick={onImgClick} />
         ))}
       </TwoColGrid>
     </MainShot>
 
-    <MoreToggle label="팝업 관리 방식 · 답변 템플릿 화면">
-      <ProseText m="0 0 1.5rem" size="0.88rem">
-        {popup.solution}
-      </ProseText>
-      <FeatureCards items={popup.features} spanOdd />
-      <SubLabel>답변 템플릿</SubLabel>
+    <MoreToggle label="문제 · 해결 · 주요 기능">
       <IssueSolution issue={tpl.issue} solution={tpl.solution} />
-      <TwoColGrid cols="repeat(3, 1fr)" gap="1rem" bp="768px" style={{ marginBottom: "1.2rem" }}>
-        {tpl.screenshots.map((shot) => (
-          <AdminShot key={shot.src} shot={shot} h="280px" onImgClick={onImgClick} />
-        ))}
-      </TwoColGrid>
       <FeatureCards items={tpl.highlights} mb="1.2rem" />
     </MoreToggle>
   </Section>
@@ -2349,6 +2339,7 @@ const ICONS = {
       <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
     </>
   ),
+  pencil: <path d="M17 3a2.83 2.83 0 0 1 4 4L7.5 20.5 3 21l.5-4.5z" />,
   calendar: (
     <>
       <rect x="3" y="5" width="18" height="16" rx="2" />
@@ -4302,7 +4293,6 @@ const SectionContent = ({ sectionId, project, openLightbox, onSelect }) => {
       return (
         <AutomationAdminSection
           recruit={project.recruitCenter}
-          popup={project.popupSystem}
           tpl={project.templateSystem}
           onImgClick={openLightbox}
         />
