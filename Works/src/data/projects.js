@@ -164,7 +164,7 @@ const projectsData = [
               {
                 src: "/media/point-admin-setting-earn.png",
                 size: [1680, 412],
-                caption: "유효기간 365일, 정규 기간 외 연장\u00a0수강 · 복습\u00a0수강 · 추가시험은 50%만 지급 · 항목별\u00a0최종\u00a0수정자\u00a0표시",
+                caption: "유효기간 365일, 정규 기간 외 연장\u00a0수강\u00a0·\u00a0복습\u00a0수강\u00a0·\u00a0추가시험은 50%만 지급, 항목별\u00a0최종\u00a0수정자\u00a0표시",
               },
             ],
           ],
@@ -361,7 +361,7 @@ const projectsData = [
               {
                 src: "/media/point-admin-setting.png",
                 size: [1680, 532],
-                caption: "사용 단위 · 최소 사용 · 결제 1건당 최대 모두 5,000P · 카드 결제 대기 30분 등 설정, 항목별\u00a0최종\u00a0수정자\u00a0표시",
+                caption: "사용\u00a0단위\u00a0·\u00a0최소\u00a0사용\u00a0·\u00a0결제\u00a01건당\u00a0최대 모두 5,000P, 카드 결제 대기 30분 등 설정, 항목별\u00a0최종\u00a0수정자\u00a0표시",
               },
             ],
           ],
