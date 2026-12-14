@@ -2048,7 +2048,7 @@ const AutomationAdminSection = ({ recruit, tpl, onImgClick }) => (
         />
       </div>
       <SubLabel>주요 기능</SubLabel>
-      <FeatureCards items={recruit.features} />
+      <FeatureCards items={recruit.features} spanOdd />
       <SubLabel>DB 구조 - 공용 DB 한 벌</SubLabel>
       <TwoColGrid cols="1fr 1.6fr 1.2fr" gap="1rem" bp="768px" style={{ marginBottom: "1.5rem" }}>
         {[recruit.tables.group, recruit.tables.result, recruit.tables.visit].map((table, ti) => (
