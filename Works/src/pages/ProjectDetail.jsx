@@ -2018,6 +2018,13 @@ const AutomationAdminSection = ({ recruit, tpl, onImgClick }) => (
     </PartHead>
     <CoreBlock core={recruit.core} />
 
+    {recruit.screens?.center && (
+      <MainShot>
+        <BlockTitle>대표 화면</BlockTitle>
+        <ShotGallery group={recruit.screens.center} onImgClick={onImgClick} />
+      </MainShot>
+    )}
+
     <MoreToggle label="적용 교육원 · 배치 개선 · 주요 기능 · DB 구조 · 보안">
       <ProseText m="0 0 1.5rem" size="0.88rem">
         {recruit.solution}
