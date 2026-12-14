@@ -539,18 +539,6 @@ const projectsData = [
           label: "VARCHAR DateTime 파싱",
           desc: "옛 게시판의 \"오후 8:50:20\" 형식 VARCHAR 날짜를 CASE WHEN + CHARINDEX + SUBSTRING으로 24시간 형식으로 바꿔, 새 게시판 DATETIME과 함께 정렬.",
         },
-        {
-          label: "ROW_NUMBER() 페이징",
-          desc: "ROW_NUMBER()로 페이지를 나눠, OFFSET-FETCH가 없는 옛 DB에서도 동작.",
-        },
-        {
-          label: "COUNT(*) OVER() 인라인 집계",
-          desc: "COUNT(*) OVER()로 별도 COUNT 쿼리 없이 데이터와 총 건수를 함께 반환.",
-        },
-        {
-          label: "NOLOCK + 복합 인덱스",
-          desc: "읽기 전용 목록에 WITH(NOLOCK), 필터용 복합 인덱스 2개 추가.",
-        },
       ],
       codeBlock: `-- 옛 · 새 게시판을 하나로 합친 뒤 목록과 전체 건수를 한 번에 가져온다
 WITH BoardCTE AS (
