@@ -723,11 +723,6 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
           desc: "회원 · 교육원 · 기기 · 날짜 기준. 첫 방문은 새로 기록, 재방문은 횟수와 마지막 접속 시각을 한 쿼리로 갱신. PC · 모바일은 User-Agent로 판별.",
           accent: "rgba(0,242,96,0.25)",
         },
-        {
-          label: "검색 · 정렬 - 페이지당 21건 서버 페이징",
-          desc: "12개 분야 필터 · 직무명 · 기업명 검색 · 정렬 4종, 마감 D-7 이내 강조.",
-          accent: "rgba(100,160,255,0.25)",
-        },
       ],
 
       tables: {
