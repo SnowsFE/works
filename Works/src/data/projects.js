@@ -26,7 +26,7 @@ const projectsData = [
     /* 메인 카드 2줄 요약 */
     cardPoints: [
       "학습 포인트 설계 · 4개\u00a0교육원\u00a0동시\u00a0오픈 · 수강생\u00a0약\u00a01만\u00a0명에게\u00a0지급",
-      "게시판 목록 7~8초 → 1~2초 · Lighthouse SEO 100점",
+      "게시판 목록 7~8초 → 1~2초 · 채용\u00a0공고 1시간마다 자동\u00a0수집\u00a0배치",
     ],
     stack: ["Classic ASP", "MSSQL", "JavaScript"],
 
