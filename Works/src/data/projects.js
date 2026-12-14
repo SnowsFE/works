@@ -291,7 +291,7 @@ const projectsData = [
               {
                 src: "/media/point-admin-live.png",
                 size: [1600, 768],
-                caption: "포인트 현황 - 오늘 적립 건수 · 금액을 유형별로 나누고, 이력은 10초마다 새로고침 · 회원 정보 가림",
+                caption: "포인트 현황 - 오늘 적립 건수 · 금액을 유형별로 나누고, 이력은 10초마다 새로고침",
               },
             ],
           ],
