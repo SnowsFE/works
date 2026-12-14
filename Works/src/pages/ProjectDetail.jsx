@@ -4210,7 +4210,7 @@ const PointPaymentSection = ({ data, onImgClick }) => (
       <FifoExample data={data.fifo} />
     </MoreToggle>
 
-    <MoreToggle label="관리자 화면 · 결제 상태 8종 · 보안">
+    <MoreToggle label="관리자 화면 · 결제 상태 8종">
       <ShotGallery group={data.screens?.admin} onImgClick={onImgClick} />
       <SubLabel>결제 상태 8종</SubLabel>
       <ProseText m="0 0 1rem" size="0.84rem">
@@ -4218,7 +4218,6 @@ const PointPaymentSection = ({ data, onImgClick }) => (
       </ProseText>
       <PayStateMap lanes={data.states.lanes} legend={data.states.legend} />
       <ShotGallery group={data.screens?.setting} onImgClick={onImgClick} />
-      <SecurityInlineBlock items={data.security} title="보안 - 결제 금액 · 차감 · 환불" />
       <div style={{ height: "1.2rem" }} />
     </MoreToggle>
   </Section>
