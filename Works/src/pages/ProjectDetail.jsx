@@ -2111,9 +2111,12 @@ const CapCard = styled.div`
   border: 1px solid ${C.border};
   border-radius: 16px;
   text-align: left;
+  /* 휴대폰 — 아이콘을 글 위로 올려 글이 카드 폭을 다 쓰게 */
   @media (max-width: 600px) {
-    gap: 0.9rem;
-    padding: 1.2rem 1.1rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1.2rem;
   }
 `;
 
@@ -2133,6 +2136,25 @@ const CapIcon = styled.span`
   }
 `;
 
+/* 제목 · 기술 목록 공통 — 다음 줄로 내려간 항목 앞의 "-" · "·"는 칸 밖(왼쪽)으로 밀려 잘려 보이지 않는다.
+   줄 끝에 "-" · "·"가 남지 않고, 항목은 통째로 다음 줄로 내려간다 */
+const sepList = (sep, gap) => css`
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -${gap};
+  & > * {
+    position: relative;
+    padding-left: ${gap};
+  }
+  & > * + *::before {
+    content: "${sep}";
+    position: absolute;
+    left: 0;
+    width: ${gap};
+    text-align: center;
+  }
+`;
+
 const CapTitle = styled.div`
   font-size: 0.98rem;
   font-weight: 600;
@@ -2140,13 +2162,52 @@ const CapTitle = styled.div`
   color: #fff;
   text-wrap: balance;
   word-break: keep-all;
+  overflow: hidden;
 `;
 
+/* 제목 "이름 - 설명" — 휴대폰에서는 늘 이름 · 설명 두 줄로 나눠 "채용 / 공고"처럼 말 중간에서 끊기지 않게 */
+const CapTitleRow = styled.div`
+  ${sepList("-", "1.1em")}
+  @media (max-width: 600px) {
+    display: block;
+    margin-left: 0;
+    & > * {
+      display: block;
+      padding-left: 0;
+    }
+    & > * + *::before {
+      content: none;
+    }
+  }
+`;
+
+/* 기술 목록 — PC는 "A · B", 휴대폰은 칩 */
 const CapTech = styled.div`
   margin-top: 0.35rem;
   font-size: 0.82rem;
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.5);
+  overflow: hidden;
+  @media (max-width: 600px) {
+    margin-top: 0.6rem;
+  }
+`;
+const CapTechRow = styled.div`
+  ${sepList("·", "1em")}
+  @media (max-width: 600px) {
+    gap: 0.3rem;
+    margin-left: 0;
+    & > * {
+      padding: 0.15rem 0.55rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+    & > * + *::before {
+      content: none;
+    }
+  }
 `;
 
 /* 핵심 기술 — 왼쪽 기술 이름 · 오른쪽 쓴 이유 한 줄씩. 휴대폰에서는 이름 아래에 이유 */
@@ -2247,17 +2308,36 @@ const StackTimelineSection = ({ capabilities, coreTech, coreTechExtra, timeline 
       <MainShot>
         <BlockTitle>구현 역량</BlockTitle>
         <CapGrid>
-          {capabilities.map((cap) => (
-            <CapCard key={cap.title}>
-              <CapIcon>
-                <Icon name={cap.icon} />
-              </CapIcon>
-              <div>
-                <CapTitle>{typeset(cap.title)}</CapTitle>
-                <CapTech>{typeset(cap.tech)}</CapTech>
-              </div>
-            </CapCard>
-          ))}
+          {capabilities.map((cap) => {
+            const [name, ...rest] = cap.title.split(/\s-\s/);
+            const desc = rest.join(" - ");
+            return (
+              <CapCard key={cap.title}>
+                <CapIcon>
+                  <Icon name={cap.icon} />
+                </CapIcon>
+                <div>
+                  <CapTitle>
+                    {desc ? (
+                      <CapTitleRow>
+                        <span>{typeset(name)}</span>
+                        <span>{typeset(desc)}</span>
+                      </CapTitleRow>
+                    ) : (
+                      typeset(cap.title)
+                    )}
+                  </CapTitle>
+                  <CapTech>
+                    <CapTechRow>
+                      {cap.tech.split(/\s·\s/).map((item) => (
+                        <span key={item}>{typeset(item)}</span>
+                      ))}
+                    </CapTechRow>
+                  </CapTech>
+                </div>
+              </CapCard>
+            );
+          })}
         </CapGrid>
       </MainShot>
     )}
