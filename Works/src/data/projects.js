@@ -50,7 +50,7 @@ const projectsData = [
         rows: [
           [
             { src: "/media/point-wallet-pc.png", size: [1600, 763], caption: "PC 열정 통장 - 내역마다 유효기간과 남은 포인트, 오른쪽에 사용 조건 · 환불 규정 안내" },
-            { src: "/media/point-wallet-mobile.png", size: [356, 797], caption: "모바일 열정 통장" },
+            { src: "/media/point-wallet-mobile.png", size: [356, 797], caption: "모바일 열정\u00a0통장" },
           ],
         ],
       },
@@ -223,7 +223,7 @@ const projectsData = [
               {
                 src: "/media/point-wallet-mobile.png",
                 size: [356, 797],
-                caption: "모바일 열정 통장",
+                caption: "모바일 열정\u00a0통장",
               },
               {
                 src: "/media/point-mypage-mobile.png",
@@ -462,7 +462,7 @@ const projectsData = [
         flow: [
           ["calendar", "설계 확정", "10.23"],
           ["code", "1곳에서 먼저 만들고 테스트", "10.29 ~ 11.26"],
-          ["migrate", "나머지 3곳에 적용", "11.27"],
+          ["migrate", "나머지 3곳에\u00a0적용", "11.27"],
           ["batch", "4곳 동시 공개", "11.30 00:00"],
           ["users", "기존 수강생 약 1만 명에게 지급", "오픈일"],
         ],
@@ -1196,7 +1196,7 @@ if (await detectLang(title) !== 'en') return null;`,
       core: {
         flow: [
           ["database", "뉴스 · 공시 저장"],
-          ["layers", "발행 최신순 대기"],
+          ["layers", "발행 최신순\u00a0대기"],
           ["ai", "Gemini 분석"],
           ["tag", "주가 영향 등급 · 한국어 요약"],
           ["bell", "S\u00a0·\u00a0A 등급 텔레그램 알림"],
@@ -1287,7 +1287,7 @@ if (await detectLang(title) !== 'en') return null;`,
           ["send", "제목 먼저 송출"],
           ["window", "제목 · 원문 링크 표시"],
           ["ai", "AI 분석 완료"],
-          ["check", "같은 뉴스에 등급 · 요약"],
+          ["check", "같은 뉴스에 등급\u00a0·\u00a0요약"],
         ],
         design: [
           ["split", "뉴스 먼저, AI 등급은 뒤이어", "수집 즉시 제목 · 원문 링크부터 표시\n분석이 끝나면 같은 뉴스에 등급 · 요약 채움"],
@@ -1356,7 +1356,7 @@ if (await detectLang(title) !== 'en') return null;`,
         flow: [
           ["globe", "요청", "로그인 없는 공개 API"],
           ["shieldCheck", "Cloudflare", "SSL · DDoS 방어"],
-          ["lock", "서버 방화벽", "Cloudflare IP 대역만 허용"],
+          ["lock", "서버 방화벽", "Cloudflare IP 대역만\u00a0허용"],
           ["pipeline", "요청 수 제한", "IP당 10초 30건 · 1분 60건"],
           ["server", "Node.js 앱", "관리자 영역은 키 확인"],
         ],

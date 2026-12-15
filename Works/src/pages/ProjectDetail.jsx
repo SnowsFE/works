@@ -17,6 +17,7 @@ import markNumbers from "../components/common/MarkNumbers";
 import { typeset } from "../data/typeset";
 import { lockScroll, unlockScroll } from "../components/common/scrollLock";
 import SepText from "../components/common/SepText";
+import { useHideLineEndSeps } from "../components/common/lineEndSep";
 import {
   prefersReducedMotion,
   setStyles,
@@ -428,6 +429,12 @@ const ScreenshotCaption = styled.div`
   line-height: 1.55;
   color: rgba(255, 255, 255, 0.62);
   border-top: 1px solid rgba(255, 255, 255, 0.05);
+  /* 태블릿 폭에서 PC 캡처와 한 줄에 선 세로 캡처는 칸이 글자 6자 남짓이라 "알림 / 수"처럼 낱말이 쪼개졌다
+     → 그런 좁은 칸(ShotCell)에서만 여백 · 글자를 줄인다 */
+  @container (max-width: 130px) {
+    padding: 0.6rem 0.5rem;
+    font-size: 0.74rem;
+  }
 `;
 /* 사진 설명 — "A · B · C" 목록이 줄바꿈되면 줄 끝 '·'는 감춤 (데이터는 이미 다듬어져 가운뎃점이 "NBSP· " 꼴) */
 const captionText = (caption) => (caption ? <SepText parts={caption.split("\u00a0· ")} /> : null);
@@ -2009,8 +2016,27 @@ const PartHead = styled.h3`
 `;
 
 /* 취업정보 DB 표 3개의 열 비율 — 열 이름이 짧은 첫째 · 셋째 표는 설명 칸을 넓혀
-   "PK — / 카테고리 / ID"처럼 설명이 세 줄로 갈리지 않게 (가운데 표는 기본 비율) */
-const RECRUIT_TABLE_COLS = ["1fr 0.9fr 1.5fr", undefined, "1.25fr 0.85fr 1.3fr"];
+   "PK — / 카테고리 / ID"처럼 설명이 세 줄로 갈리지 않게. 가운데 표는 "FK → tblAPICertGroup"이 한 줄에 들어가게 설명 칸을 넓힘 */
+const RECRUIT_TABLE_COLS = ["1fr 0.9fr 1.5fr", "1fr 1fr 1.6fr", "1.25fr 0.85fr 1.3fr"];
+
+/* 취업정보 DB 표 3개 — 넓은 PC는 한 줄에 셋. 태블릿 폭에서 셋을 나란히 두면 칸이 좁아 "nvarch / ar"처럼 낱말이 잘려서
+   공용 공고 표를 위에 한 줄로 두고 나머지 둘을 나란히, 휴대폰은 한 줄에 하나 */
+const RecruitTableGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1.2fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  @media (max-width: 1100px) {
+    grid-template-columns: 1fr 1fr;
+    & > :nth-child(2) {
+      grid-column: 1 / -1;
+      order: -1;
+    }
+  }
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+`;
 
 const AutomationAdminSection = ({ recruit, tpl, onImgClick }) => (
   <Section id="automation">
@@ -2053,11 +2079,11 @@ const AutomationAdminSection = ({ recruit, tpl, onImgClick }) => (
       <SubLabel>주요 기능</SubLabel>
       <FeatureCards items={recruit.features} />
       <SubLabel>DB 구조 - 공용 DB 한 벌</SubLabel>
-      <TwoColGrid cols="1fr 1.6fr 1.2fr" gap="1rem" bp="768px" style={{ marginBottom: "1.5rem" }}>
+      <RecruitTableGrid>
         {[recruit.tables.group, recruit.tables.result, recruit.tables.visit].map((table, ti) => (
           <InfoTable key={table.name} {...table} highlight={ti === 1} cols={RECRUIT_TABLE_COLS[ti]} />
         ))}
-      </TwoColGrid>
+      </RecruitTableGrid>
       {recruit.security?.length > 0 && (
         <SecurityInlineBlock items={recruit.security} title="보안 - 취업정보센터" />
       )}
@@ -3128,6 +3154,7 @@ const ShotRowGrid = styled.div`
 
 /* 휴대폰 — 짝 없이 남는 세로 캡처 한 장은 왼쪽에 붙이지 않고 가운데에 둔다 */
 const ShotCell = styled(ScreenshotBox)`
+  container-type: inline-size; /* 사진 설명이 칸 폭을 보고 글자 크기를 정한다 */
   @media (max-width: 700px) {
     grid-column: ${({ $wide, $lone }) => ($wide || $lone ? "1 / -1" : "auto")};
     ${({ $lone }) =>
@@ -4697,6 +4724,9 @@ const ProjectDetailView = ({ id, warm = false }) => {
   const navRef = useRef(null);
   const headRef = useRef(null);
   const focusHeadNext = useRef(false);
+
+  // 탭 본문의 '·' · 줄표가 줄 끝에 걸리면 감춤 — 맨 위 소개 문구는 이 밖이라 그대로
+  useHideLineEndSeps(panelRef, !warm);
 
   const activeIndex = availableNavItems.findIndex((n) => n.id === activeSection);
   const isLastSection = activeIndex === availableNavItems.length - 1;

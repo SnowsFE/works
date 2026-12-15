@@ -40,6 +40,11 @@ const GlobalStyle = createGlobalStyle`
     list-style: none;
   }
 
+  /* 줄 끝에 걸린 '·' · 줄표 — components/common/lineEndSep이 고른 글자만 투명하게. 자리는 그대로라 줄바꿈이 안 바뀐다 */
+  ::highlight(line-end-sep) {
+    color: transparent;
+  }
+
   /* 운영체제에서 애니메이션 줄이기를 켠 사람에게는 깜빡이는 글리치 · 흐르는 띠 · 튀어 오르는 등장 효과를
      움직이지 않고 바로 끝난 모습으로 보여 준다. 켜지 않은 사람에게는 아무것도 바뀌지 않는다 */
   @media (prefers-reduced-motion: reduce) {
