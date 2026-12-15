@@ -957,7 +957,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
           ["database", "MySQL · Redis", "영구 저장 · 중복 제거 · 캐시"],
         ],
         design: [
-          ["shieldCheck", "서버 주소를 숨김", "모든 접속은 Cloudflare를 거쳐 서버로\n밖에서는 서버 실제 주소를 알 수 없음\nhttps 암호화 · 공격 차단도 Cloudflare 담당"],
+          ["shieldCheck", "서버 주소를 숨김", "모든 접속은 Cloudflare를 거쳐 서버로\nhttps 암호화 · 공격 차단도 Cloudflare 담당"],
           ["stream", "새 뉴스는 들어오는 즉시 화면에", "Nginx는 응답을 모았다 한꺼번에 보내는 게 기본\n새 뉴스가 늦게 뜨지 않게 실시간 연결만 끔"],
           ["database", "저장소 역할 분리", "영구 데이터는 MySQL 테이블 12개\nRedis는 중복 제거 · 카운터 · 캐시 전용"],
         ],
