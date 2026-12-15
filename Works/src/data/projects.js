@@ -26,7 +26,7 @@ const projectsData = [
     /* 메인 카드 2줄 요약 */
     cardPoints: [
       "학습 포인트 설계 · 4개\u00a0교육원\u00a0동시\u00a0오픈 · 수강생\u00a0약\u00a01만\u00a0명에게\u00a0지급",
-      "게시판 목록 7~8초 → 1~2초 · 채용\u00a0공고 1시간마다 자동\u00a0수집\u00a0배치",
+      "게시판 목록 7~8초 → 1~2초 · 채용\u00a0공고 1시간마다 자동\u00a0수집",
     ],
     stack: ["Classic ASP", "MSSQL", "JavaScript"],
 
@@ -37,9 +37,9 @@ const projectsData = [
       "자격증 교육 사이트 4곳의 학습\u00a0포인트 · 1:1\u00a0문의\u00a0게시판 · 채용 공고 자동 수집 개발",
     /* 상단 핵심 성과 한 줄 */
     highlight: "'열정 포인트' 11월\u00a030일\u00a000시 4개\u00a0교육원\u00a0동시\u00a0오픈 · 기존\u00a0수강생\u00a0약\u00a01만\u00a0명에게 한\u00a0번에\u00a0지급",
-    role: "풀스택 개발 · DB 설계 · 성능 최적화",
+    role: "화면\u00a0·\u00a0서버\u00a0개발 · DB 설계 · 성능 최적화",
     scale: "실제 수강생이\u00a0쓰는 4개\u00a0교육원\u00a0·\u00a0180개\u00a0과정",
-    background: "10년 넘게 운영된 레거시\u00a0시스템 · 교육원별\u00a0DB\u00a04개\u00a0+\u00a0결제\u00a0공용\u00a0DB · 테스트\u00a0서버\u00a0없음",
+    background: "10년 넘게 운영된 레거시\u00a0시스템 · 교육원\u00a04곳이 DB를\u00a0따로\u00a0쓰고 결제\u00a0DB는\u00a0함께\u00a0씀 · 테스트\u00a0서버\u00a0없음",
 
     /* Overview 탭 — 대표 화면 · 내가 한 일 TOP 3 · 배운 점. 배경은 맨 위 역할 · 운영 옆 칸 */
     overview: {
@@ -811,7 +811,6 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       {
         date: "2025.04",
         content: "사회교육중앙회 리뉴얼 착수",
-        detail: "Classic ASP에 React 연동, IA 설계, 날씨 API 연동",
       },
       {
         date: "2025.07",
@@ -876,11 +875,11 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
     /* 메인 카드 맨 위 작은 글씨 — 재직 · 개인 구분, 뒤에 period가 붙는다 */
     cardKind: "개인 프로젝트",
     /* 메인 카드 제목 아래 한 줄 — 성과 숫자보다 먼저 무슨 서비스인지 */
-    cardIntro: "미국 소형주 호재 · 급등 신호를 실시간으로 잡는 뉴스매매 서비스",
+    cardIntro: "미국 소형주 호재 · 급등 신호를 실시간으로 잡아 알려\u00a0주는 서비스",
     /* 메인 카드 요약 2줄 — 처음 보는 사람에게 필요한 것만. 1인 개발은 위 "개인 프로젝트"와 겹쳐 뺌 */
     cardPoints: [
-      "2차 매체보다 먼저 보도자료 원문을 30초마다\u00a0수집",
-      "AI 등급 분석 · 무료 서버 한 대로 월 운영비 $0",
+      "뉴스\u00a0기사보다 먼저 보도자료\u00a0원문을 30초마다\u00a0수집",
+      "AI 호재 분석 · 무료 서버 한 대로 월 운영비 $0",
     ],
     stack: ["React", "TypeScript", "SSE", "Node.js", "MySQL", "Redis"],
 
@@ -892,7 +891,7 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       "미국 소형주 뉴스 · 공시 수집부터 AI 호재 분석 · 실시간 알림까지, 무료 티어만으로 운영하는 뉴스매매용 실서비스",
     /* 상단 핵심 성과 한 줄 */
     highlight: "보도자료 원문을 30초마다 수집해 2차 매체보다 먼저 호재 노출 · 월 운영비 $0",
-    role: "1인 개발 · 기획 · 풀스택 · 인프라",
+    role: "1인 개발 · 기획 · 화면 · 서버 · 인프라",
     scale: "실서비스 운영 중 · microradar.kr",
     background: "국내\u00a0뉴스\u00a0서비스는 유료\u00a0·\u00a0광고가\u00a0많고 사이트마다 올라오는\u00a0기사도\u00a0달라서, 소형주\u00a0급등\u00a0호재만\u00a0보려고 직접\u00a0개발",
 
@@ -1429,7 +1428,7 @@ if (await detectLang(title) !== 'en') return null;`,
 
     /* Stack 탭 — 핵심 기술과 쓴 이유 [기술, 이유] */
     coreTech: [
-      ["React · TypeScript", "가장 많이 쓰는 조합이라 자료\u00a0·\u00a0라이브러리가\u00a0풍부하고, 타입으로\u00a0API\u00a0응답\u00a0실수를\u00a0미리\u00a0잡음"],
+      ["React · TypeScript", "가장 많이 쓰는 조합이라 자료\u00a0·\u00a0라이브러리가\u00a0풍부하고, 타입이\u00a0안\u00a0맞는\u00a0값은\u00a0실행\u00a0전에\u00a0잡음"],
       ["TanStack Query", "같은 뉴스는 캐시를 쓰고 바뀔 때만 다시\u00a0불러와 불필요한\u00a0서버\u00a0호출\u00a0차단, 무한\u00a0스크롤도\u00a0같은\u00a0방식"],
       ["SSE · EventSource", "서버가 새 뉴스를 보내기만 하면\u00a0끝, 화면에서\u00a0보낼\u00a0게\u00a0없어 WebSocket\u00a0대신\u00a0한\u00a0방향\u00a0연결"],
       ["Node.js · Express", "API · 실시간 연결 · 워커 8종을 1GB\u00a0서버\u00a0한\u00a0대에서\u00a0함께\u00a0실행"],

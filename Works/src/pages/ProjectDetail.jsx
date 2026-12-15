@@ -16,6 +16,7 @@ import { projects } from "../data/projects";
 import markNumbers from "../components/common/MarkNumbers";
 import { typeset } from "../data/typeset";
 import { lockScroll, unlockScroll } from "../components/common/scrollLock";
+import SepText from "../components/common/SepText";
 import {
   prefersReducedMotion,
   setStyles,
@@ -3345,7 +3346,10 @@ const OverviewSection = ({ project, onImgClick, onSelect }) => {
           .map(([label, value]) => (
             <MetaStripItem key={label} $accent={label === "배경"}>
               <MetaStripLabel>{label}</MetaStripLabel>
-              <MetaStripValue>{typeset(value)}</MetaStripValue>
+              <MetaStripValue>
+                {/* 역할 · 운영 · 배경은 가운뎃점 목록 — 칸이 좁아 줄이 바뀌면 그 자리 '·'는 감춤 */}
+                <SepText parts={typeset(value).split("\u00a0· ")} />
+              </MetaStripValue>
             </MetaStripItem>
           ))}
       </MetaStrip>

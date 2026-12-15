@@ -1,10 +1,11 @@
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import styled, { keyframes } from "styled-components";
 import { FaGithub, FaExternalLinkAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { projects } from "../data/projects";
 import markNumbers from "../components/common/MarkNumbers";
 import { typeset } from "../data/typeset";
+import SepText from "../components/common/SepText";
 
 /* ===============================================================
    프로젝트 섹션 — 2열 카드 그리드
@@ -370,8 +371,8 @@ const StackLine = styled.div`
   line-height: 1.6;
   color: rgba(255, 255, 255, 0.55);
   /* 기술 이름 하나는 한 줄에 — 휴대폰에서 "Windows / Scheduler"처럼 이름이 두 줄로 쪼개졌다.
-     가운뎃점은 앞 이름에 붙여 줄 첫머리에 오지 않게 한다 */
-  & > span {
+     가운뎃점은 앞 이름에 붙이고, 줄 끝에 걸리면 SepText가 감춘다 */
+  & > div > span {
     white-space: nowrap;
   }
 `;
@@ -421,7 +422,10 @@ const Projects = () => {
               <PointRow>
                 <Points>
                   {(p.cardPoints ?? [p.desc]).map((t) => (
-                    <li key={t}>{markNumbers(t)}</li>
+                    <li key={t}>
+                      {/* 데이터는 불러올 때 이미 다듬어져 가운뎃점이 "NBSP· " 꼴 */}
+                      <SepText parts={t.split("\u00a0· ").map((part) => markNumbers(part))} />
+                    </li>
                   ))}
                 </Points>
                 <Buttons>
@@ -439,12 +443,7 @@ const Projects = () => {
                 </Buttons>
               </PointRow>
               <StackLine>
-                {p.stack.map((s, i) => (
-                  <Fragment key={s}>
-                    {i > 0 && " "}
-                    <span>{i < p.stack.length - 1 ? `${s}\u00A0·` : s}</span>
-                  </Fragment>
-                ))}
+                <SepText parts={p.stack} />
               </StackLine>
             </Body>
           </Card>
