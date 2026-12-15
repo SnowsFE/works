@@ -429,6 +429,8 @@ const ScreenshotCaption = styled.div`
   color: rgba(255, 255, 255, 0.62);
   border-top: 1px solid rgba(255, 255, 255, 0.05);
 `;
+/* 사진 설명 — "A · B · C" 목록이 줄바꿈되면 줄 끝 '·'는 감춤 (데이터는 이미 다듬어져 가운뎃점이 "NBSP· " 꼴) */
+const captionText = (caption) => (caption ? <SepText parts={caption.split("\u00a0· ")} /> : null);
 
 const DBTableBox = styled.div`
   border: 1px solid ${({ $highlight }) => ($highlight ? "rgba(0,242,96,0.2)" : C.border)};
@@ -1873,7 +1875,7 @@ const AdminShot = ({ shot, h, onImgClick }) => (
         <ScreenshotImg src={shot.src} alt={shot.caption} />
       </ImgClickWrap>
     </ScrollBox>
-    <ScreenshotCaption>{shot.caption}</ScreenshotCaption>
+    <ScreenshotCaption>{captionText(shot.caption)}</ScreenshotCaption>
   </ScreenshotBox>
 );
 
@@ -3107,7 +3109,7 @@ const ShotBox = ({ shot, onImgClick }) => (
         <ScreenshotImg src={shot.src} alt={shot.caption} />
       </ImgClickWrap>
     </ScrollBox>
-    <ScreenshotCaption p="0.75rem 1rem">{shot.caption}</ScreenshotCaption>
+    <ScreenshotCaption p="0.75rem 1rem">{captionText(shot.caption)}</ScreenshotCaption>
   </ScreenshotBox>
 );
 
@@ -3155,7 +3157,7 @@ const ShotRow = ({ shots, onImgClick }) => {
               style={{ aspectRatio: `${s.size[0]} / ${s.size[1]}` }}
             />
           </ImgClickWrap>
-          <ScreenshotCaption>{s.caption}</ScreenshotCaption>
+          <ScreenshotCaption>{captionText(s.caption)}</ScreenshotCaption>
         </ShotCell>
       ))}
     </ShotRowGrid>
