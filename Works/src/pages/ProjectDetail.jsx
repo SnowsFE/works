@@ -43,7 +43,7 @@ const NAV_ITEMS = [
   { id: "security",   label: "Security & Ops",     key: "security",      desc: "인증 없는 공개 서비스를 지키는 방법" },
   { id: "board",      label: "Query · Board",      key: "boardSystem",   desc: "목록 7~8초 → 1~2초, 리치\u00a0에디터까지 직접\u00a0만든 1:1 문의 게시판" },
   { id: "automation", label: "Automation · Admin", key: "recruitCenter", desc: "손으로 하던 채용\u00a0공고\u00a0갱신은 *자동으로*, 자주 쓰는 답변은 클릭\u00a0한\u00a0번에\u00a0복사" },
-  { id: "stack",      label: "Stack · Timeline",   key: "stackGroups",   desc: "구현 역량 · 진행 기록" },
+  { id: "stack",      label: "Stack · Timeline",   key: "coreTech",      desc: "구현 역량 · 핵심 기술 · 진행 기록" },
 ];
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -2086,7 +2086,7 @@ const AutomationAdminSection = ({ recruit, tpl, onImgClick }) => (
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    섹션 — Stack · Timeline
-   구현 역량 카드 → 진행 기록 → 접힌 전체 기술 목록
+   구현 역량 카드 → 핵심 기술 · 쓴 이유 → 진행 기록
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 /* 구현 역량 카드 — 아이콘 · 한 줄 제목 · 한 줄 기술. 홀수면 마지막 카드를 한 줄 전체로 */
@@ -2149,20 +2149,55 @@ const CapTech = styled.div`
   color: rgba(255, 255, 255, 0.5);
 `;
 
-const StackGroupLabel = styled.div`
-  margin-bottom: 0.7rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.8);
+/* 핵심 기술 — 왼쪽 기술 이름 · 오른쪽 쓴 이유 한 줄씩. 휴대폰에서는 이름 아래에 이유 */
+const CoreTechBox = styled.div`
+  border: 1px solid ${C.border};
+  border-radius: 16px;
+  background: ${C.bgCard};
+  overflow: hidden;
+  text-align: left;
 `;
-const StackTagList = styled.div`
+const CoreTechRow = styled.div`
+  display: grid;
+  grid-template-columns: 15.5rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: baseline;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  &:last-child {
+    border-bottom: none;
+  }
+  @media (max-width: 600px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+    padding: 0.95rem 1.2rem;
+  }
+`;
+const CoreTechName = styled.div`
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #fff;
+  word-break: keep-all;
+`;
+const CoreTechWhy = styled.div`
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.65);
+  word-break: keep-all;
+`;
+/* 핵심 기술 아래 한 줄 — 이유 없이 이름만. 글자로 늘어놓으면 좁은 폭에서 줄 끝에 "·"가 남아 칩으로 */
+const CoreTechExtra = styled.div`
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.45rem;
-  margin-bottom: 1.4rem;
+  margin-top: 0.9rem;
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.5);
 `;
-const StackTag = styled.span`
-  padding: 0.35rem 0.8rem;
+const CoreTechChip = styled.span`
+  padding: 0.3rem 0.75rem;
   background: ${C.bgCard};
   border: 1px solid ${C.border};
   border-radius: 999px;
@@ -2206,7 +2241,7 @@ const TimelineContent = styled.div`
   word-break: keep-all;
 `;
 
-const StackTimelineSection = ({ capabilities, stackGroups, timeline }) => (
+const StackTimelineSection = ({ capabilities, coreTech, coreTechExtra, timeline }) => (
   <Section id="stack">
     {capabilities?.length > 0 && (
       <MainShot>
@@ -2227,6 +2262,27 @@ const StackTimelineSection = ({ capabilities, stackGroups, timeline }) => (
       </MainShot>
     )}
 
+    {coreTech?.length > 0 && (
+      <MainShot>
+        <BlockTitle>핵심 기술 - 쓴 이유</BlockTitle>
+        <CoreTechBox>
+          {coreTech.map(([name, why]) => (
+            <CoreTechRow key={name}>
+              <CoreTechName>{name}</CoreTechName>
+              <CoreTechWhy>{typeset(why)}</CoreTechWhy>
+            </CoreTechRow>
+          ))}
+        </CoreTechBox>
+        {coreTechExtra?.length > 0 && (
+          <CoreTechExtra>
+            함께 쓴 기술
+            {coreTechExtra.map((name) => (
+              <CoreTechChip key={name}>{name}</CoreTechChip>
+            ))}
+          </CoreTechExtra>
+        )}
+      </MainShot>
+    )}
     {timeline?.length > 0 && (
       <MainShot>
         <BlockTitle>진행 기록</BlockTitle>
@@ -2244,18 +2300,6 @@ const StackTimelineSection = ({ capabilities, stackGroups, timeline }) => (
       </MainShot>
     )}
 
-    <MoreToggle label="전체 기술 목록">
-      {stackGroups.map((group) => (
-        <div key={group.category}>
-          <StackGroupLabel>{group.category}</StackGroupLabel>
-          <StackTagList>
-            {group.items.map((item) => (
-              <StackTag key={item}>{item}</StackTag>
-            ))}
-          </StackTagList>
-        </div>
-      ))}
-    </MoreToggle>
   </Section>
 );
 
@@ -4329,7 +4373,8 @@ const SectionContent = ({ sectionId, project, openLightbox, onSelect }) => {
       return (
         <StackTimelineSection
           capabilities={project.capabilities}
-          stackGroups={project.stackGroups}
+          coreTech={project.coreTech}
+          coreTechExtra={project.coreTechExtra}
           timeline={project.timeline}
         />
       );

@@ -787,73 +787,14 @@ SELECT * FROM Paged WHERE rn BETWEEN :from AND :to`,
       { icon: "window", title: "화면 개발 - 라이브러리 없이 만든 에디터 · 반응형 리뉴얼", tech: "contentEditable · XHR 업로드 · 반응형 웹 · Lighthouse SEO 100" },
     ],
 
-    stackGroups: [
-      {
-        category: "Database",
-        items: [
-          "MSSQL",
-          "CTE · UNION ALL",
-          "ROW_NUMBER() 페이징",
-          "Cross DB JOIN",
-          "복합 인덱스",
-          "유니크 · 필터 인덱스",
-          "CHECK 제약",
-          "sp_getapplock · UPDLOCK",
-          "SQL 트랜잭션",
-          "Query Tuning",
-          "소프트 딜리트",
-        ],
-      },
-      {
-        category: "Server",
-        items: [
-          "Classic ASP",
-          "ADODB.Command",
-          "파라미터화 쿼리",
-          "Session 인증",
-          "관리자 등급별 권한",
-          "SQL Injection 방어",
-          "서버 간 환불 연동 API",
-          "결제 금액 서버 검증",
-        ],
-      },
-      {
-        category: "Frontend",
-        items: [
-          "JavaScript ES6+",
-          "HTML5 · CSS3",
-          "contentEditable API",
-          "XHR 비동기 업로드",
-          "Clipboard API",
-          "sendBeacon",
-          "Swiper.js",
-          "반응형 웹",
-        ],
-      },
-      {
-        category: "Performance & SEO",
-        items: [
-          "Core Web Vitals",
-          "font-display: swap",
-          "woff2 preload",
-          "LCP 최적화",
-          "Lighthouse SEO 100",
-          "시맨틱 HTML5",
-        ],
-      },
-      {
-        category: "External API & Batch",
-        items: [
-          "사람인 REST API",
-          "Windows Task Scheduler",
-          "Batch Script .bat",
-          "MSXML2.ServerXMLHTTP",
-          "순수 VBScript JSON 파싱",
-          "IP 접근 제한",
-          "하이브리드 앱 푸시",
-          "매분 크론 · 소멸 배치",
-        ],
-      },
+    /* Stack 탭 — 핵심 기술과 쓴 이유 [기술, 이유]. 회사가 정한 기술이라 "고른" 대신 "쓴" 이유 */
+    coreTech: [
+      ["Classic ASP · MSSQL", "10년 넘게 운영된 실서비스라 새로 짜지\u00a0않고 기존\u00a0구조\u00a0위에\u00a0추가"],
+      ["SQL 트랜잭션 · 회원 잠금", "같은 회원의 동시 요청도 한 번씩만 처리해 이중\u00a0결제 · 중복 지급 차단"],
+      ["CTE · ROW_NUMBER · 복합 인덱스", "옛 · 새 게시판을 쿼리 한 번으로 읽어 목록 7~8초 → 1~2초"],
+      ["JavaScript (contentEditable)", "외부 에디터가 오래된 ASP 환경과 충돌해 에디터\u00a0·\u00a0사진\u00a0업로드를 직접 구현"],
+      ["sendBeacon", "결제 화면을 떠나는 순간에도 포인트 반환 요청이 끊기지 않게"],
+      ["사람인 API · 작업 스케줄러", "1시간마다 공고를 받아 4개 교육원 공용 DB에 저장"],
     ],
 
     timeline: [
@@ -1486,90 +1427,18 @@ if (await detectLang(title) !== 'en') return null;`,
       { icon: "shieldCheck", title: "공개 서비스 보안 - 서버 IP를 알아도 직접 접속 불가", tech: "Cloudflare · iptables · Helmet · Rate Limit" },
     ],
 
-    stackGroups: [
-      {
-        category: "Frontend",
-        items: [
-          "React 18",
-          "TypeScript",
-          "Vite",
-          "React Router",
-          "TanStack Query",
-          "localStorage 쿼리 영속 캐시",
-          "Zustand",
-          "styled-components",
-          "EventSource SSE",
-          "무한스크롤 · 스켈레톤",
-          "Pretendard 자체 호스팅",
-        ],
-      },
-      {
-        category: "Backend",
-        items: [
-          "Node.js 20",
-          "Express",
-          "mysql2 커넥션 풀",
-          "ioredis",
-          "node-cron",
-          "Helmet",
-          "express-rate-limit",
-          "axios",
-          "SSE 브로드캐스터",
-          "Telegram Bot API 롱폴링",
-        ],
-      },
-      {
-        category: "Data",
-        items: [
-          "MySQL 8",
-          "Redis",
-          "복합 인덱스",
-          "오프셋 페이징",
-          "INSERT IGNORE 멱등 수집",
-          "isProcessed 상태 머신",
-          "Redis 방문 · 유입 집계",
-        ],
-      },
-      {
-        category: "AI & External API",
-        items: [
-          "Gemini API",
-          "프롬프트 설계 · JSON 강제",
-          "SEC EDGAR",
-          "Finnhub",
-          "RSS · Atom 파싱",
-          "전역 레이트 슬롯",
-        ],
-      },
-      {
-        category: "Infra & Ops",
-        items: [
-          "OCI 프리티어",
-          "Nginx",
-          "PM2",
-          "Cloudflare Origin Cert · WAF",
-          "Cloudflare Web Analytics",
-          "보안 헤더 CSP · HSTS",
-          "iptables",
-          "배포 스크립트",
-          "Vitest",
-        ],
-      },
-      {
-        category: "SEO & 접근성",
-        items: [
-          "크롤러용 사전 렌더링",
-          "동적 사이트맵 2,772 URL",
-          "Google Search Console",
-          "Open Graph · Twitter Card",
-          "JSON-LD",
-          "canonical",
-          "robots.txt",
-          "prefers-reduced-motion",
-          "WCAG 확대 허용",
-        ],
-      },
+    /* Stack 탭 — 핵심 기술과 쓴 이유 [기술, 이유] */
+    coreTech: [
+      ["React · TypeScript", "가장 많이 쓰는 조합이라 자료\u00a0·\u00a0라이브러리가 풍부하고, 타입으로 API 응답 실수를 미리 잡음"],
+      ["TanStack Query", "같은 뉴스는 캐시를 쓰고 바뀔 때만 다시 불러와 불필요한 서버\u00a0호출 차단\u00a0·\u00a0무한\u00a0스크롤도 같은 방식"],
+      ["SSE · EventSource", "서버가 새 뉴스를 보내기만 하면 끝\u00a0·\u00a0화면에서 보낼 게 없어 WebSocket 대신 한 방향 연결"],
+      ["Node.js · Express", "API · 실시간 연결 · 워커 8종을 1GB 서버 한 대에서 함께 실행"],
+      ["MySQL · Redis", "영구 데이터는 MySQL, 중복\u00a0제거\u00a0·\u00a0한도\u00a0카운터\u00a0·\u00a0캐시는\u00a0Redis"],
+      ["Gemini API", "무료 모델 2개로 하루 최대 1,000회 분석"],
+      ["OCI 프리티어 · Cloudflare", "무료 서버 한 대 + 무료 SSL\u00a0·\u00a0DDoS\u00a0방어로 월 운영비 $0"],
     ],
+    /* 핵심 기술 아래 한 줄 — 이유 없이 이름만. 프론트 채용 공고에 자주 나오는 기술 */
+    coreTechExtra: ["Zustand", "React Router", "styled-components", "Vite"],
 
     timeline: [
       {
