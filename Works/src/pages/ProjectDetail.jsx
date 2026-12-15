@@ -2846,6 +2846,23 @@ const ResultList = styled.ul`
   display: flex;
   flex-direction: column;
   gap: 1.2rem;
+  /* 트러블슈팅 없이 결과만 있으면 핵심 설계처럼 가로 한 줄 */
+  ${({ $row, $n }) =>
+    $row &&
+    `
+    display: grid;
+    grid-template-columns: repeat(${$n}, minmax(0, 1fr));
+    gap: 1.8rem 2.2rem;
+    & > li {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    @media (max-width: 768px) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.2rem;
+    }
+  `}
 `;
 
 const ResultHead = styled.div`
@@ -2981,7 +2998,7 @@ const CoreBlock = ({ core }) => {
             {results && (
               <div>
                 <CoreTitle>주요 결과</CoreTitle>
-                <ResultList>
+                <ResultList $row={!trouble && results.length > 1} $n={results.length}>
                   {results.map(([title, sub]) => (
                     <li key={title}>
                       <ResultHead>
