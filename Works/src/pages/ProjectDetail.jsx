@@ -4372,9 +4372,6 @@ const PointPaymentSection = ({ data, onImgClick }) => (
     </MainShot>
 
     <MoreToggle label="결제 3단계 · 먼저 받은 포인트부터 차감">
-      <ProseText m="0 0 1.5rem" size="0.88rem">
-        {data.solution}
-      </ProseText>
       <SubLabel>{"잡아 두고, 확정하거나 돌려줌 - 결제\u00a0한\u00a0번의\u00a03단계"}</SubLabel>
       <BadgeCards items={data.phases} />
       <SubLabel>먼저 받은 포인트부터 - 과정별로 나눈 뒤 차감</SubLabel>
