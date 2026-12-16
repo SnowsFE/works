@@ -2772,6 +2772,13 @@ const Em = styled.em`
 /* 핵심 설계 제목은 흰색 · 굵게만 — 초록이 한 화면에 몰리지 않게 별표는 지우고 글만 */
 const withEmph = (s) => (typeof s === "string" ? s.replaceAll("*", "") : s);
 
+/* 주요 결과 제목 — *별표*로 감싼 부분이 있으면 그 부분만 초록, 없으면 단위 붙은 숫자를 초록으로
+   ("5,000P로 … *한 곳에만*"처럼 숫자가 결과가 아닐 때 강조 자리를 직접 고른다) */
+const markResult = (s) =>
+  typeof s === "string" && s.includes("*")
+    ? s.split("*").map((part, i) => (i % 2 ? <Em key={i}>{part}</Em> : <Fragment key={i}>{part}</Fragment>))
+    : markNumbers(s);
+
 const DesignGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(${({ $n }) => $n}, minmax(0, 1fr));
@@ -3003,7 +3010,7 @@ const CoreBlock = ({ core }) => {
                     <li key={title}>
                       <ResultHead>
                         <Icon name="check" size={18} />
-                        <span>{markNumbers(typeset(title))}</span>
+                        <span>{markResult(typeset(title))}</span>
                       </ResultHead>
                       {sub && <ResultSub>{typeset(sub)}</ResultSub>}
                     </li>
