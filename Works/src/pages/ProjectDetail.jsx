@@ -38,11 +38,11 @@ const NAV_ITEMS = [
   { id: "point",      label: "Point System",       key: "pointSystem",   desc: "무료로 듣고 모은 포인트로, 첫 자격증 결제 5,000원 할인" },
   { id: "pointPay",   label: "Point Payment",      key: "pointPayment",  desc: "창을 닫아도, 동시에\u00a0결제해도 포인트는 *정확하게*" },
   { id: "rollout",    label: "Point Rollout",      key: "pointRollout",  desc: "테스트 서버 없이 4개 교육원을 11월 30일 00시에 동시 오픈" },
-  { id: "systemArch", label: "System Design",      key: "systemArch",    desc: "무료 티어 위에 올린 실서비스" },
-  { id: "collect",    label: "Data Collection",    key: "collect",       desc: "보도자료 원문을 직접 받는 수집" },
-  { id: "ai",         label: "AI Pipeline",        key: "ai",            desc: "무료 한도 안에서 매일 돌리는 등급 분석" },
-  { id: "realtime",   label: "Realtime SSE",       key: "realtime",      desc: "등급을 기다리지 않는 2단계 노출" },
-  { id: "security",   label: "Security & Ops",     key: "security",      desc: "인증 없는 공개 서비스를 지키는 방법" },
+  { id: "systemArch", label: "System Design",      key: "systemArch",    desc: "1GB 무료 서버 한 대로 월 운영비 $0" },
+  { id: "collect",    label: "Data Collection",    key: "collect",       desc: "보도자료 원문은 2차 매체보다 *먼저*" },
+  { id: "ai",         label: "AI Pipeline",        key: "ai",            desc: "무료 모델 2개로 하루 최대 *1,000회* 등급 분석" },
+  { id: "realtime",   label: "Realtime SSE",       key: "realtime",      desc: "AI 분석을 기다리지 않고 새 뉴스부터 표시" },
+  { id: "security",   label: "Security & Ops",     key: "security",      desc: "누구나 호출하는 공개 API, 남용은 앱에 닿기 전에 *차단*" },
   { id: "board",      label: "Query · Board",      key: "boardSystem",   desc: "목록 7~8초 → 1~2초, 리치\u00a0에디터까지 직접\u00a0만든 1:1 문의 게시판" },
   { id: "automation", label: "Automation · Admin", key: "recruitCenter", desc: "손으로 하던 채용\u00a0공고\u00a0갱신은 *자동으로*, 자주 쓰는 답변은 클릭\u00a0한\u00a0번에\u00a0복사" },
   { id: "stack",      label: "Stack · Timeline",   key: "coreTech",      desc: "구현 역량 · 핵심 기술 · 진행 기록" },
@@ -1261,13 +1261,7 @@ const SectionHead = ({ title, desc, ref }) => (
     <HeadTitle ref={ref} tabIndex={-1}>
       {title}
     </HeadTitle>
-    {desc && (
-      <HeadDesc>
-        {desc.split("*").map((part, i) =>
-          i % 2 ? <Em key={i}>{part}</Em> : <Fragment key={i}>{markNumbers(part)}</Fragment>,
-        )}
-      </HeadDesc>
-    )}
+    {desc && <HeadDesc>{markResult(desc)}</HeadDesc>}
   </HeadWrap>
 );
 
@@ -2085,7 +2079,7 @@ const AutomationAdminSection = ({ recruit, tpl, onImgClick }) => (
         ))}
       </RecruitTableGrid>
       {recruit.security?.length > 0 && (
-        <SecurityInlineBlock items={recruit.security} title="보안 - 취업정보센터" />
+        <SecurityInlineBlock items={recruit.security} title="보안 - 취업정보센터" spanOdd />
       )}
       <div style={{ height: "1.2rem" }} />
     </MoreToggle>
@@ -2772,8 +2766,8 @@ const Em = styled.em`
 /* 핵심 설계 제목은 흰색 · 굵게만 — 초록이 한 화면에 몰리지 않게 별표는 지우고 글만 */
 const withEmph = (s) => (typeof s === "string" ? s.replaceAll("*", "") : s);
 
-/* 주요 결과 제목 — *별표*로 감싼 부분이 있으면 그 부분만 초록, 없으면 단위 붙은 숫자를 초록으로
-   ("5,000P로 … *한 곳에만*"처럼 숫자가 결과가 아닐 때 강조 자리를 직접 고른다) */
+/* 주요 결과 제목 · 탭 제목 아래 한 줄 — *별표*로 감싼 부분이 있으면 그 부분만 초록, 없으면 단위 붙은 숫자를 초록으로
+   ("5,000P로 … *한 곳에만*" · "모델 2개로 하루 최대 *1,000회*"처럼 숫자가 여럿이거나 결과가 아닐 때 강조 자리를 직접 고른다) */
 const markResult = (s) =>
   typeof s === "string" && s.includes("*")
     ? s.split("*").map((part, i) => (i % 2 ? <Em key={i}>{part}</Em> : <Fragment key={i}>{part}</Fragment>))
@@ -3657,7 +3651,7 @@ const CollectionSection = ({ data, onImgClick }) => (
     </MoreToggle>
 
     <MoreToggle label="걸러 내는 기준 · DB 구조">
-      <FeatureCards items={data.features} />
+      <FeatureCards items={data.features} spanOdd />
       <SubLabel>DB 구조 - 뉴스 · 공시</SubLabel>
       <TwoColGrid gap="1rem" style={{ marginBottom: "1.5rem", alignItems: "start" }}>
         <InfoTable {...data.tables.news} highlight />
@@ -3873,14 +3867,12 @@ const RealtimeSection = ({ data, onImgClick }) => (
       </MainShot>
     )}
 
-    <MoreToggle label="문제 · 해결 · 이벤트 종류 · 실제로 어려웠던 지점">
+    <MoreToggle label="문제 · 해결 · 이벤트 종류">
       <IssueSolution issue={data.issue} solution={data.solution} />
       <SubLabel>이벤트 종류 - 통합 스트림 1개</SubLabel>
-      <div style={{ marginBottom: "1.8rem" }}>
+      <div style={{ marginBottom: "1.2rem" }}>
         <InfoTable name="통합 스트림" role="event · 발생 시점 · payload" rows={data.events} highlight />
       </div>
-      <SubLabel>실제로 어려웠던 지점</SubLabel>
-      <FeatureCards items={data.features} mb="1.2rem" />
     </MoreToggle>
   </Section>
 );
@@ -3896,9 +3888,9 @@ const SecurityOpsSection = ({ data }) => (
     <MoreToggle label="문제 · 해결 · 방어 레이어 · 서버에서 강제하는 항목">
       <IssueSolution issue={data.issue} solution={data.solution} />
       <SubLabel>방어 레이어</SubLabel>
-      <FeatureCards items={data.features} mb="0" />
+      <FeatureCards items={data.features} mb="0" spanOdd />
       {data.items?.length > 0 && (
-        <SecurityInlineBlock items={data.items} title="서버에서 강제하는 항목" />
+        <SecurityInlineBlock items={data.items} title="서버에서 강제하는 항목" spanOdd />
       )}
       <div style={{ height: "1.2rem" }} />
     </MoreToggle>
