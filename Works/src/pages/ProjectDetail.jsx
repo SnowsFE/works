@@ -3378,14 +3378,133 @@ const LessonItem = styled.li`
 `;
 
 
-/* 배운 점 — 해당 기능 탭 맨 아래에 붙는다 */
+/* 만약에 — 배운 점 바로 밑 작은 점선 버튼. 누를 때만 "그때 이렇게 했다면" 비교 칸이 펼쳐진다 */
+const WhatIfBtn = styled.button`
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+  padding: 0.32rem 0.85rem;
+  font: inherit;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.72);
+  background: none;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+  &:hover,
+  &[aria-expanded="true"] {
+    color: #fff;
+    border-color: rgba(0, 242, 96, 0.55);
+  }
+  & > i {
+    font-style: normal;
+    color: ${C.green};
+    transition: transform 0.2s;
+  }
+  &[aria-expanded="true"] > i {
+    transform: rotate(90deg);
+  }
+`;
+
+const WhatIfPanel = styled.div`
+  margin-top: 0.8rem;
+  padding: 1rem 1.1rem;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 0.86rem;
+  line-height: 1.7;
+`;
+
+const WhatIfRows = styled.dl`
+  display: grid;
+  grid-template-columns: auto auto auto 1fr;
+  gap: 0.45rem 0.9rem;
+  margin: 0 0 0.8rem;
+  align-items: baseline;
+  & > div {
+    display: contents;
+  }
+  & dt {
+    color: rgba(255, 255, 255, 0.5);
+    white-space: nowrap;
+  }
+  & dd {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  & dd[data-arrow] {
+    color: ${C.green};
+  }
+  & dd[data-after] {
+    color: #fff;
+  }
+  /* 좁은 화면 - 전 · 후를 두 줄로, 화살표는 후 앞에 붙인다 */
+  @media (max-width: 600px) {
+    grid-template-columns: auto 1fr;
+    & dd[data-arrow] {
+      display: none;
+    }
+    & dd[data-after] {
+      grid-column: 2;
+      margin-top: -0.35rem;
+    }
+    & dd[data-after]::before {
+      content: "→ ";
+      color: ${C.green};
+    }
+  }
+`;
+
+const WhatIfNote = styled.p`
+  margin: 0;
+  color: rgba(255, 255, 255, 0.7);
+  white-space: pre-line;
+`;
+
+const WhatIf = ({ data }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <WhatIfBtn type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        {data.label} <i aria-hidden="true">▸</i>
+      </WhatIfBtn>
+      {open && (
+        <WhatIfPanel>
+          <WhatIfRows>
+            {data.rows.map(([key, before, after]) => (
+              <div key={key}>
+                <dt>{key}</dt>
+                <dd>{typeset(before)}</dd>
+                <dd data-arrow="" aria-hidden="true">→</dd>
+                <dd data-after="">{typeset(after)}</dd>
+              </div>
+            ))}
+          </WhatIfRows>
+          {data.note && <WhatIfNote>{typeset(data.note)}</WhatIfNote>}
+        </WhatIfPanel>
+      )}
+    </>
+  );
+};
+
+/* 배운 점 — 해당 기능 탭 맨 아래에 붙는다. 항목은 문장 하나, 또는 { text, whatIf } */
 const SectionLessons = ({ items }) => (
   <LessonsWrap>
     <BlockTitle>배운 점</BlockTitle>
     <LessonList>
-      {items.map((l) => (
-        <LessonItem key={l}>{typeset(l)}</LessonItem>
-      ))}
+      {items.map((l) => {
+        const text = typeof l === "string" ? l : l.text;
+        return (
+          <LessonItem key={text}>
+            {typeset(text)}
+            {l.whatIf && <WhatIf data={l.whatIf} />}
+          </LessonItem>
+        );
+      })}
     </LessonList>
   </LessonsWrap>
 );
