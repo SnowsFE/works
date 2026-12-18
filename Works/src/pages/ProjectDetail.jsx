@@ -37,7 +37,7 @@ const NAV_ITEMS = [
   { id: "metrics",    label: "Overview",           key: "overview", },
   { id: "point",      label: "Point System",       key: "pointSystem",   desc: "무료로 듣고 모은 포인트로, 첫 자격증 결제 5,000원 할인" },
   { id: "pointPay",   label: "Point Payment",      key: "pointPayment",  desc: "창을 닫아도, 동시에\u00a0결제해도 포인트는 *정확하게*" },
-  { id: "rollout",    label: "Point Rollout",      key: "pointRollout",  desc: "테스트 서버 없이 4개 교육원에 포인트를 11월 30일 00시 동시 오픈" },
+  { id: "rollout",    label: "Point Rollout",      key: "pointRollout",  desc: "테스트 서버 없이 4개 교육원에서 11월 30일 00시에 동시 오픈" },
   { id: "systemArch", label: "System Design",      key: "systemArch",    desc: "1GB 무료 서버 한 대로 월 운영비 $0" },
   { id: "collect",    label: "Data Collection",    key: "collect",       desc: "보도자료 원문은 2차 매체보다 *먼저*" },
   { id: "ai",         label: "AI Pipeline",        key: "ai",            desc: "무료 모델 2개로 하루 최대 *1,000회* 등급 분석" },
