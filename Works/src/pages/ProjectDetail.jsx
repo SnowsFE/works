@@ -4545,9 +4545,9 @@ const PointRolloutSection = ({ data, onImgClick }) => (
       <ShotGallery group={data.screens?.openBatch} onImgClick={onImgClick} />
     </MainShot>
 
-    <MoreToggle label="문제 · 해결 · 이식 순서 · 설계 자세히">
+    <MoreToggle label="문제 · 해결 · 이식 순서 · 단계 공개 · 오픈일 지급">
       <IssueSolution issue={data.issue} solution={data.solution} />
-      <SubLabel>이식 순서 - 한 곳에서 만들어 세 곳으로</SubLabel>
+      <SubLabel>이식 순서</SubLabel>
       <OrgThemeGrid>
         {data.sites.map((site, i) => (
           <OrgThemeCard key={site.name}>
@@ -4557,7 +4557,7 @@ const PointRolloutSection = ({ data, onImgClick }) => (
           </OrgThemeCard>
         ))}
       </OrgThemeGrid>
-      <SubLabel>핵심 설계 자세히</SubLabel>
+      <SubLabel>단계 공개 · 오픈일 지급</SubLabel>
       <FeatureCards items={data.strategy} mb="1.2rem" spanOdd />
     </MoreToggle>
   </Section>
