@@ -2858,6 +2858,7 @@ const ResultList = styled.ul`
       display: flex;
       flex-direction: column;
       align-items: center;
+      text-align: center;
     }
     @media (max-width: 768px) {
       grid-template-columns: minmax(0, 1fr);
@@ -2881,6 +2882,19 @@ const ResultHead = styled.div`
     margin-top: 0.15rem;
     color: ${C.green};
   }
+  /* 가로 한 줄 배치에서는 제목이 두 줄이 되면 칸이 넓게 잡혀 글자가 왼쪽에 몰림 — 체크 아이콘을 첫 줄 글자 앞에 붙이고 가운데 정렬 */
+  ${({ $row }) =>
+    $row &&
+    `
+    display: block;
+    text-align: center;
+    text-wrap: balance;
+    & > svg {
+      display: inline-block;
+      vertical-align: -0.2rem;
+      margin: 0 0.5rem 0 0;
+    }
+  `}
 `;
 
 const ResultSub = styled.div`
@@ -3002,7 +3016,7 @@ const CoreBlock = ({ core }) => {
                 <ResultList $row={!trouble && results.length > 1} $n={results.length}>
                   {results.map(([title, sub]) => (
                     <li key={title}>
-                      <ResultHead>
+                      <ResultHead $row={!trouble && results.length > 1}>
                         <Icon name="check" size={18} />
                         <span>{markResult(typeset(title))}</span>
                       </ResultHead>
